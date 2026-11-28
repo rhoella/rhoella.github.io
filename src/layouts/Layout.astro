@@ -1,0 +1,70 @@
+---
+import '../styles/global.css'
+import { ClientRouter } from 'astro:transitions'
+import AppHeader from '../components/AppHeader.astro'
+import AppFooter from '../components/AppFooter.astro'
+
+interface Props {
+  title?: string
+  description?: string
+  noindex?: boolean
+}
+
+const {
+  title = 'Rhoella',
+  description =
+    'Rhoella — from the Greek ῥοία, the flow — is a minimal Fluent (FTL) localization engine: one semantic, four runtimes, and a vendored conformance suite that every runtime must reproduce exactly.',
+  noindex = false,
+} = Astro.props
+
+const canonical = new URL(Astro.url.pathname, Astro.site)
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Rhoella',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Cross-platform',
+  description:
+    'A minimal Fluent (FTL) localization engine with byte-identical semantics across Ruby, Python, Rust, and TypeScript runtimes, published to RubyGems, PyPI, crates.io, and npm.',
+  url: Astro.site,
+}
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  {noindex && <meta name="robots" content="noindex" />}
+  <link rel="canonical" href={canonical} />
+  <link rel="alternate" type="application/xml" title="Sitemap" href={new URL('sitemap-index.xml', Astro.site)} />
+  <meta name="color-scheme" content="light dark" />
+  <meta property="og:site_name" content="Rhoella" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="sitemap" href="/sitemap-index.xml" />
+  <script is:inline>
+    // Dark mode before first paint: stored choice, else the system.
+    (() => {
+      const stored = localStorage.getItem('rhoella-theme')
+      const dark = stored ? stored === 'dark'
+        : window.matchMedia('(prefers-color-scheme: dark)').matches
+      document.documentElement.classList.toggle('dark', dark)
+    })()
+  </script>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <ClientRouter />
+</head>
+<body class="bg-chalk dark:bg-chalk-dark min-h-screen antialiased">
+  <AppHeader />
+  <main>
+    <slot />
+  </main>
+  <AppFooter />
+</body>
+</html>

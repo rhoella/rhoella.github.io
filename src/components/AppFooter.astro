@@ -1,0 +1,37 @@
+---
+const year = new Date().getFullYear()
+
+const fleet = [
+  { label: 'rhoella/rhoella', href: 'https://github.com/rhoella/rhoella', note: 'the Ruby reference and the SSOT testsuite' },
+  { label: 'rhoella-py', href: 'https://github.com/rhoella/rhoella-py', note: 'Python' },
+  { label: 'rhoella-rs', href: 'https://github.com/rhoella/rhoella-rs', note: 'Rust' },
+  { label: 'rhoella-ts', href: 'https://github.com/rhoella/rhoella-ts', note: 'TypeScript, wasm-ready' },
+]
+---
+
+<footer class="border-t border-rule dark:border-rule-dark mt-24">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid gap-8 sm:grid-cols-[1fr_auto]">
+    <div class="space-y-2">
+      <p class="display text-base">Rhoella</p>
+      <p class="text-sm text-ink-soft dark:text-ink-soft-dark max-w-md">
+        A minimal Fluent (FTL) engine for Metanorma, from the Greek
+        ῥοία (<em class="display not-italic">rhoia</em>), the flow.
+      </p>
+    </div>
+    <div class="space-y-1.5">
+      <p class="text-xs font-mono uppercase tracking-widest text-graphite dark:text-graphite-dark">The fleet</p>
+      {fleet.map((repo) => (
+        <a
+          href={repo.href}
+          class="block text-sm text-ink-soft dark:text-ink-soft-dark hover:text-current dark:hover:text-current-dark transition-colors"
+        >{repo.label}<span class="text-graphite dark:text-graphite-dark"> — {repo.note}</span></a>
+      ))}
+    </div>
+  </div>
+  <div class="border-t border-rule dark:border-rule-dark">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between text-xs text-graphite dark:text-graphite-dark">
+      <span>© {year} Ribose. BSD-2-Clause.</span>
+      <a href="https://github.com/rhoella" class="hover:text-current dark:hover:text-current-dark transition-colors">github.com/rhoella</a>
+    </div>
+  </div>
+</footer>

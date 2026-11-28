@@ -1,0 +1,159 @@
+---
+import Layout from '../layouts/Layout.astro'
+
+const gauge = [
+  { value: '39', label: 'parser fixtures', note: 'the cross-implementation Fluent suite, classified verbatim' },
+  { value: '115', label: 'resolution asserts', note: 'the fluent-rs behavior suite, run in every runtime’s CI' },
+  { value: '4', label: 'runtimes', note: 'Ruby, Python, Rust, TypeScript — one semantic' },
+  { value: '3', label: 'test layers', note: 'parse classification, upstream resolution, parity vectors' },
+]
+
+const fleet = [
+  {
+    name: 'rhoella', lang: 'Ruby', role: 'The reference and the SSOT',
+    note: 'The arbiter that generates the conformance vectors, published as the rhoella gem.',
+    href: 'https://github.com/rhoella/rhoella',
+    registry: { label: 'RubyGems', href: 'https://rubygems.org/gems/rhoella' },
+  },
+  {
+    name: 'rhoella-py', lang: 'Python', role: 'The Python port',
+    note: 'Vendors the testsuite at a pinned ref; CI re-verifies the snapshot against the SSOT.',
+    href: 'https://github.com/rhoella/rhoella-py',
+    registry: { label: 'PyPI', href: 'https://pypi.org/project/rhoella/' },
+  },
+  {
+    name: 'rhoella-rs', lang: 'Rust', role: 'The Rust port',
+    note: 'The same line machine and resolution semantics, cargo-tested against the same vectors.',
+    href: 'https://github.com/rhoella/rhoella-rs',
+    registry: { label: 'crates.io', href: 'https://crates.io/crates/rhoella' },
+  },
+  {
+    name: 'rhoella-ts', lang: 'TypeScript', role: 'The wasm-ready port',
+    note: 'A pure, platform-free core — the engine that powers this site’s playground.',
+    href: 'https://github.com/rhoella/rhoella-ts',
+    registry: { label: 'npm', href: 'https://www.npmjs.com/package/rhoella-ts' },
+  },
+]
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+// The hero specimen: a real FTL resource, annotated — currents for
+// placeables, sandbars for the shapes that fall back to source.
+const current = (s: string) => `<span class="tok-current">${esc(s)}</span>`
+const sandbar = (s: string) => `<span class="tok-sandbar">${esc(s)}</span>`
+const graphite = (s: string) => `<span class="tok-graphite">${esc(s)}</span>`
+
+const specimen = [
+  graphite('# Labels flow from the catalog into the document.'),
+  `${current('-product')} = Metanorma`,
+  `  ${current('.tagline')} = the standard`,
+  '',
+  `label-note = ${sandbar('Note {$n} to entry')}`,
+  `label-xref = ${current('{$parent}')}, ${sandbar('Note {$n} to entry')}`,
+  '',
+  `label-select = ${current('{$count}')} -&gt;`,
+  '   [one] One clause',
+  `  *[other] ${sandbar('{$count}')} clauses`,
+].join('\n')
+---
+
+<Layout>
+  <!-- Hero: the flow, and where the name comes from. -->
+  <section class="border-b border-rule dark:border-rule-dark overflow-hidden">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-16">
+      <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">
+        ῥοία · rhoia · the flow
+      </p>
+      <h1 class="display-tight text-5xl sm:text-7xl mt-4 max-w-3xl text-balance">
+        Rhoella carries your labels
+        <span class="text-current dark:text-current-dark">like water</span>.
+      </h1>
+      <p class="mt-6 max-w-2xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+        A minimal Fluent (FTL) localization engine for Metanorma. One
+        semantic, four runtimes, and a vendored conformance suite that
+        every runtime must reproduce exactly — parse classification,
+        upstream resolution fixtures, and byte-exact parity vectors.
+      </p>
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <a href="/playground" class="inline-flex items-center gap-2 rounded-gauge bg-current dark:bg-current-dark px-5 py-2.5 text-sm font-semibold text-chalk dark:text-chalk-dark hover:opacity-90 transition-opacity">
+          Format a pattern live
+          <span aria-hidden="true">→</span>
+        </a>
+        <a href="/syntax" class="inline-flex items-center gap-2 rounded-gauge border border-rule dark:border-rule-dark px-5 py-2.5 text-sm font-semibold hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark transition-colors">
+          Read the subset
+        </a>
+      </div>
+
+      <!-- The hero specimen: a real FTL resource, annotated. -->
+      <div class="mt-14 grid gap-6 lg:grid-cols-[1.2fr_1fr] items-start">
+        <div class="ftl p-5 overflow-x-auto">
+<pre set:html={specimen}></pre>
+        </div>
+        <div class="space-y-4 text-sm leading-relaxed text-ink-soft dark:text-ink-soft-dark">
+          <p>
+            <span class="tok-current font-semibold">Currents</span> are
+            placeables and parameters — variables, references, member
+            access, term calls. They resolve inside the pattern, with
+            term parameters binding <em>without</em> the outer
+            variables, exactly as the upstream fixtures demand.
+          </p>
+          <p>
+            <span class="tok-sandbar font-semibold">Sandbars</span> are
+            fallbacks — a missing variable renders <code class="font-mono text-xs">{'{$name}'}</code>,
+            a cycle goes around to its source form, and resolution
+            continues. Fallbacks are not errors; the river keeps
+            flowing.
+          </p>
+          <p>
+            Every fallback shape here is pinned by the upstream
+            fluent-rs behavior fixtures, not by taste.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- The gauges: conformance, measured rather than claimed. -->
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <h2 class="display text-2xl sm:text-3xl">Conformance, measured</h2>
+    <p class="mt-2 text-ink-soft dark:text-ink-soft-dark max-w-2xl">
+      The testsuite is vendored into every runtime at a pinned ref of
+      the reference repository. CI re-verifies the snapshot against the
+      SSOT before running anything, so drift fails loudly.
+    </p>
+    <div class="mt-10 grid gap-px bg-rule dark:bg-rule-dark border border-rule dark:border-rule-dark rounded-gauge overflow-hidden sm:grid-cols-4">
+      {gauge.map((g) => (
+        <div class="bg-paper dark:bg-paper-dark p-6">
+          <p class="display-tight text-4xl text-current dark:text-current-dark">{g.value}</p>
+          <p class="mt-1 font-mono text-xs uppercase tracking-widest text-ink dark:text-ink-dark">{g.label}</p>
+          <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{g.note}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- The fleet. -->
+  <section class="border-t border-rule dark:border-rule-dark">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+      <h2 class="display text-2xl sm:text-3xl">One semantic, four runtimes</h2>
+      <div class="mt-10 grid gap-5 sm:grid-cols-2">
+        {fleet.map((repo) => (
+          <a
+            href={repo.href}
+            class="group block rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6 hover:border-current dark:hover:border-current-dark transition-colors"
+          >
+            <div class="flex items-baseline justify-between gap-4">
+              <p class="display text-xl group-hover:text-current dark:group-hover:text-current-dark transition-colors">{repo.name}</p>
+              <span class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">{repo.lang}</span>
+            </div>
+            <p class="mt-1 font-mono text-xs text-current dark:text-current-dark">{repo.role}</p>
+            <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{repo.note}</p>
+            <p class="mt-4 text-sm font-mono text-graphite dark:text-graphite-dark group-hover:text-current dark:group-hover:text-current-dark transition-colors">
+              {repo.registry.label} →
+            </p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>

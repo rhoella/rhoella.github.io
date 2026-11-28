@@ -1,0 +1,98 @@
+---
+import Layout from '../layouts/Layout.astro'
+
+const grammar = [
+  {
+    form: 'id = pattern',
+    what: 'Message',
+    detail: 'ids are [A-Za-z][A-Za-z0-9_-]*; terms carry a leading dash.',
+    sample: 'label-note = Note 4 to entry',
+  },
+  {
+    form: 'id.attr = pattern',
+    what: 'Attribute',
+    detail: 'Indented .attr = lines open attribute sections; member references resolve them.',
+    sample: '-product = Metanorma\n  .tagline = the standard',
+  },
+  {
+    form: '{ $var }',
+    what: 'Variable',
+    detail: 'Never callable; missing variables render {$name} and resolution continues.',
+    sample: 'Note { $n } to entry',
+  },
+  {
+    form: '{ id } · { id.attr }',
+    what: 'Reference / member',
+    detail: 'Unknown messages and attributes fall back to their source form.',
+    sample: 'See { key.attr } details.',
+  },
+  {
+    form: '{ -term } · { -term(key: $v) }',
+    what: 'Term + parameters',
+    detail: 'Named arguments bind as variables inside the term, without the outer variables.',
+    sample: '{ -product(full: "ISO") }',
+  },
+  {
+    form: '{ FN(args) }',
+    what: 'Function',
+    detail: 'UPPERCASE callee, mandatory parentheses; a minimal engine registers no builtins, so an unknown function renders {FN()}.',
+    sample: '{ NUMBER($n, min: 2) }',
+  },
+  {
+    form: '{ expr -> [key] … *[other] … }',
+    what: 'Selector',
+    detail: 'Exact string matching on the rendered selector; the default arm is mandatory. Selectors may be variables, literals, member and term attributes.',
+    sample: '{ $count ->\n   [one] One\n  *[other] Many\n}',
+  },
+  {
+    form: '{"text"} · {1.5}',
+    what: 'Literals',
+    detail: 'String literals decode as UTF-16 with \\" \\\\ \\uXXXX and \\UXXXXXX; text has no escapes — backslash is literal, per the Fluent grammar.',
+    sample: '{"\\u01F602"}',
+  },
+]
+---
+
+<Layout title="Syntax — Rhoella" description="The Fluent subset rhoella implements: messages, attributes, variables, references, terms with parameters, functions, selectors and literals — with the upstream fallback shapes.">
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">The subset</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">The Fluent Metanorma needs, <span class="text-current dark:text-current-dark">exactly</span>.</h1>
+    <p class="mt-5 max-w-2xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      Rhoella is deliberately minimal, but the part it implements is
+      held to upstream ground truth: the cross-implementation parser
+      fixtures and the fluent-rs behavior fixtures. Where the river
+      meets a stone — missing variables, cycles, unknown references —
+      the fallback shape is the upstream one, not ours.
+    </p>
+
+    <div class="mt-12 space-y-5">
+      {grammar.map((row) => (
+        <div class="grid gap-4 md:grid-cols-[240px_1fr] rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-5">
+          <div>
+            <p class="font-mono text-sm text-current dark:text-current-dark font-semibold whitespace-pre-wrap">{row.form}</p>
+            <p class="mt-1 font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">{row.what}</p>
+          </div>
+          <div class="space-y-3 min-w-0">
+            <p class="text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{row.detail}</p>
+            <pre class="ftl p-3 overflow-x-auto whitespace-pre-wrap">{row.sample}</pre>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="mt-12 rounded-gauge border border-sandbar/40 dark:border-sandbar-dark/40 bg-paper dark:bg-paper-dark p-6">
+      <p class="display text-lg text-sandbar dark:text-sandbar-dark">The fallback shapes</p>
+      <pre class="ftl mt-4 p-4 overflow-x-auto">missing variable   →  {'{$name}'}
+unknown message    →  {'{missing}'}
+unknown attribute  →  {'{msg.absent}'}
+unknown function   →  {'{FN()}'}
+cyclic reference   →  {'{a}'} — and resolution continues</pre>
+      <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+        Fallbacks never raise. The number of placeable resolutions per
+        format is bounded (1000 — the upstream bomb defense), and a
+        pattern without a default selector arm is the one parse error
+        that drops its entry as junk.
+      </p>
+    </div>
+  </section>
+</Layout>
