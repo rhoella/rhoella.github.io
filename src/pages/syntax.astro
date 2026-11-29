@@ -1,55 +1,89 @@
 ---
 import Layout from '../layouts/Layout.astro'
 
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const gra = (s: string) => `<span class="tok-graphite">${esc(s)}</span>`
+
 const grammar = [
   {
     form: 'id = pattern',
     what: 'Message',
-    detail: 'ids are [A-Za-z][A-Za-z0-9_-]*; terms carry a leading dash.',
-    sample: 'label-note = Note 4 to entry',
+    detail:
+      'Ids are [A-Za-z][A-Za-z0-9_-]*. Indented lines continue the pattern; the common indent is stripped, and the lines join with a line feed.',
+    sample: 'label-note = Note { $n } to entry',
   },
   {
     form: 'id.attr = pattern',
     what: 'Attribute',
-    detail: 'Indented .attr = lines open attribute sections; member references resolve them.',
+    detail:
+      'An indented .attr = line opens an attribute section. Member references resolve attributes, and the formatter formats an attribute directly by name.',
     sample: '-product = Metanorma\n  .tagline = the standard',
   },
   {
     form: '{ $var }',
     what: 'Variable',
-    detail: 'Never callable; missing variables render {$name} and resolution continues.',
+    detail:
+      'Rendered by string conversion, with no number or date formatting of its own. A missing variable renders {$name}, and resolution continues.',
     sample: 'Note { $n } to entry',
   },
   {
     form: '{ id } · { id.attr }',
     what: 'Reference / member',
-    detail: 'Unknown messages and attributes fall back to their source form.',
+    detail:
+      'Unknown messages, and attributes a message does not define, render their own source form and resolution continues.',
     sample: 'See { key.attr } details.',
   },
   {
     form: '{ -term } · { -term(key: $v) }',
     what: 'Term + parameters',
-    detail: 'Named arguments bind as variables inside the term, without the outer variables.',
+    detail:
+      'Named arguments bind as the term\'s whole variable scope. The outer variables are not inherited into term resolution, exactly as the upstream fixtures demand.',
     sample: '{ -product(full: "ISO") }',
   },
   {
     form: '{ FN(args) }',
     what: 'Function',
-    detail: 'UPPERCASE callee, mandatory parentheses; a minimal engine registers no builtins, so an unknown function renders {FN()}.',
+    detail:
+      'UPPERCASE callee, mandatory parentheses. The engine registers no builtins, so every call renders {FN()} name-only, the upstream unregistered-function shape.',
     sample: '{ NUMBER($n, min: 2) }',
   },
   {
     form: '{ expr -> [key] … *[other] … }',
     what: 'Selector',
-    detail: 'Exact string matching on the rendered selector; the default arm is mandatory. Selectors may be variables, literals, member and term attributes.',
+    detail:
+      'Exact string match on the rendered selector; the default arm is mandatory. Selectors may be variables, string and number literals, member references and term attributes.',
     sample: '{ $count ->\n   [one] One\n  *[other] Many\n}',
   },
   {
     form: '{"text"} · {1.5}',
     what: 'Literals',
-    detail: 'String literals decode as UTF-16 with \\" \\\\ \\uXXXX and \\UXXXXXX; text has no escapes — backslash is literal, per the Fluent grammar.',
-    sample: '{"\\u01F602"}',
+    detail:
+      'String literals decode as UTF-16 with \\" \\\\ \\{ \\} \\uXXXX and \\UXXXXXX, and a surrogate pair may straddle adjacent literals. Text has no escapes — a backslash is literal.',
+    sample: '{"\\U01F602"}',
   },
+]
+
+const fallbacks = [
+  { shape: '{$name}', when: 'the variable is absent', cite: 'arguments.yaml' },
+  { shape: '{missing}', when: 'the message is not in the bundle', cite: 'patterns.yaml' },
+  { shape: '{msg.attr}', when: 'the attribute is not defined', cite: 'attributes.yaml' },
+  { shape: '{FN()}', when: 'the function is not registered', cite: 'context.yaml' },
+  { shape: '{a}', when: 'the reference is cyclic — resolution continues', cite: 'patterns.yaml' },
+]
+
+const fallbackPanel = fallbacks
+  .map((row) => `${esc(row.cite.padEnd(16))} →  ${esc(row.shape)}  ${gra(`— ${row.when}`)}`)
+  .join('\n')
+
+const specMap = [
+  { href: '/syntax/spec#entries', title: 'Messages, terms and attributes', note: 'identifier grammar, attribute sections, and the NoValue entry' },
+  { href: '/syntax/spec#patterns', title: 'Patterns and whitespace', note: 'indent stripping, blank-line lookahead, trailing spaces kept verbatim' },
+  { href: '/syntax/spec#junk', title: 'Comments and junk recovery', note: 'what the parser consumes, and what it drops without raising' },
+  { href: '/syntax/spec#terms', title: 'Terms and call arguments', note: 'parameter binding without the outer variables' },
+  { href: '/syntax/spec#literals', title: 'String literals and escapes', note: 'UTF-16 decode, surrogate pairs, and the no-text-escape rule' },
+  { href: '/syntax/spec#selects', title: 'Select expressions', note: 'exact string matching, the mandatory default arm, the plural boundary' },
+  { href: '/syntax/spec#fallbacks', title: 'Fallbacks and cycles', note: 'every fallback shape with the fixture that pins it' },
+  { href: '/syntax/spec#conformance', title: 'The conformance suite', note: 'the three fixture layers and their exact counts' },
 ]
 ---
 
@@ -62,7 +96,10 @@ const grammar = [
       held to upstream ground truth: the cross-implementation parser
       fixtures and the fluent-rs behavior fixtures. Where the river
       meets a stone — missing variables, cycles, unknown references —
-      the fallback shape is the upstream one, not ours.
+      the fallback shape is the upstream one, not ours. The
+      <a href="/syntax/spec" class="text-current dark:text-current-dark hover:underline">full specification</a>
+      grounds every rule in the fixture that pins it, with
+      engine-verified examples throughout.
     </p>
 
     <div class="mt-12 space-y-5">
@@ -82,17 +119,35 @@ const grammar = [
 
     <div class="mt-12 rounded-gauge border border-sandbar/40 dark:border-sandbar-dark/40 bg-paper dark:bg-paper-dark p-6">
       <p class="display text-lg text-sandbar dark:text-sandbar-dark">The fallback shapes</p>
-      <pre class="ftl mt-4 p-4 overflow-x-auto">missing variable   →  {'{$name}'}
-unknown message    →  {'{missing}'}
-unknown attribute  →  {'{msg.absent}'}
-unknown function   →  {'{FN()}'}
-cyclic reference   →  {'{a}'} — and resolution continues</pre>
+      <pre class="ftl mt-4 p-4 overflow-x-auto" set:html={fallbackPanel} />
       <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
-        Fallbacks never raise. The number of placeable resolutions per
-        format is bounded (1000 — the upstream bomb defense), and a
-        pattern without a default selector arm is the one parse error
-        that drops its entry as junk.
+        Fallbacks never raise. A pattern that fails to parse — for
+        example a selector without a default arm — drops its entry as
+        junk, and parsing continues. The number of placeable
+        resolutions per format is bounded at one thousand, the upstream
+        bomb defense, and spending the budget raises rather than
+        rendering a partial output. Every shape here is pinned by the
+        fixture named beside it, and the
+        <a href="/syntax/spec#fallbacks" class="text-current dark:text-current-dark hover:underline">specification</a>
+        shows each one rendered through the engine.
       </p>
+    </div>
+
+    <div class="mt-12">
+      <h2 class="display text-2xl">The specification, section by section</h2>
+      <p class="mt-2 max-w-2xl text-ink-soft dark:text-ink-soft-dark">
+        The spec page states the subset in full, cites the fixture
+        behind every rule, and transcribes each example's actual
+        engine output.
+      </p>
+      <div class="mt-6 grid gap-px bg-rule dark:bg-rule-dark border border-rule dark:border-rule-dark rounded-gauge overflow-hidden sm:grid-cols-2">
+        {specMap.map((item) => (
+          <a href={item.href} class="block bg-paper dark:bg-paper-dark p-5 hover:bg-current/5 dark:hover:bg-current-dark/5 transition-colors">
+            <p class="display text-base">{item.title}</p>
+            <p class="mt-1 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{item.note}</p>
+          </a>
+        ))}
+      </div>
     </div>
   </section>
 </Layout>

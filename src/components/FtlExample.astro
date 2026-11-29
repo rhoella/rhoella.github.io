@@ -1,0 +1,40 @@
+---
+/**
+ * An FTL example card: the annotated resource pane, the format calls
+ * with their engine-verified outputs, and the fixture that pins the
+ * behavior. The `ftl` and each run's `html` arrive pre-escaped and
+ * pre-annotated (tok-current / tok-sandbar / tok-graphite) from the
+ * page frontmatter, following the same convention as the hero
+ * specimen on the home page.
+ */
+interface Props {
+  ftl: string
+  runs?: { call: string; html: string }[]
+  cite?: string
+}
+
+const { ftl, runs = [], cite } = Astro.props
+---
+
+<div class="mt-6 rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark overflow-hidden">
+  <pre class="ftl border-0 rounded-none border-b-0 p-4 overflow-x-auto whitespace-pre" set:html={ftl} />
+  {
+    runs.length > 0 && (
+      <div class="border-t border-rule dark:border-rule-dark px-4 py-3 space-y-1.5">
+        {runs.map((run) => (
+          <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <span class="font-mono text-xs text-graphite dark:text-graphite-dark whitespace-nowrap">{run.call}</span>
+            <span class="font-mono text-sm whitespace-pre-wrap" set:html={run.html} />
+          </div>
+        ))}
+      </div>
+    )
+  }
+  {
+    cite && (
+      <p class="border-t border-rule dark:border-rule-dark px-4 py-2 font-mono text-xs text-graphite dark:text-graphite-dark">
+        Ground truth: {cite}
+      </p>
+    )
+  }
+</div>

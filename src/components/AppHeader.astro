@@ -3,13 +3,18 @@ import { ClientRouter } from 'astro:transitions'
 
 const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/'
 
-const isActive = (to: string) => pathname === to || pathname.startsWith(to + '/')
-
 const links = [
   { to: '/syntax', label: 'Syntax' },
+  { to: '/syntax/spec', label: 'Spec' },
   { to: '/playground', label: 'Playground' },
   { to: '/about', label: 'About' },
 ]
+
+// The active link is the longest prefix match, so /syntax/spec marks
+// Spec active rather than Syntax.
+const activeTo = links
+  .filter((link) => pathname === link.to || pathname.startsWith(link.to + '/'))
+  .sort((a, b) => b.to.length - a.to.length)[0]?.to
 ---
 
 <header class="sticky top-0 z-40 bg-chalk/85 dark:bg-chalk-dark/85 backdrop-blur border-b border-rule dark:border-rule-dark">
@@ -29,10 +34,10 @@ const links = [
         {links.map((link) => (
           <a
             href={link.to}
-            aria-current={isActive(link.to) ? 'page' : undefined}
+            aria-current={link.to === activeTo ? 'page' : undefined}
             class:list={[
               'block px-3 py-1.5 rounded-gauge text-sm font-medium transition-colors font-display',
-              isActive(link.to)
+              link.to === activeTo
                 ? 'text-current dark:text-current-dark bg-current/10 dark:bg-current-dark/10'
                 : 'text-ink-soft dark:text-ink-soft-dark hover:text-ink dark:hover:text-ink-dark hover:bg-rule/50 dark:hover:bg-rule-dark/50',
             ]}

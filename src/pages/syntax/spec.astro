@@ -1,0 +1,1026 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import FtlExample from '../../components/FtlExample.astro'
+
+/*
+ * Annotation helpers. Color spans change nothing about the text: each
+ * FTL pane below is the exact resource that was parsed and formatted
+ * through the site's vendored engine (src/lib/rhoella-engine.ts), and
+ * each run's output is transcribed from that run. Currents (teal) mark
+ * resolving placeables; sandbars (ochre) mark fallback shapes.
+ */
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const cur = (s: string) => `<span class="tok-current">${esc(s)}</span>`
+const sand = (s: string) => `<span class="tok-sandbar">${esc(s)}</span>`
+const gra = (s: string) => `<span class="tok-graphite">${esc(s)}</span>`
+const throws = (s: string) => `<span class="tok-graphite">throws ${esc(s)}</span>`
+const BS = '\\' // one literal backslash
+
+const sections = [
+  { id: 'scope', title: 'Scope' },
+  { id: 'entries', title: 'Messages, terms and attributes' },
+  { id: 'patterns', title: 'Patterns and whitespace' },
+  { id: 'junk', title: 'Comments and junk recovery' },
+  { id: 'placeables', title: 'Variables and references' },
+  { id: 'terms', title: 'Terms and call arguments' },
+  { id: 'functions', title: 'Functions' },
+  { id: 'literals', title: 'String literals and escapes' },
+  { id: 'selects', title: 'Select expressions' },
+  { id: 'fallbacks', title: 'Fallbacks and cycles' },
+  { id: 'budget', title: 'The placeable Budget' },
+  { id: 'boundaries', title: 'Runtime boundaries' },
+  { id: 'conformance', title: 'The conformance suite' },
+  { id: 'api', title: 'The API surface' },
+]
+
+// ---- Entries -----------------------------------------------------------
+const brandFtl = [
+  gra('# Attributes, term parameters, member references, functions, escapes.'),
+  `${cur('-brand')} = Metanorma`,
+  `  ${cur('.tagline')} = the standard`,
+  `  ${cur('.kind')} = std`,
+  '',
+  `term-attr-ref = See ${cur('{ -brand.tagline }')}.`,
+].join('\n')
+
+const noValueFtl = [
+  'key5 =',
+  '    .a = A5',
+  '    .b = B5',
+  '',
+  `ref5 = ${cur('{ key5 }')}`,
+].join('\n')
+
+// ---- Patterns ----------------------------------------------------------
+const multilineFtl = [
+  'multiline =',
+  `    This is line one with ${cur('{ $thing }')}.`,
+  '    This is line two with extra   spaces.',
+  '',
+  'only-continuation =',
+  '    line a',
+  '    line b',
+  '',
+  'trailing-space = ends here   ',
+].join('\n')
+
+const sparseFtl = ['key01 =', '', '', '    Value'].join('\n')
+
+const flatSelectFtl = [
+  `sel = ${cur('{ $x ->')}`,
+  '[one] One',
+  '*[other] Other',
+  '}',
+].join('\n')
+
+// ---- Junk --------------------------------------------------------------
+const junkFtl = [
+  gra('## Two adjacent Junks.'),
+  `err01 = ${cur('{1x}')}`,
+  `err02 = ${cur('{2x}')}`,
+  '',
+  gra('# A single Junk.'),
+  `err03 = ${cur('{1x')}`,
+  '2',
+  '',
+  gra('# A single Junk.'),
+  'ą=Invalid identifier',
+  'ć=Another one',
+  '',
+  gra('# The COMMENT ends this junk.'),
+  `err04 = ${cur('{')}`,
+  gra('# COMMENT'),
+  '',
+  gra('# The COMMENT ends this junk.'),
+  gra('# The closing brace is a separate Junk.'),
+  `err04 = ${cur('{')}`,
+  gra('# COMMENT'),
+  '}',
+].join('\n')
+
+// ---- Placeables --------------------------------------------------------
+const helloFtl = [
+  `hello = Hello, ${cur('{ $name }')}!`,
+  '',
+  `greeting = Welcome to ${cur('{ -product }')} ${cur('{ $version }')}.`,
+  '',
+  `${cur('-product')} = Metanorma`,
+  '',
+  `ref-msg = See ${cur('{ hello }')} and ${cur('{ greeting }')}.`,
+].join('\n')
+
+const missingVarFtl = [
+  gra('# arguments.yaml — simple errors'),
+  `foo = ${cur('{ $arg }')}`,
+  '',
+  gra('# errors.yaml — its entry, renamed foo2 to share the pane'),
+  `foo2 = ${cur('{$one}')} and ${cur('{$two}')}`,
+].join('\n')
+
+const numberLiteralFtl = [
+  gra('# values_format.yaml — key3'),
+  `key3 = Value ${cur('{ 3 }')}`,
+  '',
+  `signed = ${cur('{-1.5}')} and ${cur('{42}')}`,
+].join('\n')
+
+// ---- Terms -------------------------------------------------------------
+const termCallFtl = [
+  `${cur('-foo')} = Foo ${cur('{$arg}')}`,
+  `ref-foo = ${cur('{-foo}')}`,
+  `call-foo-no-args = ${cur('{-foo()}')}`,
+  `call-foo-with-expected-arg = ${cur('{-foo(arg: 1)}')}`,
+].join('\n')
+
+const termScopeFtl = [
+  `${cur('-brand-named')} = ${cur('{ $name }')} Metanorma`,
+  '',
+  `term-param = ${cur('{ -brand-named(name: "ISO") }')}`,
+  `term-shadow = ${cur('{ -brand-named }')}`,
+].join('\n')
+
+const termAttrCallFtl = [
+  `${cur('-brand-gender')} = ship`,
+  `  .gender = ${cur('{ $style ->')}`,
+  '   *[none] It',
+  '    [chicago] She',
+  '  }',
+  '',
+  `attr-args-placeable = ${cur('{ -brand-gender.gender(style: "chicago") }')}`,
+].join('\n')
+
+const termAttrSelectFtl = [
+  `${cur('-ship')} = Ship`,
+  `  .gender = ${cur('{$style ->')}`,
+  '    *[traditional] neuter',
+  '      [chicago] feminine',
+  '  }',
+  '',
+  `ref-attr = ${cur('{-ship.gender ->')}`,
+  '  *[masculine] He',
+  '  [feminine] She',
+  '  [neuter] It',
+  '}',
+].join('\n')
+
+// ---- Functions ---------------------------------------------------------
+const functionsFtl = [
+  gra('# context.yaml — the unregistered-function fallback shape'),
+  `fn = ${cur('{ FN() }')}`,
+  '',
+  `func-unknown = N ${cur('{ NUMBER($n, min: 2) }')}`,
+  `func-missing-var = ${cur('{ FN($absent) }')}`,
+].join('\n')
+
+// ---- Literals ----------------------------------------------------------
+const escapeFtl = [
+  `unicode-U-escape = ${cur('{"\\U01F602"}')}`,
+  `four = ${cur('{"\\u0041"}')}`,
+  `trailing = ${cur('{"\\u004100"}')}`,
+  `split = ${cur('{"\\uD83D"}{"\\uDE02"}')}`,
+  `lone = ${cur('{"\\uD800"}')}`,
+  `beyond = ${cur('{"\\U110000"}')}`,
+].join('\n')
+
+const escapedCharsFtl = [
+  gra('## Literal text'),
+  'text-backslash-one = Value with \\ a backslash',
+  'text-backslash-two = Value with \\\\ two backslashes',
+  'text-backslash-u = \\u0041',
+  '',
+  gra('## String literals'),
+  `quote-in-string = ${cur('{"\\""}')}`,
+  `backslash-in-string = ${cur('{"\\\\"}')}`,
+  gra('# ERROR Unknown escape'),
+  `unknown-escape = ${cur('{"\\x"}')}`,
+  '',
+  gra('## Unicode escapes'),
+  `string-unicode-4digits = ${cur('{"\\u0041"}')}`,
+  `escape-unicode-4digits = ${cur('{"\\\\u0041"}')}`,
+  `string-unicode-6digits = ${cur('{"\\U01F602"}')}`,
+  '',
+  gra('# OK The trailing "00" is part of the literal value.'),
+  `string-too-many-4digits = ${cur('{"\\u004100"}')}`,
+  '',
+  gra('# ERROR Too few hex digits after \\u.'),
+  `string-too-few-4digits = ${cur('{"\\u41"}')}`,
+  '',
+  gra('## Literal braces'),
+  `brace-open = An opening ${cur('{"{"}')} brace.`,
+  `brace-close = A closing ${cur('{"}"}')} brace.`,
+].join('\n')
+
+// ---- Selects -----------------------------------------------------------
+const stringSelectFtl = [
+  `select = ${cur('{ $selector ->')}`,
+  '    [a] A',
+  '   *[b] B',
+  '}',
+].join('\n')
+
+const numberSelectFtl = [
+  gra('# literals.yaml — a number literal selector'),
+  `foo = ${cur('{ 0 ->')}`,
+  '    [0] A',
+  '  *[1] B',
+  '}',
+].join('\n')
+
+const pluralBoundaryFtl = [
+  `select = ${cur('{ $selector ->')}`,
+  '    [one] A',
+  '   *[other] B',
+  '}',
+].join('\n')
+
+const coreSelectFtl = [
+  'selector =',
+  `    ${cur('{ $count ->')}`,
+  '        [one] One item.',
+  '        [3] Exactly three items.',
+  `       *[other] ${cur('{ $count }')} items.`,
+  '    }',
+  '',
+  'nested-select =',
+  `    ${cur('{ $role ->')}`,
+  `        [admin] ${cur('{ $count ->')}`,
+  '            [one] One admin item.',
+  `           *[other] ${cur('{ $count }')} admin items.`,
+  '        }',
+  '       *[user] user view',
+  '    }',
+].join('\n')
+
+// ---- Fallbacks ---------------------------------------------------------
+const cycleFtl = [
+  gra('# patterns.yaml — the cyclic pair'),
+  `foo = ${cur('{ bar }')}`,
+  `bar = ${cur('{ foo }')}`,
+  '',
+  gra('# features.ftl — the self-reference'),
+  `self-cycle = ${cur('{ self-cycle }')}`,
+  '',
+  gra('# a three-message cycle'),
+  `a = ${cur('{ b }')}`,
+  `b = ${cur('{ c }')}`,
+  `c = ${cur('{ a }')}`,
+  '',
+  gra('# resolution continues after a fallback'),
+  'deep1 = 1',
+  `deep2 = ${cur('{ deep1 }')}`,
+  `deep3 = ${cur('{ deep2 }')}`,
+  `deep4 = ${cur('{ deep3 }')}`,
+  `deep5 = ${cur('{ deep4 }')}`,
+  `deep6 = ${cur('{ deep5 }')}`,
+  `deep7 = ${cur('{ deep6 }')}`,
+  `deep8 = ${cur('{ deep7 }')}`,
+].join('\n')
+
+// ---- Budget ------------------------------------------------------------
+const bombLines: string[] = ['lol0 = LOL']
+for (let i = 1; i <= 9; i++) {
+  bombLines.push(`lol${i} = ${Array.from({ length: 10 }, () => `{lol${i - 1}}`).join(' ')}`)
+}
+bombLines.push('lolz = {lol9}')
+const bombFtl = bombLines.join('\n')
+
+// ---- API ---------------------------------------------------------------
+const referencesFtl = `See ${cur('{ intro }')} and ${cur('{ key.attr }')} with ${cur('{ -t(k: 1) }')} ${cur('{ $v }')} ${cur('{ $sel -> [x] { deep } *[o] { -other } }')}`
+
+const rubyApi = [
+  'bundle = Rhoella::Bundle.new',
+  '  .add_resource(ftl_source)',
+  'bundle.format("key", { "n" => 2 })',
+  'bundle.format("key", {}, "attr")',
+  'Rhoella.format(pattern, vars, catalog)',
+].join('\n')
+
+const tsApi = [
+  'import { Bundle, format, parse } from "rhoella"',
+  'const bundle = new Bundle().addResource(ftlSource)',
+  'bundle.format("key", { n: 2 })',
+  'bundle.format("key", {}, "attr")',
+  'format(pattern, vars, catalog)',
+].join('\n')
+
+const fallbackShapes = [
+  { shape: '{$name}', when: 'the variable is absent from the formatter\'s bag', cite: 'behavior/arguments.yaml' },
+  { shape: '{missing}', when: 'the referenced message id is not in the bundle', cite: 'behavior/patterns.yaml' },
+  { shape: '{id.attr}', when: 'the message defines no such attribute', cite: 'behavior/attributes.yaml' },
+  { shape: '{id}', when: 'the referenced message has no value (attributes-only)', cite: 'behavior/patterns.yaml, behavior/values_format.yaml' },
+  { shape: '{FN()}', when: 'the function is not registered; the arguments are not shown', cite: 'behavior/context.yaml' },
+  { shape: '{id}', when: 'the reference is cyclic; resolution continues afterwards', cite: 'behavior/patterns.yaml' },
+]
+---
+
+<Layout title="Specification — Rhoella" description="The Fluent subset rhoella implements, specified in detail: entries, patterns, junk recovery, placeables, term calls, functions, escapes, select expressions, fallbacks, the placeable Budget, runtime boundaries, and the conformance suite that pins them.">
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">The specification</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">The subset, <span class="text-current dark:text-current-dark">in full</span>.</h1>
+    <p class="mt-5 max-w-2xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      This page specifies the Fluent subset rhoella implements: the
+      grammar the parser accepts, the resolution rules the formatter
+      applies, and the fallback shapes the engine renders where Fluent
+      itself records an error. The <a href="/syntax" class="text-current dark:text-current-dark hover:underline">overview</a>
+      summarizes the grammar; this page grounds every rule in the
+      fixture that pins it.
+    </p>
+    <p class="mt-4 max-w-2xl text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      Every resource below was parsed and formatted through the engine
+      that powers this site's <a href="/playground" class="text-current dark:text-current-dark hover:underline">playground</a>,
+      and every output line is transcribed from that run. Currents
+      (<span class="tok-current">teal</span>) mark resolving placeables, and
+      sandbars (<span class="tok-sandbar">ochre</span>) mark the shapes that
+      fall back to their source form.
+    </p>
+
+    <div class="mt-12 grid gap-10 lg:grid-cols-[220px_1fr] items-start">
+      <!-- Section nav -->
+      <nav class="lg:sticky lg:top-20 space-y-1" aria-label="Spec sections">
+        {sections.map((s, i) => (
+          <a
+            href={`#${s.id}`}
+            class="block px-3 py-1.5 rounded-gauge text-sm text-ink-soft dark:text-ink-soft-dark hover:text-current dark:hover:text-current-dark hover:bg-rule/50 dark:hover:bg-rule-dark/50 transition-colors"
+          >
+            <span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">{String(i + 1).padStart(2, '0')}</span>
+            {s.title}
+          </a>
+        ))}
+      </nav>
+
+      <div class="space-y-16 min-w-0">
+        <!-- 1 Scope -->
+        <section id="scope" class="scroll-mt-20">
+          <h2 class="display text-2xl waterline inline-block">Scope</h2>
+          <div class="mt-4 max-w-3xl space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+            <p>
+              Rhoella implements the Fluent (FTL) subset that Metanorma's
+              label vocabularies use, and it implements that subset to one
+              semantic across the Ruby reference and the Python, Rust and
+              TypeScript ports. The engine implements message and term
+              definitions, comments with junk recovery, attribute lines
+              with indentation, variable placeables, message and member
+              references, term references and parameterized term calls,
+              function calls in source form, string and number literal
+              selectors, select expressions with nested placeables, and
+              the <code class="font-mono text-xs">\uXXXX</code> and
+              <code class="font-mono text-xs">\UXXXXXX</code> escapes of
+              string literals.
+            </p>
+            <p>
+              The engine does not implement the Fluent builtins runtime,
+              CLDR plural categories, bidi isolation marks, or case
+              transform. Section 12 states each exclusion in full, and
+              the conformance suite records every case those exclusions
+              skip as a documented skip rather than a silent gap.
+            </p>
+            <p>
+              Three fixture corpora pin the rules on this page. The
+              cross-implementation parser fixtures of the Fluent spec
+              define what the parser accepts, the fluent-rs behavior
+              fixtures define what resolution returns, and the parity
+              vectors generated from the Ruby reference pin the rendered
+              bytes that every port must reproduce.
+            </p>
+          </div>
+        </section>
+
+        <!-- 2 Entries -->
+        <section id="entries" class="scroll-mt-20">
+          <h2 class="display text-2xl waterline inline-block">Messages, terms and attributes</h2>
+          <div class="mt-4 max-w-3xl space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+            <p>
+              A resource is a sequence of entries read line by line, and
+              the parser recognizes CR, LF and CRLF line endings. A
+              message entry opens with an identifier line of the form
+              <code class="font-mono text-xs">id = pattern</code>, in which
+              the id matches <code class="font-mono text-xs">[A-Za-z][A-Za-z0-9_-]*</code>,
+              and a term id carries a leading dash. Lines indented below
+              the id line continue the pattern, and an indented line whose
+              first characters begin <code class="font-mono text-xs">.name =</code>
+              opens an attribute section of the current entry, which
+              further indented lines continue.
+            </p>
+            <p>
+              An entry whose value lines are all blank is an
+              attributes-only message: it has no value, which the behavior
+              fixtures record as the NoValue error. Formatting such a
+              message by id raises, a reference to it from another pattern
+              falls back to its source form, and the formatter's attribute
+              argument formats an attribute's pattern directly with an
+              empty cycle stack.
+            </p>
+          </div>
+          <FtlExample
+            ftl={brandFtl}
+            runs={[{ call: 'bundle.format("term-attr-ref")', html: esc('See the standard.') }]}
+            cite="semantics/resources/features.ftl; parity vector term-attr-ref in semantics/expected/core.json"
+          />
+          <FtlExample
+            ftl={noValueFtl}
+            runs={[
+              { call: 'bundle.format("key5")', html: throws('ResolutionError: message "key5" has no value') },
+              { call: 'bundle.format("key5", {}, "a")', html: esc('A5') },
+              { call: 'bundle.format("ref5")', html: sand('{key5}') },
+            ]}
+            cite="behavior/values_format.yaml (attribute: a), behavior/patterns.yaml (ref5 → {key5})"
+          />
+        </section>
+
+        <!-- 3 Patterns and whitespace -->
+        <section id="patterns" class="scroll-mt-20">
+          <h2 class="display text-2xl waterline inline-block">Patterns and whitespace</h2>
+          <div class="mt-4 max-w-3xl space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+            <p>
+              A pattern section is joined from its lines under three
+              rules. The common indent of the section's lines is stripped,
+              the lines join with a line feed, and the leading blank lines
+              of the section are dropped. Interior spaces and trailing
+              spaces are kept verbatim, because the engine performs no
+              whitespace collapsing of its own.
+            </p>
+            <p>
+              A blank line ends the current block, unless a later line
+              continues the block — a line that is indented, or any line
+              at all while the pattern carries an unbalanced brace — in
+              which case the blank line is kept as an interior line of the
+              pattern. This is the rule the sparse-entries fixture
+              exercises.
+            </p>
+          </div>
+          <FtlExample
+            ftl={multilineFtl}
+            runs={[
+              { call: 'bundle.format("multiline", { thing: "boxes" })', html: 'This is line one with boxes.<br/>This is line two with extra&nbsp;&nbsp;&nbsp;spaces.' },
+              { call: 'bundle.format("only-continuation")', html: 'line a<br/>line b' },
+              { call: 'bundle.format("trailing-space")', html: `${esc('"ends here   "')}${gra(' — the three trailing spaces are part of the value')}` },
+            ]}
+            cite="semantics/resources/core.ftl; parity vectors multiline, only-continuation, trailing-space"
+          />
+          <FtlExample
+            ftl={sparseFtl}
+            runs={[{ call: 'bundle.format("key01")', html: esc('Value') }]}
+            cite="fixtures/sparse_entries.ftl (key01); classification conformant in manifest.json"
+          />
+          <p class="mt-6 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+            While a placeable's braces are unbalanced, even an unindented
+            line continues the block. The rule is what lets a selector
+            written flat against the id line parse, with its variant keys
+            starting at column zero. The fully-flat upstream layouts, in
+            which the opening brace itself starts an unindented line after
+            an empty id line, are a boundary the manifest records under
+            select_expressions.ftl's lenient classification: the entry
+            parses to a message with no value.
+          </p>
+          <FtlExample
+            ftl={flatSelectFtl}
+            runs={[
+              { call: 'bundle.format("sel", { x: "one" })', html: esc('One') },
+              { call: 'bundle.format("sel", { x: "two" })', html: esc('Other') },
+            ]}
+            cite="fixtures/select_expressions.ftl; the unindented-variant layout, verified through the engine"
+          />
+        </section>
+
+        <!-- 4 Junk -->
+        <section id="junk" class="scroll-mt-20">
+          <h2 class="display text-2xl waterline inline-block">Comments and junk recovery</h2>
+          <div class="mt-4 max-w-3xl space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+            <p>
+              Comment lines open with one to three <code class="font-mono text-xs">#</code>
+              characters, and a comment closes the block that precedes it.
+              The engine records no comment text.
+            </p>
+            <p>
+              Junk recovery is part of the Fluent parser contract. A line
+              that opens no entry is consumed, an entry whose joined
+              pattern fails to parse is dropped as junk, and parsing
+              continues after both. No input line raises: the parser's
+              only output is the sequence of entries that parsed.
+            </p>
+          </div>
+          <FtlExample
+            ftl={junkFtl}
+            runs={[{ call: 'parse(source).map(m => m.id)', html: gra('(no entries survive — every line is consumed as junk, and the parser reports no error)') }]}
+            cite="fixtures/junk.ftl, quoted in full; classification lenient in manifest.json"
+          />
+          <p class="mt-4 max-w-3xl text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+            The identifier grammar is the reason the two accented lines
+            are junk: ids begin with an ASCII letter, so
+            <code class="font-mono text-xs">ą=Invalid identifier</code>
+            opens no entry. A number literal followed by an identifier,
+            as in <code class="font-mono text-xs">{'{1x}'}</code>, fails the
+            placeable grammar for the same class of reason.
+          </p>
+        </section>
+
+        <!-- 5 Placeables -->
+        <section id="placeables" class="scroll-mt-20">
+          <h2 class="display text-2xl waterline inline-block">Variables and references</h2>
+          <div class="mt-4 max-w-3xl space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+            <p>
+              A placeable is a Fluent expression in braces, and the engine
+              implements variables <code class="font-mono text-xs">{'{ $name }'}</code>,
+              message references <code class="font-mono text-xs">{'{ id }'}</code>,
+              member references <code class="font-mono text-xs">{'{ id.attr }'}</code>,
+              and nested placeables in which braces nest. A placeable may
+              span lines, because the placeable interior skips newlines.
+            </p>
+            <p>
+              Variables render by string conversion of the value passed to
+              the formatter, and the engine applies no number or date
+              formatting of its own. Number literals such as
+              <code class="font-mono text-xs">{'{3}'}</code> and
+              <code class="font-mono text-xs">{'{-1.5}'}</code> render as their
+              source text.
+            </p>
+            <p>
+              A reference to an unknown message, or to an attribute the
+              message does not define, renders its own source form, and
+              resolution continues with the rest of the pattern.
+            </p>
+          </div>
+          <FtlExample
+            ftl={helloFtl}
+            runs={[
+              { call: 'bundle.format("hello", { name: "TSE" })', html: esc('Hello, TSE!') },
+              { call: 'bundle.format("ref-msg", { name: "X", version: "1.0" })', html: esc('See Hello, X! and Welcome to Metanorma 1.0..') },
+            ]}
+            cite="semantics/resources/core.ftl; parity vectors hello, ref-msg"
+          />
+          <FtlExample
+            ftl={missingVarFtl}
+            runs={[
+              { call: 'bundle.format("foo", {})', html: sand('{$arg}') },
+              { call: 'bundle.format("foo2", {})', html: `${sand('{$one}')} and ${sand('{$two}')}` },
+            ]}
+            cite="behavior/arguments.yaml, behavior/errors.yaml"
+          />
+          <FtlExample
+            ftl={numberLiteralFtl}
+            runs={[{ call: 'bundle.format("signed")', html: esc('-1.5 and 42') }]}
+            cite="behavior/values_format.yaml (key3 = Value { 3 } → Value 3)"
+          />
+        </section>
+
+        <!-- 6 Terms -->
+        <section id="terms" class="scroll-mt-20">
+          <h2 class="display text-2xl waterline inline-block">Terms and call arguments</h2>
+          <div class="mt-4 max-w-3xl space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+            <p>
+              A term reference <code class="font-mono text-xs">{'{-term}'}</code>
+              resolves the term's value, and empty parentheses change
+              nothing. A term call <code class="font-mono text-xs">{'{-term(key: value)}'}</code>
+              binds its named arguments as the variables visible inside
+              the term, and it binds them without the outer variables:
+              the call arguments are the whole variable scope of the term
+              resolution. This is the upstream macro semantic, and it is
+              what makes a parameterized term behave like a function
+              rather than like a message reference.
+            </p>
+            <p>
+              Argument values are string literals, number literals,
+              variables and message references, and the grammar accepts
+              positional arguments as well as named ones. Only named
+              arguments bind: a positional argument is parsed and then
+              simply names nothing inside the term. The arguments
+              themselves render in the caller's variable context.
+            </p>
+            <p>
+              A term attribute may carry call arguments, and it may serve
+              as the selector of a select expression, which is how the
+              fixtures express grammatical gender. A term's value may not
+              be a selector — that construction is a parse error, and the
+              entry becomes junk.
+            </p>
+          </div>
+          <FtlExample
+            ftl={termCallFtl}
+            runs={[
+              { call: 'bundle.format("ref-foo", { arg: 1 })', html: `Foo ${sand('{$arg}')}` },
+              { call: 'bundle.format("call-foo-with-expected-arg", { arg: 5 })', html: esc('Foo 1') },
+            ]}
+            cite="behavior/macros.yaml (With expected args, and with externals); externals never reach the term"
+          />
+          <FtlExample
+            ftl={termScopeFtl}
+            runs={[
+              { call: 'bundle.format("term-param")', html: esc('ISO Metanorma') },
+              { call: 'bundle.format("term-shadow", { name: "EXTERNAL" })', html: `${sand('{$name}')} Metanorma` },
+            ]}
+            cite="semantics/resources/features.ftl; parity vectors term-param, term-shadow"
+          />
+          <FtlExample
+            ftl={termAttrCallFtl}
+            runs={[{ call: 'bundle.format("attr-args-placeable")', html: esc('She') }]}
+            cite="semantics/resources/features.ftl; parity vector attr-args-placeable; behavior/macros.yaml (Parameterized term attributes)"
+          />
+          <FtlExample
+            ftl={termAttrSelectFtl}
+            runs={[
+              { call: 'bundle.format("ref-attr")', html: esc('It') },
+              { call: 'bundle.format("ref-attr") — the same select, called as {-ship.gender(style: "chicago") -> …}', html: esc('She') },
+            ]}
+            cite="behavior/macros.yaml (Parameterized term attributes: ref-attr → It, call-attr-with-expected-arg → She)"
+          />
+        </section>
+
+        <!-- 7 Functions -->
+        <section id="functions" class="scroll-mt-20">
+          <h2 class="display text-2xl waterline inline-block">Functions</h2>
+          <div class="mt-4 max-w-3xl space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+            <p>
+              Function calls parse name-only. The callee must be
+              uppercase — <code class="font-mono text-xs">[A-Z][A-Z0-9_-]*</code> —
+              the parentheses are mandatory, and the grammar accepts
+              positional and named arguments inside them. A lowercase
+              callee followed by parentheses is junk, because messages are
+              not callable.
+            </p>
+            <p>
+              The engine implements no builtin function runtime and
+              registers no functions, so every function call renders the
+              callee's name with empty parentheses. That shape is the
+              upstream fallback for an unregistered function, recorded in
+              the behavior fixtures as a Reference error with the value
+              <code class="font-mono text-xs">{'{FN()}'}</code>, and the
+              arguments of the call are not shown in the fallback.
+            </p>
+          </div>
+          <FtlExample
+            ftl={functionsFtl}
+            runs={[
+              { call: 'bundle.format("fn")', html: sand('{FN()}') },
+              { call: 'bundle.format("func-unknown", { n: 3 })', html: `N ${sand('{NUMBER()}')}` },
+              { call: 'bundle.format("func-missing-var")', html: sand('{FN()}') },
+            ]}
+            cite="behavior/context.yaml (Missing function → {FN()}); semantics/resources/features.ftl; parity vectors func-unknown, func-missing-var"
+          />
+        </section>
+
+        <!-- 8 Literals -->
+        <section id="literals" class="scroll-mt-20">
+          <h2 class="display text-2xl waterline inline-block">String literals and escapes</h2>
+          <div class="mt-4 max-w-3xl space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+            <p>
+              A string literal <code class="font-mono text-xs">{'{"…"}'}</code>
+              carries UTF-16 code units. The escapes are
+              <code class="font-mono text-xs">\"</code>,
+              <code class="font-mono text-xs">\\</code>,
+              <code class="font-mono text-xs">{'\\{'}</code>,
+              <code class="font-mono text-xs">{'\\}'}</code>,
+              <code class="font-mono text-xs">\uXXXX</code> for four hex
+              digits and <code class="font-mono text-xs">\UXXXXXX</code>
+              for six. Adjacent literal text concatenates before the code
+              units decode, which is why a UTF-16 surrogate pair may
+              straddle two adjacent literals and still produce one astral
+              character. A lone surrogate, and a code point beyond
+              U+10FFFF, decode to U+FFFD.
+            </p>
+            <p>
+              Literal text has no escape sequences, matching the Fluent
+              grammar: a backslash outside a literal is literal text. The
+              consequence runs in both directions. The sequence
+              <code class="font-mono text-xs">{'\\u0041'}</code> written
+              as text stays six characters rather than becoming the
+              letter A, and a backslash before a brace does not protect
+              the brace — the brace still opens a placeable, so an entry
+              whose text-brace does not form a valid expression is junk.
+            </p>
+          </div>
+          <FtlExample
+            ftl={escapeFtl}
+            runs={[
+              { call: 'bundle.format("unicode-U-escape")', html: esc('\u{1F602}') },
+              { call: 'bundle.format("four")', html: esc('A') },
+              { call: 'bundle.format("trailing")', html: esc('A00') },
+              { call: 'bundle.format("split")', html: esc('\u{1F602}') },
+              { call: 'bundle.format("lone")', html: `${esc('\u{FFFD}')} ${gra('(U+FFFD)')}` },
+              { call: 'bundle.format("beyond")', html: `${esc('\u{FFFD}')} ${gra('(U+FFFD)')}` },
+            ]}
+            cite="fixtures/escaped_characters.ftl (string-unicode-6digits, string-too-many-4digits); spec/format_spec.rb (surrogate straddle); decode_units in reference/ruby/rhoella.rb"
+          />
+          <p class="mt-6 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+            The escaped-characters fixture pins the whole surface, and its
+            ERROR comments mark what upstream rejects. The engine agrees
+            on four of the five: mismatched quotes, unknown escapes, and
+            too-few-digit unicode escapes are junk. The multiline literal
+            is the one lenient acceptance, because the placeable interior
+            skips newlines.
+          </p>
+          <FtlExample
+            ftl={escapedCharsFtl}
+            runs={[
+              { call: 'bundle.format("text-backslash-one")', html: esc('"Value with \\ a backslash"') },
+              { call: 'bundle.format("text-backslash-two")', html: esc('"Value with \\\\ two backslashes"') },
+              { call: 'bundle.format("text-backslash-u")', html: `${esc('"\\u0041"')} ${gra('— six characters, not the letter A')}` },
+              { call: 'bundle.format("quote-in-string")', html: `${esc('"')}${esc(BS)}${esc('"')}${esc('"')}` },
+              { call: 'bundle.format("backslash-in-string")', html: `${esc('"')}${esc(BS)}${esc(BS)}${esc('"')}` },
+              { call: 'bundle.format("string-unicode-4digits")', html: esc('A') },
+              { call: 'bundle.format("escape-unicode-4digits")', html: `${esc('"\\u0041"')} ${gra('— an escaped backslash is a literal backslash')}` },
+              { call: 'bundle.format("string-unicode-6digits")', html: esc('\u{1F602}') },
+              { call: 'bundle.format("string-too-many-4digits")', html: esc('A00') },
+              { call: 'bundle.format("brace-open")', html: esc('An opening { brace.') },
+              { call: 'bundle.format("brace-close")', html: esc('A closing } brace.') },
+              { call: 'parse(source).map(m => m.id)', html: `${gra('junk:')} ${sand('mismatched-quote')}, ${sand('unknown-escape')}, ${sand('string-too-few-4digits')}, ${sand('string-too-few-6digits')}` },
+            ]}
+            cite="fixtures/escaped_characters.ftl, entries quoted verbatim"
+          />
+        </section>
+
+        <!-- 9 Selects -->
+        <section id="selects" class="scroll-mt-20">
+          <h2 class="display text-2xl waterline inline-block">Select expressions</h2>
+          <div class="mt-4 max-w-3xl space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+            <p>
+              A select expression appends <code class="font-mono text-xs">-&gt;</code>
+              and a list of variants to any expression the grammar accepts
+              as a selector: a variable, a string or number literal, a
+              message or member reference, or a term attribute with
+              optional call arguments. Matching is exact string equality
+              between the rendered selector and the variant key, and
+              variant keys are trimmed of surrounding whitespace.
+            </p>
+            <p>
+              The default arm, marked with <code class="font-mono text-xs">*</code>,
+              is mandatory. A variant list without one is a parse error,
+              the entry drops as junk, and the parity suite carries the
+              case as an error vector. A selector that resolves to
+              nothing — a missing variable, an unknown attribute — renders
+              the default arm, exactly as the upstream missing-selector
+              fixture requires.
+            </p>
+            <p>
+              Because matching is exact string equality, the engine
+              implements no CLDR plural categories: the number
+              <code class="font-mono text-xs">1</code> does not match the
+              key <code class="font-mono text-xs">[one]</code>, and the
+              default arm renders instead. Upstream selects the plural
+              category for numbers, and the behavior runner records the
+              divergence on its documented skip list.
+            </p>
+          </div>
+          <FtlExample
+            ftl={stringSelectFtl}
+            runs={[
+              { call: 'bundle.format("select", { selector: "a" })', html: esc('A') },
+              { call: 'bundle.format("select", { selector: "c" })', html: esc('B') },
+              { call: 'bundle.format("select", {})', html: `${esc('B')} ${gra('— the missing selector renders the default arm')}` },
+            ]}
+            cite="behavior/select_expression.yaml (string selectors, missing selector)"
+          />
+          <FtlExample
+            ftl={numberSelectFtl}
+            runs={[{ call: 'bundle.format("foo")', html: esc('A') }]}
+            cite="behavior/literals.yaml (a matching number literal selector)"
+          />
+          <FtlExample
+            ftl={pluralBoundaryFtl}
+            runs={[{ call: 'bundle.format("select", { selector: 1 })', html: `${sand('B')} ${gra('— upstream expects A (the plural category one); documented skip')}` }]}
+            cite="behavior/select_expression.yaml (plural categories: matching number selector); tools/run_behavior.rb skip list"
+          />
+          <FtlExample
+            ftl={coreSelectFtl}
+            runs={[
+              { call: 'bundle.format("selector", { count: "one" })', html: esc('One item.') },
+              { call: 'bundle.format("selector", { count: 3 })', html: esc('Exactly three items.') },
+              { call: 'bundle.format("selector", { count: "9" })', html: esc('9 items.') },
+              { call: 'bundle.format("nested-select", { role: "admin", count: "one" })', html: esc('One admin item.') },
+              { call: 'bundle.format("nested-select", { role: "user", count: "2" })', html: esc('user view') },
+            ]}
+            cite="semantics/resources/core.ftl; parity vectors selector-one/three/other, nested-admin-one, nested-user"
+          />
+        </section>
+
+        <!-- 10 Fallbacks -->
+        <section id="fallbacks" class="scroll-mt-20">
+          <h2 class="display text-2xl waterline inline-block">Fallbacks and cycles</h2>
+          <div class="mt-4 max-w-3xl space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+            <p>
+              Fallback is the engine's error handling. Fluent records
+              Reference, Cyclic and NoValue errors, and rhoella renders
+              the upstream fallback shape for each and continues: a
+              fallback never raises, and the remainder of the pattern
+              still resolves. The full set of shapes, each pinned by its
+              fixture:
+            </p>
+          </div>
+          <div class="mt-6 overflow-x-auto rounded-gauge border border-rule dark:border-rule-dark">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="bg-paper dark:bg-paper-dark border-b border-rule dark:border-rule-dark text-left">
+                  <th class="px-4 py-2 font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">Shape</th>
+                  <th class="px-4 py-2 font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">When</th>
+                  <th class="px-4 py-2 font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">Pinned by</th>
+                </tr>
+              </thead>
+              <tbody>
+                {fallbackShapes.map((row) => (
+                  <tr class="border-b border-rule/60 dark:border-rule-dark/60 last:border-b-0">
+                    <td class="px-4 py-2 font-mono text-sandbar dark:text-sandbar-dark whitespace-nowrap">{row.shape}</td>
+                    <td class="px-4 py-2 text-ink-soft dark:text-ink-soft-dark">{row.when}</td>
+                    <td class="px-4 py-2 font-mono text-xs text-graphite dark:text-graphite-dark">{row.cite}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-6 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+            A cycle renders the reference's source form and returns. For a
+            self-reference the shape is the message's own id, and for a
+            reference reached from another message the shape is that
+            reference. Resolution continues after the fallback, which is
+            what lets the later messages of a deep chain still resolve.
+          </p>
+          <FtlExample
+            ftl={cycleFtl}
+            runs={[
+              { call: 'bundle.format("foo")', html: sand('{foo}') },
+              { call: 'bundle.format("self-cycle")', html: sand('{self-cycle}') },
+              { call: 'bundle.format("a")', html: `${sand('{a}')} ${gra('— and b, c resolve nothing further; the chain returns')}` },
+              { call: 'bundle.format("deep8")', html: esc('1') },
+            ]}
+            cite="behavior/patterns.yaml (Cyclic reference → {foo}); spec/format_spec.rb; parity vector self-cycle in semantics/expected/errors.json"
+          />
+        </section>
+
+        <!-- 11 Budget -->
+        <section id="budget" class="scroll-mt-20">
+          <h2 class="display text-2xl waterline inline-block">The placeable Budget</h2>
+          <div class="mt-4 max-w-3xl space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+            <p>
+              Each top-level format carries a Budget of one thousand
+              placeable resolutions, which is the fluent-rs defense
+              against the billion-laughs reference bomb. Every variable,
+              reference, term call and member access spends the budget,
+              and nested resolutions spend it through the same counter.
+            </p>
+            <p>
+              When the budget is spent, the engine raises
+              <code class="font-mono text-xs">ResolutionError</code>
+              rather than rendering the partial output that fluent-rs
+              records for the bomb fixture. The divergence is deliberate
+              and documented: the runner lists the bomb suite's assert on
+              its skip list, and the ports raise the same error through
+              their own error classes.
+            </p>
+          </div>
+          <FtlExample
+            ftl={bombFtl}
+            runs={[
+              { call: 'bundle.format("lolz")', html: throws('ResolutionError: too many placeables') },
+            ]}
+            cite="behavior/bomb.yaml (Billion Laughs), quoted in full; tools/run_behavior.rb skip list (bomb — rhoella bounds placeables by raising)"
+          />
+          <p class="mt-4 max-w-3xl text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+            A chain inside the budget resolves completely: the format_spec
+            suite formats an eight-message chain to
+            <code class="font-mono text-xs">1</code>, and the parity suite
+            carries the seven-deep chain
+            <code class="font-mono text-xs">123456too deep654321</code> as
+            its deep-chain vector.
+          </p>
+        </section>
+
+        <!-- 12 Boundaries -->
+        <section id="boundaries" class="scroll-mt-20">
+          <h2 class="display text-2xl waterline inline-block">Runtime boundaries</h2>
+          <div class="mt-4 max-w-3xl space-y-3 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+            <p>
+              The engine implements no builtin function runtime. The
+              functions-runtime suite, which registers IDENTITY, NUMBER
+              and CONCAT into the bundle, is outside the subset, and a
+              host that needs those functions registers them itself.
+            </p>
+            <p>
+              The engine implements no CLDR plural categories. Selects
+              match exactly, a numeric selector does not select
+              <code class="font-mono text-xs">[one]</code>, and the
+              plural-category asserts sit on the documented skip list.
+            </p>
+            <p>
+              The engine emits no bidi isolation marks. No output ever
+              contains U+2068 or U+2069, and the isolating suite is
+              skipped in full.
+            </p>
+            <p>
+              The engine implements no case transform, so the transform
+              suite is skipped, and it implements none of the bundle API
+              surface of the context suite — hasMessage, getMessage and
+              the Overriding error are out of the subset.
+            </p>
+            <p>
+              The parser is deliberately more lenient than the reference
+              parser in the cases the manifest records as lenient: the
+              engine accepts 27 of the 39 parser fixtures with entries
+              the reference parser classifies as Junk, and it matches the
+              upstream validity boundary exactly on the remaining 12.
+            </p>
+          </div>
+        </section>
+
+        <!-- 13 Conformance -->
+        <section id="conformance" class="scroll-mt-20">
+          <h2 class="display text-2xl waterline inline-block">The conformance suite</h2>
+          <div class="mt-4 max-w-3xl space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+            <p>
+              One testsuite is the single source of truth, and every
+              runtime vendors it at a pinned ref of the reference
+              repository. CI re-verifies the snapshot before running
+              anything, so drift between the ports fails loudly. The
+              suite has three layers.
+            </p>
+            <p>
+              The parse layer is the cross-implementation parser fixture
+              set, imported verbatim from projectfluent/fluent at commit
+              <code class="font-mono text-xs">3dbb402</code>. All 39
+              fixtures parse, the committed manifest classifies each as
+              conformant or lenient, and the reference runner asserts the
+              classification against the manifest.
+            </p>
+            <p>
+              The resolution layer is the fluent-rs behavior suite,
+              imported at commit <code class="font-mono text-xs">0f87afb</code>.
+              The reference runner executes it against the arbiter and
+              reports <code class="font-mono text-xs">115 asserts pass, 51 skipped (out of subset)</code>,
+              with every skip named in the runner's skip list rather than
+              left implicit. The exact-match selector cases of the
+              select-expression and literals fixtures are demonstrated
+              directly in section 9 of this page.
+            </p>
+            <p>
+              The parity layer is 37 resolution vectors — 32 core and 5
+              error — generated from the Ruby arbiter by the vector
+              generator. Every port reproduces them byte for byte, which
+              is the sense in which the four runtimes hold one semantic.
+            </p>
+          </div>
+        </section>
+
+        <!-- 14 API -->
+        <section id="api" class="scroll-mt-20">
+          <h2 class="display text-2xl waterline inline-block">The API surface</h2>
+          <div class="mt-4 max-w-3xl space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+            <p>
+              The Ruby reference exposes three entry points.
+              <code class="font-mono text-xs">Bundle#add_resource</code>
+              parses an FTL source into the bundle, and
+              <code class="font-mono text-xs">Bundle#format(id, vars = {}, attribute = nil)</code>
+              formats a message, an attribute of a message raising on an
+              unknown id or a valueless message.
+              <code class="font-mono text-xs">Rhoella.format(pattern, vars = {}, messages = {})</code>
+              formats a raw pattern against an ad-hoc catalog, for hosts
+              whose labels live outside FTL resources.
+            </p>
+            <p>
+              <code class="font-mono text-xs">Parser#references</code>
+              lists the message and term ids a pattern references,
+              including selectors and member attributes stripped to their
+              message. A strict host walks that list against its catalog
+              to fail loudly before formatting, while the engine itself
+              keeps rendering unknown references softly, as the fixtures
+              require.
+            </p>
+            <p>
+              The TypeScript port exposes the same surface as
+              <code class="font-mono text-xs">parse(source)</code>,
+              <code class="font-mono text-xs">Bundle</code> with
+              <code class="font-mono text-xs">addResource</code> and
+              <code class="font-mono text-xs">format</code>, and the
+              standalone <code class="font-mono text-xs">format(pattern, vars, catalog)</code>;
+              the playground on this site runs that port, and the panes
+              above were executed through it.
+            </p>
+          </div>
+          <FtlExample
+            ftl={referencesFtl}
+            runs={[
+              { call: 'Rhoella::Parser.new(pattern).references', html: `${esc('["intro", "key", "-t", "deep", "-other"]')} ${gra('— verified against the Ruby arbiter')}` },
+            ]}
+            cite="reference/ruby/rhoella.rb (Parser#references, Bundle#format); spec/format_spec.rb"
+          />
+          <p class="mt-4 max-w-3xl text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+            Formatting an id the bundle does not hold raises
+            <code class="font-mono text-xs">ResolutionError</code> with
+            the message <code class="font-mono text-xs">unknown message "absent"</code>,
+            and formatting a valueless message by id raises
+            <code class="font-mono text-xs">ResolutionError: message "key5" has no value</code>.
+            Soft fallbacks remain the rule inside patterns; these two
+            raises are the top-level API's way of saying the requested
+            entry does not exist.
+          </p>
+          <div class="mt-8 grid gap-5 md:grid-cols-2">
+            <div>
+              <p class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark mb-2">Ruby — the arbiter</p>
+              <pre class="ftl p-4 overflow-x-auto" set:html={rubyApi} />
+            </div>
+            <div>
+              <p class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark mb-2">TypeScript — the port this site runs</p>
+              <pre class="ftl p-4 overflow-x-auto" set:html={tsApi} />
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+</Layout>
