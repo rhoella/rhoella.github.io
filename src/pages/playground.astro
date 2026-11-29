@@ -3,18 +3,43 @@ import Layout from '../layouts/Layout.astro'
 import Playground from '../islands/Playground.vue'
 ---
 
-<Layout title="Playground — Rhoella" description="Format Fluent patterns live against the rhoella-ts engine core: catalogs, attributes, term parameters, selectors, and the upstream fallback shapes.">
+<Layout
+  title="Playground — Rhoella"
+  description="A development bench for FTL resources: edit a complete resource, resolve every message at once, and probe single format calls against the vendored rhoella-ts engine."
+>
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Playground</p>
     <h1 class="display-tight text-4xl sm:text-5xl mt-3">The river, <span class="text-current dark:text-current-dark">live</span>.</h1>
-    <p class="mt-5 max-w-2xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
-      Edit the resource and the variables; pick a message (and
-      optionally an attribute) and rhoella formats it in your browser.
-      Try <code class="font-mono text-sm">label-cycle</code> to watch a
-      cyclic reference fall back to its source form, or
-      <code class="font-mono text-sm">label-miss</code> for an unknown
-      attribute.
-    </p>
+    <div class="mt-5 max-w-3xl space-y-4 text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      <p>
+        The playground is a development bench for Fluent resources and
+        for the rhoella-ts engine that resolves them. The editor holds a
+        complete FTL resource, the engine parses it on every keystroke,
+        and the catalog table resolves every message of the resource at
+        once against the current arguments. The probe formats one
+        message with one attribute, which is the call a host
+        application makes at runtime.
+      </p>
+      <p>
+        Four presets load resources that exercise the engine from end to
+        end. The river-gauge catalog carries variables, message
+        attributes, a term with call parameters, a select expression and
+        string escapes. The fallbacks preset demonstrates every
+        source-form fallback the engine produces, from an absent
+        variable to a cyclic reference. The select preset demonstrates
+        variant keys that match as raw strings, so no plural rules
+        apply. The budget-bomb preset generates a billion-laughs
+        resource in memory, and the budget of 1000 placeables stops its
+        expansion with a ResolutionError. Each preset cites the upstream
+        behavior fixture that pins its semantics.
+      </p>
+      <p class="text-base">
+        The engine on this page is the rhoella-ts core, vendored into
+        the site unmodified. The same file runs the three conformance
+        layers in CI, and that coverage spans 37 parity vectors, 39
+        parser fixtures and 123 upstream behavior asserts.
+      </p>
+    </div>
     <div class="mt-10">
       <Playground client:load />
     </div>

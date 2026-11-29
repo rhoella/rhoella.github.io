@@ -6,7 +6,7 @@
  *
  * Source ref: rhoella/rhoella-ts main @ 7d9da51d4d5d5346892cbdecf2c8e7d1e8fae633
  * (three conformance layers green in CI: 37 parity vectors, 39 parse
- * fixtures, 115 upstream behavior asserts — the behavior runner runs
+ * fixtures, 123 upstream behavior asserts — the behavior runner runs
  * in the port's own CI).
  */
 
