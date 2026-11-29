@@ -4,9 +4,10 @@
  * The source of truth lives in the rhoella-ts repository; re-vendor
  * on engine changes and cite the commit here.
  *
- * Source ref: rhoella/rhoella-ts main @ 4febcf55bc074a00e581f6c633f3f6ba6381d8b6
- * (v3 resolution-conformance generation; 37 parity + 39 parse
- * fixtures green; PR rhoella-ts#1 included).
+ * Source ref: rhoella/rhoella-ts main @ 7d9da51d4d5d5346892cbdecf2c8e7d1e8fae633
+ * (three conformance layers green in CI: 37 parity vectors, 39 parse
+ * fixtures, 115 upstream behavior asserts — the behavior runner runs
+ * in the port's own CI).
  */
 
 export class FluentError extends Error {}
@@ -532,7 +533,11 @@ export class Bundle {
     if (pattern === null || pattern === undefined) {
       throw new ResolutionError(`message ${JSON.stringify(id)} has no value`);
     }
-    return formatPattern(this.messages, pattern, variables ?? {}, [id], new Budget());
+    // The cycle stack starts empty for direct attribute formats (the
+    // reference: stack = attribute ? [] : [id]): a self-referencing
+    // attribute ({qux} inside qux.attr) resolves the message's value
+    // fresh, not as a cycle.
+    return formatPattern(this.messages, pattern, variables ?? {}, attribute ? [] : [id], new Budget());
   }
 }
 
