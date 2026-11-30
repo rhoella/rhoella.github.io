@@ -4,10 +4,59 @@
  * The source of truth lives in the rhoella-ts repository; re-vendor
  * on engine changes and cite the commit here.
  *
- * Source ref: rhoella/rhoella-ts main @ 7d9da51d4d5d5346892cbdecf2c8e7d1e8fae633
- * (three conformance layers green in CI: 37 parity vectors, 39 parse
- * fixtures, 123 upstream behavior asserts — the behavior runner runs
- * in the port's own CI).
+ * Source ref: rhoella/rhoella-ts main @ 445578f6ee08a05fc2471df25b22b699caf81779
+ * (four conformance layers green in CI: 37 parity vectors, 39 parse
+ * fixtures, 123 upstream behavior asserts, 20 API-accessor checks —
+ * the runners run in the port's own CI).
+ */
+
+/**
+ * rhoella: minimal Fluent (FTL) engine for Metanorma (TypeScript
+ * port; wasm-ready — no platform APIs in the engine core).
+ *
+ * Conformance contract: testsuite/ in the repository root — the Ruby
+ * reference (reference/ruby/rhoella.rb) generated the expected
+ * resolutions and the upstream classification manifest.
+ *
+ * Supported syntax (the Fluent subset Metanorma needs): messages
+ * `id = pattern` (terms with a leading `-`), message attributes
+ * `.attr = pattern` on indented lines, multiline blocks with
+ * blank-line lookahead and unbalanced-brace continuation, placeables
+ * `{ $var }` / `{ id }` / `{ id.attr }` / `{ -term }` /
+ * `{ -term(key: $v) }` / `{ -term.attr }` / `{ FN($v) }`, string
+ * literals `{"text"}` with \uXXXX and \UXXXXXX escapes, number
+ * literals `{1.5}`, and selectors with exact matching and a mandatory
+ * default arm; placeable interiors skip newlines, so a placeable may
+ * span lines. Text has NO escape sequences (backslash is a literal
+ * character), matching the Fluent grammar.
+ *
+ * Parser v3 semantics (spec-shaped line machine with junk recovery):
+ * line terminators are CR, LF and CRLF. A message block ends at a
+ * comment or an id line; an unindented, brace-balanced line ends the
+ * block and is junk outside any message; junk is consumed silently
+ * and parsing continues; entries whose joined pattern fails to parse
+ * are dropped. String literals decode as UTF-16 code units — a
+ * surrogate pair may straddle two adjacent string literals, and lone
+ * surrogates decode to U+FFFD.
+ *
+ * Fluent semantics preserved (per the upstream resolution fixtures):
+ * a missing variable renders as {$name}; a reference to an unknown
+ * message or attribute renders as its own literal {id} / {id.attr};
+ * unknown functions render as {FN()}; term parameters bind WITHOUT
+ * the outer variables (only call arguments are visible inside a
+ * term); cyclic references fall back to their source form and
+ * resolution continues; attributes-only messages have no value (an
+ * upstream NoValue): formatting one raises, referencing one renders
+ * {id}; the number of placeable resolutions per format is bounded.
+ * Formats a raw pattern string directly: parses it as a Fluent
+ * pattern and resolves it against the variable bag. The entry point
+ * for hosts whose catalogs live outside FTL resources (e.g. label
+ * vocabularies carrying message values).
+ *
+ * Public introspection: references() (also on every Message) lists
+ * the message and term ids a pattern references — the static analysis
+ * strict hosts walk against their catalog; parseWithJunk() returns
+ * the messages alongside the junk entries the line machine dropped.
  */
 
 export class FluentError extends Error {}
@@ -43,6 +92,49 @@ export interface Message {
   id: string;
   pattern: Element[] | null;
   attributes: Record<string, Element[]>;
+  /** Static analysis: the message and term ids the value pattern
+   * references (attributes excluded) — see references(). */
+  references(): string[];
+}
+
+/** Static analysis: the message and term ids this pattern references
+ * (message ids bare, term ids with their leading dash, member
+ * attributes stripped), including selectors. Strict hosts walk this
+ * against their catalog to fail loudly on unknown references — the
+ * engine itself renders unknown references softly, per the upstream
+ * fallback fixtures. Variables and function names are not references;
+ * duplicates collapse, first appearance wins. */
+export function references(pattern: Element[] | null): string[] {
+  const refs: string[] = [];
+  const walk = (elements: readonly RawElement[]): void => {
+    for (const element of elements) {
+      switch (element.tag) {
+        case "message-ref":
+        case "message-attr":
+        case "term-ref":
+        case "term-attr":
+          if (!refs.includes(element.id)) refs.push(element.id);
+          break;
+        case "select":
+          walk([element.selector]);
+          for (const [, arm] of element.variants) walk(arm);
+          walk(element.fallback);
+          break;
+      }
+    }
+  };
+  walk(pattern ?? []);
+  return refs;
+}
+
+/** A block closes into a Message with its static-analysis accessors
+ * attached (the reference's Message struct plus Parser#references). */
+function message(
+  id: string,
+  pattern: Element[] | null,
+  attributes: Record<string, Element[]>,
+): Message {
+  return { id, pattern, attributes, references: () => references(pattern) };
 }
 
 const ID_LINE = /^(-?[A-Za-z][A-Za-z0-9_-]*)[ \t]*=[ \t]?(.*)$/;
@@ -50,22 +142,51 @@ const ATTR_LINE = /^\.([A-Za-z][A-Za-z0-9_-]*)[ \t]*=[ \t]?(.*)$/;
 const COMMENT = /^#(##)?/;
 const UPPERCASE = /^[A-Z][A-Z0-9_-]*$/;
 const IDENT = /[A-Za-z-][A-Za-z0-9_-]*/y;
-const ARG_NUMBER = /^-?[0-9]+(?:\.[0-9]+)?/;
-const NAMED_ARG = /^([A-Za-z][A-Za-z0-9_-]*)[ \t]*:[ \t]*/;
-const REF_NAME = /^([A-Za-z-][A-Za-z0-9_-]*)/;
-const INDENT = /^[ \t]+/;
+const ARG_NUMBER = /-?[0-9]+(?:\.[0-9]+)?/y;
+const NAMED_ARG = /([A-Za-z][A-Za-z0-9_-]*)[ \t]*:[ \t]*/y;
+const REF_NAME = /[A-Za-z-][A-Za-z0-9_-]*/y;
 const HEX4 = /^[0-9A-Fa-f]{4}$/;
 const HEX6 = /^[0-9A-Fa-f]{6}$/;
 // Ruby String#strip's whitespace set: NUL, tab, LF, VT, FF, CR, space.
 const RUBY_STRIP = /^[\t\n\v\f\r \x00]+|[\t\n\v\f\r \x00]+$/g;
-const BLANK = /^[\t\n\v\f\r \x00]*$/;
+const SURROGATE = /[\uD800-\uDFFF]/;
 
 function rubyStrip(line: string): string {
   return line.replace(RUBY_STRIP, "");
 }
 
+/** Ruby-strip blankness without allocating a stripped string: the
+ * whitespace set matches RUBY_STRIP (NUL, tab, LF, VT, FF, CR, space). */
 function isBlank(line: string): boolean {
-  return BLANK.test(line);
+  for (let i = 0; i < line.length; i++) {
+    const code = line.charCodeAt(i);
+    if (code !== 0x09 && code !== 0x0a && code !== 0x0b && code !== 0x0c &&
+        code !== 0x0d && code !== 0x20 && code !== 0x00) return false;
+  }
+  return true;
+}
+
+/** Line split on CR, LF and CRLF without the regex engine: one pass of
+ * charCodeAt, slicing each run between terminators. A CRLF pair is
+ * consumed as one terminator (the LF is skipped, not revisited). A
+ * trailing terminator yields the same final "" entry as String#split,
+ * which parse() then drops. */
+function splitLines(source: string): string[] {
+  const lines: string[] = [];
+  let start = 0;
+  for (let i = 0; i < source.length; i++) {
+    const code = source.charCodeAt(i);
+    if (code === 0x0d) {
+      lines.push(source.slice(start, i));
+      if (source.charCodeAt(i + 1) === 0x0a) i += 1;
+      start = i + 1;
+    } else if (code === 0x0a) {
+      lines.push(source.slice(start, i));
+      start = i + 1;
+    }
+  }
+  lines.push(source.slice(start));
+  return lines;
 }
 
 interface Cursor {
@@ -78,20 +199,43 @@ function context(c: Cursor): string {
   return JSON.stringify(c.raw.slice(start, start + 20));
 }
 
+/** Junk probe: while a message block is probed for junk
+ * classification (build), every parse failure throws the shared JUNK
+ * signal instead of a fresh ParseError. The thrown object is never
+ * inspected on that path — build() only tests FluentError-ness before
+ * dropping the entry — so per-entry Error construction, message
+ * interpolation and stack capture stay off the hot parse path of a
+ * junk-heavy resource. Synchronous with no user code inside a probe,
+ * so the flag cannot leak across parses. */
+let probing = false;
+const JUNK = new ParseError("junk entry");
+
+function fail(message: string): never {
+  throw probing ? JUNK : new ParseError(message);
+}
+
+function failNear(c: Cursor, message: string): never {
+  throw probing ? JUNK : new ParseError(`${message} near ${context(c)}`);
+}
+
 function skipPlaceableSpaces(c: Cursor): void {
-  while (c.pos < c.raw.length && " \t\n".includes(c.raw[c.pos])) c.pos += 1;
+  while (c.pos < c.raw.length) {
+    const code = c.raw.charCodeAt(c.pos);
+    if (code !== 0x20 && code !== 0x09 && code !== 0x0a) break;
+    c.pos += 1;
+  }
 }
 
 function ident(c: Cursor): string {
   IDENT.lastIndex = c.pos;
   const m = IDENT.exec(c.raw);
-  if (!m) throw new ParseError(`identifier expected near ${context(c)}`);
+  if (!m) failNear(c, "identifier expected");
   c.pos = IDENT.lastIndex;
   return m[0];
 }
 
 function expect(c: Cursor, char: string): void {
-  if (c.raw[c.pos] !== char) throw new ParseError(`expected ${JSON.stringify(char)} near ${context(c)}`);
+  if (c.raw[c.pos] !== char) failNear(c, `expected ${JSON.stringify(char)}`);
   c.pos += 1;
 }
 
@@ -102,7 +246,7 @@ function parseStringLiteral(c: Cursor, skipClose: boolean): UnitsElement {
   c.pos += 1; // opening quote
   const units: number[] = [];
   for (;;) {
-    if (c.pos >= c.raw.length) throw new ParseError("unterminated string literal");
+    if (c.pos >= c.raw.length) fail("unterminated string literal");
     const char = c.raw[c.pos];
     if (char === '"') {
       c.pos += 1;
@@ -112,19 +256,19 @@ function parseStringLiteral(c: Cursor, skipClose: boolean): UnitsElement {
       const esc = c.raw[c.pos + 1];
       if (esc === "u") {
         const hex = c.raw.slice(c.pos + 2, c.pos + 6);
-        if (!HEX4.test(hex)) throw new ParseError("bad unicode escape");
+        if (!HEX4.test(hex)) fail("bad unicode escape");
         units.push(parseInt(hex, 16));
         c.pos += 6;
       } else if (esc === "U") {
         const hex = c.raw.slice(c.pos + 2, c.pos + 8);
-        if (!HEX6.test(hex)) throw new ParseError("bad unicode escape");
+        if (!HEX6.test(hex)) fail("bad unicode escape");
         units.push(parseInt(hex, 16));
         c.pos += 8;
       } else if (esc !== undefined && "{}\\\"".includes(esc)) {
         units.push(esc.charCodeAt(0));
         c.pos += 2;
       } else {
-        throw new ParseError("bad escape in string literal");
+        fail("bad escape in string literal");
       }
     } else {
       units.push(char.charCodeAt(0));
@@ -161,8 +305,36 @@ function decodeUnits(units: number[]): string {
 /** Adjacent literal text — including two adjacent string literals
  * each carrying half of a UTF-16 surrogate pair — concatenates: the
  * run's units accumulate raw and decode once, so {"\uD83D"}{"\uDE02"}
- * is the astral emoji. */
+ * is the astral emoji. Sections with no string literal take a string
+ * fast path: adjacent text elements merge by concatenation (number
+ * placeables yield text elements, so adjacency happens), with no
+ * per-character units roundtrip. A text element carrying a lone
+ * surrogate must still decode to U+FFFD, so it falls back to the
+ * units path. */
 function mergeAdjacentText(elements: RawElement[]): Element[] {
+  let literal = false;
+  let straySurrogate = false;
+  for (const element of elements) {
+    if (element.tag === "units") { literal = true; break; }
+    if (element.tag === "text" && SURROGATE.test(element.value)) straySurrogate = true;
+  }
+  if (!literal && !straySurrogate) {
+    const merged: Element[] = [];
+    let text: string | null = null;
+    for (const element of elements) {
+      if (element.tag === "text") {
+        text = text === null ? element.value : text + element.value;
+      } else {
+        if (text !== null) { merged.push({ tag: "text", value: text }); text = null; }
+        // No "units" element reaches this run: the scan above diverts
+        // any units-bearing pattern to the decode path, so the element
+        // is an Element despite the RawElement parameter type.
+        merged.push(element as Element);
+      }
+    }
+    if (text !== null) merged.push({ tag: "text", value: text });
+    return merged;
+  }
   const merged: Element[] = [];
   let units: number[] | null = null;
   const flush = (): void => {
@@ -190,7 +362,11 @@ function parseElements(c: Cursor, stop: "arm" | null): Element[] {
   while (c.pos < c.raw.length) {
     if (stop === "arm") {
       let scan = c.pos;
-      while (scan < c.raw.length && " \t\n".includes(c.raw[scan])) scan += 1;
+      while (scan < c.raw.length) {
+        const code = c.raw.charCodeAt(scan);
+        if (code !== 0x20 && code !== 0x09 && code !== 0x0a) break;
+        scan += 1;
+      }
       const ch = c.raw[scan];
       if (ch === "*" || ch === "[" || ch === "}") {
         c.pos = scan;
@@ -202,6 +378,13 @@ function parseElements(c: Cursor, stop: "arm" | null): Element[] {
       if (buffer) { elements.push({ tag: "text", value: buffer }); buffer = ""; }
       c.pos += 1;
       elements.push(parsePlaceable(c, stop));
+    } else if (stop === null) {
+      // Bulk-consume the literal run up to the next placeable opening:
+      // one slice instead of a character-by-character buffer append.
+      const brace = c.raw.indexOf("{", c.pos);
+      const end = brace < 0 ? c.raw.length : brace;
+      buffer += c.raw.slice(c.pos, end);
+      c.pos = end;
     } else {
       buffer += char;
       c.pos += 1;
@@ -232,9 +415,10 @@ function parsePlaceable(c: Cursor, stop: "arm" | null): RawElement {
     return element;
   }
   if (c.raw[c.pos] && /[0-9-]/.test(c.raw[c.pos])) {
-    const m = ARG_NUMBER.exec(c.raw.slice(c.pos));
+    ARG_NUMBER.lastIndex = c.pos;
+    const m = ARG_NUMBER.exec(c.raw);
     if (m) {
-      c.pos += m[0].length;
+      c.pos = ARG_NUMBER.lastIndex;
       const element: RawElement = { tag: "text", value: m[0] };
       skipPlaceableSpaces(c);
       if (c.raw.slice(c.pos, c.pos + 2) === "->") {
@@ -256,12 +440,13 @@ function parsePlaceable(c: Cursor, stop: "arm" | null): RawElement {
     expect(c, "}");
     return { tag: "var", value: name };
   }
-  const m = REF_NAME.exec(c.raw.slice(c.pos));
+  REF_NAME.lastIndex = c.pos;
+  const m = REF_NAME.exec(c.raw);
   if (m) {
-    c.pos += m[0].length;
+    c.pos = REF_NAME.lastIndex;
     return parseReference(c, m[0], stop);
   }
-  throw new ParseError(`unsupported placeable near ${context(c)}`);
+  failNear(c, "unsupported placeable");
 }
 
 /** Reference expressions: message `{ id }`, member `{ id.attr }`,
@@ -285,7 +470,7 @@ function parseReference(c: Cursor, name: string, stop: "arm" | null): RawElement
     const args = hasCall ? parseCallArguments(c) : null;
     skipPlaceableSpaces(c);
     if (c.raw.slice(c.pos, c.pos + 2) === "->") {
-      if (!attribute) throw new ParseError("term value may not be a selector");
+      if (!attribute) fail("term value may not be a selector");
       c.pos += 2;
       return parseSelect(c, { tag: "term-attr", id: name, attr: attribute, args }, stop);
     }
@@ -295,7 +480,7 @@ function parseReference(c: Cursor, name: string, stop: "arm" | null): RawElement
       : { tag: "term-ref", id: name, args };
   }
   if (UPPERCASE.test(name)) {
-    if (!hasCall) throw new ParseError("function reference requires call arguments");
+    if (!hasCall) fail("function reference requires call arguments");
     const args = parseCallArguments(c);
     skipPlaceableSpaces(c);
     if (c.raw.slice(c.pos, c.pos + 2) === "->") {
@@ -306,7 +491,7 @@ function parseReference(c: Cursor, name: string, stop: "arm" | null): RawElement
     return { tag: "func-ref", name, args };
   }
   // Message callees are Junk per the grammar.
-  if (hasCall) throw new ParseError("message is not callable");
+  if (hasCall) fail("message is not callable");
   skipPlaceableSpaces(c);
   if (c.raw.slice(c.pos, c.pos + 2) === "->") {
     c.pos += 2;
@@ -329,9 +514,10 @@ function parseCallArguments(c: Cursor): CallArguments {
   for (;;) {
     skipPlaceableSpaces(c);
     if (c.raw[c.pos] === ")") break;
-    const m = NAMED_ARG.exec(c.raw.slice(c.pos));
+    NAMED_ARG.lastIndex = c.pos;
+    const m = NAMED_ARG.exec(c.raw);
     if (m) {
-      c.pos += m[0].length;
+      c.pos = NAMED_ARG.lastIndex;
       named[m[1]] = parseArgExpression(c);
     } else {
       positional.push(parseArgExpression(c));
@@ -340,7 +526,7 @@ function parseCallArguments(c: Cursor): CallArguments {
     if (c.raw[c.pos] === ",") {
       c.pos += 1;
     } else if (c.raw[c.pos] !== ")") {
-      throw new ParseError(`expected , or ) in call arguments near ${context(c)}`);
+      failNear(c, "expected , or ) in call arguments");
     }
   }
   expect(c, ")");
@@ -355,9 +541,10 @@ function parseArgExpression(c: Cursor): RawElement {
     return parseStringLiteral(c, true);
   }
   if (c.raw[c.pos] && /[0-9-]/.test(c.raw[c.pos])) {
-    const m = ARG_NUMBER.exec(c.raw.slice(c.pos));
+    ARG_NUMBER.lastIndex = c.pos;
+    const m = ARG_NUMBER.exec(c.raw);
     if (m) {
-      c.pos += m[0].length;
+      c.pos = ARG_NUMBER.lastIndex;
       return { tag: "text", value: m[0] };
     }
   }
@@ -365,12 +552,13 @@ function parseArgExpression(c: Cursor): RawElement {
     c.pos += 1;
     return { tag: "var", value: ident(c) };
   }
-  const m = REF_NAME.exec(c.raw.slice(c.pos));
+  REF_NAME.lastIndex = c.pos;
+  const m = REF_NAME.exec(c.raw);
   if (m) {
-    c.pos += m[0].length;
+    c.pos = REF_NAME.lastIndex;
     return { tag: "message-ref", id: m[0] };
   }
-  throw new ParseError(`unsupported argument near ${context(c)}`);
+  failNear(c, "unsupported argument");
 }
 
 /** SelectExpression := expression "->" variants; the default arm is
@@ -382,10 +570,10 @@ function parseSelect(c: Cursor, selector: RawElement, stop: "arm" | null): RawEl
     skipPlaceableSpaces(c);
     const defaultArm = c.raw[c.pos] === "*";
     if (defaultArm) c.pos += 1;
-    if (c.raw[c.pos] !== "[") throw new ParseError(`selector arm expected near ${context(c)}`);
+    if (c.raw[c.pos] !== "[") failNear(c, "selector arm expected");
     c.pos += 1;
     const close = c.raw.indexOf("]", c.pos);
-    if (close < 0) throw new ParseError("unclosed arm key");
+    if (close < 0) fail("unclosed arm key");
     const key = rubyStrip(c.raw.slice(c.pos, close));
     c.pos = close + 1;
     skipPlaceableSpaces(c);
@@ -395,29 +583,35 @@ function parseSelect(c: Cursor, selector: RawElement, stop: "arm" | null): RawEl
     skipPlaceableSpaces(c);
     if (c.raw[c.pos] === "}") { c.pos += 1; break; }
   }
-  if (fallback === null) throw new ParseError("selector without default arm");
+  if (fallback === null) fail("selector without default arm");
   return { tag: "select", selector, variants, fallback };
 }
 
 /** Brace balance of the block so far (value + attribute sections),
- * ignoring brace characters inside string literals. */
+ * ignoring brace characters inside string literals. Line-wise scan in
+ * the joined order — the "\n" separators are state no-ops — without
+ * the join's allocation. */
 function unbalanced(block: Block): boolean {
-  const parts = [...block.value];
-  for (const key of Object.keys(block.attrs)) parts.push(...block.attrs[key]);
   let open = 0;
   let inString = false;
-  for (const ch of parts.join("\n")) {
-    if (inString) {
-      if (ch === '"') inString = false;
-    } else if (ch === '"') inString = true;
-    else if (ch === "{") open += 1;
-    else if (ch === "}") open -= 1;
-  }
+  const scan = (line: string): void => {
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (inString) {
+        if (ch === '"') inString = false;
+      } else if (ch === '"') inString = true;
+      else if (ch === "{") open += 1;
+      else if (ch === "}") open -= 1;
+    }
+  };
+  for (const line of block.value) scan(line);
+  for (const key of Object.keys(block.attrs)) for (const line of block.attrs[key]) scan(line);
   return open > 0;
 }
 
 interface Block {
   id: string;
+  line: string;
   value: string[];
   attrs: Record<string, string[]>;
   current: string;
@@ -430,51 +624,117 @@ function currentSection(block: Block): string[] {
 /** One pattern section: strip the common indent, drop leading blank
  * lines, join with "\n", parse. */
 function parseSection(lines: string[]): Element[] {
-  const indents = lines
-    .filter((l) => l !== "")
-    .map((l) => { const m = INDENT.exec(l); return m ? m[0].length : 0; });
-  const prefix = indents.length ? Math.min(...indents) : 0;
-  const stripped = lines.map((l) => l.slice(prefix));
-  while (stripped.length > 1 && isBlank(stripped[0])) stripped.shift();
-  return parseElements({ raw: stripped.join("\n"), pos: 0 }, null);
+  let prefix = -1;
+  for (const line of lines) {
+    if (line === "") continue;
+    let n = 0;
+    while (n < line.length) {
+      const code = line.charCodeAt(n);
+      if (code !== 0x20 && code !== 0x09) break;
+      n += 1;
+    }
+    if (prefix < 0 || n < prefix) {
+      prefix = n;
+      if (prefix === 0) break;
+    }
+  }
+  if (prefix < 0) prefix = 0;
+  let start = 0;
+  let end = lines.length;
+  // Blankness of the prefix-stripped line, without slicing it first.
+  const strippedBlank = (line: string): boolean =>
+    line.length <= prefix ? true : isBlank(line.slice(prefix));
+  while (end - start > 1 && strippedBlank(lines[start])) start += 1;
+  const joined: string[] = [];
+  for (let i = start; i < end; i++) joined.push(lines[i].slice(prefix));
+  return parseElements({ raw: joined.join("\n"), pos: 0 }, null);
 }
 
 /** A block closes into a Message when its joined patterns parse; a
  * pattern that fails to parse is Junk — the entry is dropped. An
  * attributes-only message has no value (upstream NoValue). */
 function build(block: Block): Message | null {
+  probing = true;
   try {
     let pattern: Element[] | null = parseSection(block.value);
-    if (block.value.every((l) => rubyStrip(l) === "")) pattern = null;
+    if (block.value.every((l) => isBlank(l))) pattern = null;
     const attributes: Record<string, Element[]> = {};
     for (const key of Object.keys(block.attrs)) attributes[key] = parseSection(block.attrs[key]);
-    return { id: block.id, pattern, attributes };
+    return message(block.id, pattern, attributes);
   } catch (err) {
     if (err instanceof FluentError) return null;
     throw err;
+  } finally {
+    probing = false;
   }
 }
 
-export function parse(source: string): Message[] {
-  const lines = source.split(/\r\n|\r|\n/);
+/** The block's raw source: the id line, the continuation lines, then
+ * the attribute lines — the joined order the parser reads. */
+function blockSource(block: Block): string {
+  const lines = [block.line, ...block.value.slice(1)];
+  for (const key of Object.keys(block.attrs)) lines.push(...block.attrs[key]);
+  return lines.join("\n");
+}
+
+export interface JunkEntry {
+  /** The dropped message block's id, or null for junk consumed
+   * outside any message. */
+  id: string | null;
+  /** The junk entry's raw source lines, newline-joined. */
+  source: string;
+}
+
+export interface ParseResult {
+  messages: Message[];
+  /** Junk entries in source order: blocks whose joined pattern failed
+   * to parse (id and raw source) and junk consumed outside any
+   * message (id null). The reference drops junk silently; this is the
+   * port-side introspection of that classification. */
+  junk: JunkEntry[];
+}
+
+/** Parse with junk-entry metadata: the same messages as parse(), plus
+ * every entry the line machine classified as junk. */
+export function parseWithJunk(source: string): ParseResult {
+  const lines = splitLines(source);
   if (lines.length > 1 && lines[lines.length - 1] === "") lines.pop();
   const messages: Message[] = [];
+  const junk: JunkEntry[] = [];
   let block: Block | null = null;
+  // Junk runs consumed outside any message: consecutive junk lines
+  // form one entry; blank lines and comments end the run.
+  let junkRun: string[] | null = null;
+  const flushJunk = (): void => {
+    if (junkRun) {
+      junk.push({ id: null, source: junkRun.join("\n") });
+      junkRun = null;
+    }
+  };
   const close = (): void => {
     if (!block) return;
     const built = build(block);
     if (built) messages.push(built);
+    else junk.push({ id: block.id, source: blockSource(block) });
     block = null;
+  };
+  const indented = (line: string): boolean => {
+    const code = line.charCodeAt(0);
+    return code === 0x20 || code === 0x09;
   };
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const match = ID_LINE.exec(line);
+    const blank = match === null && isBlank(line);
     if (match) {
+      flushJunk();
       close();
-      block = { id: match[1], value: [match[2]], attrs: {}, current: "value" };
-    } else if (COMMENT.test(line) || (isBlank(line) && !block)) {
+      block = { id: match[1], line, value: [match[2]], attrs: {}, current: "value" };
+    } else if (COMMENT.test(line) || (blank && !block)) {
+      flushJunk();
       close();
-    } else if (isBlank(line)) {
+    } else if (blank) {
+      flushJunk();
       if (!block) continue;
       // Lookahead: the blank line is interior to the block when a
       // later line continues it (indented, or the pattern is still
@@ -482,12 +742,12 @@ export function parse(source: string): Message[] {
       let j = i + 1;
       while (j < lines.length && isBlank(lines[j])) j += 1;
       const nxt = j < lines.length ? lines[j] : null;
-      if (nxt !== null && (/^[ \t]/.test(nxt) || unbalanced(block))) {
+      if (nxt !== null && (indented(nxt) || unbalanced(block))) {
         currentSection(block).push("");
       } else {
         close();
       }
-    } else if (block && /^[ \t]/.test(line)) {
+    } else if (block && indented(line)) {
       const attr = ATTR_LINE.exec(rubyStrip(line));
       if (attr) {
         // An indented `.attr = value` line opens an attribute
@@ -505,11 +765,19 @@ export function parse(source: string): Message[] {
       // An unindented, brace-balanced line ends the block; the line
       // itself is junk outside any message.
       close();
+      (junkRun ??= []).push(line);
+    } else {
+      // Junk outside any message: consumed, parsing continues.
+      (junkRun ??= []).push(line);
     }
-    // else: junk outside any message — consumed, parsing continues.
   }
   close();
-  return messages;
+  flushJunk();
+  return { messages, junk };
+}
+
+export function parse(source: string): Message[] {
+  return parseWithJunk(source).messages;
 }
 
 export class Bundle {
@@ -552,7 +820,7 @@ export function format(
 ): string {
   const messages = new Map<string, Message>();
   for (const [id, value] of Object.entries(catalog)) {
-    messages.set(id, { id, pattern: parseElements({ raw: value, pos: 0 }, null), attributes: {} });
+    messages.set(id, message(id, parseElements({ raw: value, pos: 0 }, null), {}));
   }
   return formatPattern(messages, parseElements({ raw: pattern, pos: 0 }, null), variables ?? {}, [], new Budget());
 }
