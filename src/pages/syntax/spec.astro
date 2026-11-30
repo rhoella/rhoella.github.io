@@ -317,12 +317,12 @@ const fallbackShapes = [
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">The specification</p>
     <h1 class="display-tight text-4xl sm:text-5xl mt-3">The subset, <span class="text-current dark:text-current-dark">in full</span>.</h1>
+    <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark">New here? <a href="/guide" class="text-current dark:text-current-dark hover:underline">Start with the guide.</a></p>
     <p class="mt-5 max-w-2xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
       This page specifies the Fluent subset rhoella implements: the
       grammar the parser accepts, the resolution rules the formatter
       applies, and the fallback shapes the engine renders where Fluent
-      itself records an error. The <a href="/syntax" class="text-current dark:text-current-dark hover:underline">overview</a>
-      summarizes the grammar; this page grounds every rule in the
+      itself records an error. The <a href="/syntax" class="text-current dark:text-current-dark hover:underline">overview</a> summarizes the grammar; this page grounds every rule in the
       fixture that pins it.
     </p>
     <p class="mt-4 max-w-2xl text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
@@ -363,8 +363,7 @@ const fallbackShapes = [
               references, term references and parameterized term calls,
               function calls in source form, string and number literal
               selectors, select expressions with nested placeables, and
-              the <code class="font-mono text-xs">\uXXXX</code> and
-              <code class="font-mono text-xs">\UXXXXXX</code> escapes of
+              the <code class="font-mono text-xs">\uXXXX</code> and <code class="font-mono text-xs">\UXXXXXX</code> escapes of
               string literals.
             </p>
             <p>
@@ -392,13 +391,11 @@ const fallbackShapes = [
             <p>
               A resource is a sequence of entries read line by line, and
               the parser recognizes CR, LF and CRLF line endings. A
-              message entry opens with an identifier line of the form
-              <code class="font-mono text-xs">id = pattern</code>, in which
+              message entry opens with an identifier line of the form <code class="font-mono text-xs">id = pattern</code>, in which
               the id matches <code class="font-mono text-xs">[A-Za-z][A-Za-z0-9_-]*</code>,
               and a term id carries a leading dash. Lines indented below
               the id line continue the pattern, and an indented line whose
-              first characters begin <code class="font-mono text-xs">.name =</code>
-              opens an attribute section of the current entry, which
+              first characters begin <code class="font-mono text-xs">.name =</code> opens an attribute section of the current entry, which
               further indented lines continue.
             </p>
             <p>
@@ -451,8 +448,8 @@ const fallbackShapes = [
           <FtlExample
             ftl={multilineFtl}
             runs={[
-              { call: 'bundle.format("multiline", { thing: "boxes" })', html: 'This is line one with boxes.<br/>This is line two with extra&nbsp;&nbsp;&nbsp;spaces.' },
-              { call: 'bundle.format("only-continuation")', html: 'line a<br/>line b' },
+              { call: 'bundle.format("multiline", { thing: "boxes" })', html: 'This is line one with boxes.\nThis is line two with extra&nbsp;&nbsp;&nbsp;spaces.' },
+              { call: 'bundle.format("only-continuation")', html: 'line a\nline b' },
               { call: 'bundle.format("trailing-space")', html: `${esc('"ends here   "')}${gra(' — the three trailing spaces are part of the value')}` },
             ]}
             cite="semantics/resources/core.ftl; parity vectors multiline, only-continuation, trailing-space"
@@ -487,8 +484,7 @@ const fallbackShapes = [
           <h2 class="display text-2xl waterline inline-block">Comments and junk recovery</h2>
           <div class="mt-4 max-w-3xl space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
             <p>
-              Comment lines open with one to three <code class="font-mono text-xs">#</code>
-              characters, and a comment closes the block that precedes it.
+              Comment lines open with one to three <code class="font-mono text-xs">#</code> characters, and a comment closes the block that precedes it.
               The engine records no comment text.
             </p>
             <p>
@@ -506,9 +502,7 @@ const fallbackShapes = [
           />
           <p class="mt-4 max-w-3xl text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
             The identifier grammar is the reason the two accented lines
-            are junk: ids begin with an ASCII letter, so
-            <code class="font-mono text-xs">ą=Invalid identifier</code>
-            opens no entry. A number literal followed by an identifier,
+            are junk: ids begin with an ASCII letter, so <code class="font-mono text-xs">ą=Invalid identifier</code> opens no entry. A number literal followed by an identifier,
             as in <code class="font-mono text-xs">{'{1x}'}</code>, fails the
             placeable grammar for the same class of reason.
           </p>
@@ -529,9 +523,7 @@ const fallbackShapes = [
             <p>
               Variables render by string conversion of the value passed to
               the formatter, and the engine applies no number or date
-              formatting of its own. Number literals such as
-              <code class="font-mono text-xs">{'{3}'}</code> and
-              <code class="font-mono text-xs">{'{-1.5}'}</code> render as their
+              formatting of its own. Number literals such as <code class="font-mono text-xs">{'{3}'}</code> and <code class="font-mono text-xs">{'{-1.5}'}</code> render as their
               source text.
             </p>
             <p>
@@ -568,10 +560,9 @@ const fallbackShapes = [
           <h2 class="display text-2xl waterline inline-block">Terms and call arguments</h2>
           <div class="mt-4 max-w-3xl space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
             <p>
-              A term reference <code class="font-mono text-xs">{'{-term}'}</code>
-              resolves the term's value, and empty parentheses change
-              nothing. A term call <code class="font-mono text-xs">{'{-term(key: value)}'}</code>
-              binds its named arguments as the variables visible inside
+              A term reference <code class="font-mono text-xs">{'{-term}'}</code> resolves
+              the term's value, and empty parentheses change
+              nothing. A term call <code class="font-mono text-xs">{'{-term(key: value)}'}</code> binds its named arguments as the variables visible inside
               the term, and it binds them without the outer variables:
               the call arguments are the whole variable scope of the term
               resolution. This is the upstream macro semantic, and it is
@@ -642,8 +633,7 @@ const fallbackShapes = [
               registers no functions, so every function call renders the
               callee's name with empty parentheses. That shape is the
               upstream fallback for an unregistered function, recorded in
-              the behavior fixtures as a Reference error with the value
-              <code class="font-mono text-xs">{'{FN()}'}</code>, and the
+              the behavior fixtures as a Reference error with the value <code class="font-mono text-xs">{'{FN()}'}</code>, and the
               arguments of the call are not shown in the fallback.
             </p>
           </div>
@@ -663,15 +653,9 @@ const fallbackShapes = [
           <h2 class="display text-2xl waterline inline-block">String literals and escapes</h2>
           <div class="mt-4 max-w-3xl space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
             <p>
-              A string literal <code class="font-mono text-xs">{'{"…"}'}</code>
-              carries UTF-16 code units. The escapes are
-              <code class="font-mono text-xs">\"</code>,
-              <code class="font-mono text-xs">\\</code>,
-              <code class="font-mono text-xs">{'\\{'}</code>,
-              <code class="font-mono text-xs">{'\\}'}</code>,
-              <code class="font-mono text-xs">\uXXXX</code> for four hex
-              digits and <code class="font-mono text-xs">\UXXXXXX</code>
-              for six. Adjacent literal text concatenates before the code
+              A string literal <code class="font-mono text-xs">{'{"…"}'}</code> carries
+              UTF-16 code units. The escapes are <code class="font-mono text-xs">\"</code>, <code class="font-mono text-xs">\\</code>, <code class="font-mono text-xs">{'\\{'}</code>, <code class="font-mono text-xs">{'\\}'}</code>, <code class="font-mono text-xs">\uXXXX</code> for four hex digits and <code class="font-mono text-xs">\UXXXXXX</code> for six.
+              Adjacent literal text concatenates before the code
               units decode, which is why a UTF-16 surrogate pair may
               straddle two adjacent literals and still produce one astral
               character. A lone surrogate, and a code point beyond
@@ -680,8 +664,7 @@ const fallbackShapes = [
             <p>
               Literal text has no escape sequences, matching the Fluent
               grammar: a backslash outside a literal is literal text. The
-              consequence runs in both directions. The sequence
-              <code class="font-mono text-xs">{'\\u0041'}</code> written
+              consequence runs in both directions. The sequence <code class="font-mono text-xs">{'\\u0041'}</code> written
               as text stays six characters rather than becoming the
               letter A, and a backslash before a brace does not protect
               the brace — the brace still opens a placeable, so an entry
@@ -733,8 +716,7 @@ const fallbackShapes = [
           <h2 class="display text-2xl waterline inline-block">Select expressions</h2>
           <div class="mt-4 max-w-3xl space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
             <p>
-              A select expression appends <code class="font-mono text-xs">-&gt;</code>
-              and a list of variants to any expression the grammar accepts
+              A select expression appends <code class="font-mono text-xs">-&gt;</code> and a list of variants to any expression the grammar accepts
               as a selector: a variable, a string or number literal, a
               message or member reference, or a term attribute with
               optional call arguments. Matching is exact string equality
@@ -752,8 +734,7 @@ const fallbackShapes = [
             </p>
             <p>
               Because matching is exact string equality, the engine
-              implements no CLDR plural categories: the number
-              <code class="font-mono text-xs">1</code> does not match the
+              implements no CLDR plural categories: the number <code class="font-mono text-xs">1</code> does not match the
               key <code class="font-mono text-xs">[one]</code>, and the
               default arm renders instead. Upstream selects the plural
               category for numbers, and the behavior runner records the
@@ -856,9 +837,7 @@ const fallbackShapes = [
               and nested resolutions spend it through the same counter.
             </p>
             <p>
-              When the budget is spent, the engine raises
-              <code class="font-mono text-xs">ResolutionError</code>
-              rather than rendering the partial output that fluent-rs
+              When the budget is spent, the engine raises <code class="font-mono text-xs">ResolutionError</code> rather than rendering the partial output that fluent-rs
               records for the bomb fixture. The divergence is deliberate
               and documented: the runner lists the bomb suite's assert on
               its skip list, and the ports raise the same error through
@@ -874,10 +853,8 @@ const fallbackShapes = [
           />
           <p class="mt-4 max-w-3xl text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
             A chain inside the budget resolves completely: the format_spec
-            suite formats an eight-message chain to
-            <code class="font-mono text-xs">1</code>, and the parity suite
-            carries the seven-deep chain
-            <code class="font-mono text-xs">123456too deep654321</code> as
+            suite formats an eight-message chain to <code class="font-mono text-xs">1</code>, and the parity suite
+            carries the seven-deep chain <code class="font-mono text-xs">123456too deep654321</code> as
             its deep-chain vector.
           </p>
         </section>
@@ -894,8 +871,7 @@ const fallbackShapes = [
             </p>
             <p>
               The engine implements no CLDR plural categories. Selects
-              match exactly, a numeric selector does not select
-              <code class="font-mono text-xs">[one]</code>, and the
+              match exactly, a numeric selector does not select <code class="font-mono text-xs">[one]</code>, and the
               plural-category asserts sit on the documented skip list.
             </p>
             <p>
@@ -932,8 +908,7 @@ const fallbackShapes = [
             </p>
             <p>
               The parse layer is the cross-implementation parser fixture
-              set, imported verbatim from projectfluent/fluent at commit
-              <code class="font-mono text-xs">3dbb402</code>. All 39
+              set, imported verbatim from projectfluent/fluent at commit <code class="font-mono text-xs">3dbb402</code>. All 39
               fixtures parse, the committed manifest classifies each as
               conformant or lenient, and the reference runner asserts the
               classification against the manifest.
@@ -962,19 +937,16 @@ const fallbackShapes = [
           <h2 class="display text-2xl waterline inline-block">The API surface</h2>
           <div class="mt-4 max-w-3xl space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
             <p>
-              The Ruby reference exposes three entry points.
-              <code class="font-mono text-xs">Bundle#add_resource</code>
-              parses an FTL source into the bundle, and
-              <code class="font-mono text-xs">Bundle#format(id, vars = {}, attribute = nil)</code>
-              formats a message, an attribute of a message raising on an
-              unknown id or a valueless message.
-              <code class="font-mono text-xs">Rhoella.format(pattern, vars = {}, messages = {})</code>
-              formats a raw pattern against an ad-hoc catalog, for hosts
+              The Ruby reference exposes three entry points. <code class="font-mono text-xs">Bundle#add_resource</code> parses
+              an FTL source into the bundle, and <code class="font-mono text-xs">Bundle#format(id, vars = {}, attribute = nil)</code> formats
+              a message, an attribute of a message raising on an
+              unknown id or a valueless message. <code class="font-mono text-xs">Rhoella.format(pattern, vars = {}, messages = {})</code> formats
+              a raw pattern against an ad-hoc catalog, for hosts
               whose labels live outside FTL resources.
             </p>
             <p>
-              <code class="font-mono text-xs">Parser#references</code>
-              lists the message and term ids a pattern references,
+              <code class="font-mono text-xs">Parser#references</code> lists
+              the message and term ids a pattern references,
               including selectors and member attributes stripped to their
               message. A strict host walks that list against its catalog
               to fail loudly before formatting, while the engine itself
@@ -982,11 +954,7 @@ const fallbackShapes = [
               require.
             </p>
             <p>
-              The TypeScript port exposes the same surface as
-              <code class="font-mono text-xs">parse(source)</code>,
-              <code class="font-mono text-xs">Bundle</code> with
-              <code class="font-mono text-xs">addResource</code> and
-              <code class="font-mono text-xs">format</code>, and the
+              The TypeScript port exposes the same surface as <code class="font-mono text-xs">parse(source)</code>, <code class="font-mono text-xs">Bundle</code> with <code class="font-mono text-xs">addResource</code> and <code class="font-mono text-xs">format</code>, and the
               standalone <code class="font-mono text-xs">format(pattern, vars, catalog)</code>;
               the playground on this site runs that port, and the panes
               above were executed through it.
@@ -1000,12 +968,8 @@ const fallbackShapes = [
             cite="reference/ruby/rhoella.rb (Parser#references, Bundle#format); spec/format_spec.rb"
           />
           <p class="mt-4 max-w-3xl text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
-            Formatting an id the bundle does not hold raises
-            <code class="font-mono text-xs">ResolutionError</code> with
-            the message <code class="font-mono text-xs">unknown message "absent"</code>,
-            and formatting a valueless message by id raises
-            <code class="font-mono text-xs">ResolutionError: message "key5" has no value</code>.
-            Soft fallbacks remain the rule inside patterns; these two
+            Formatting an id the bundle does not hold raises <code class="font-mono text-xs">ResolutionError</code> with
+            the message <code class="font-mono text-xs">unknown message "absent"</code>, and formatting a valueless message by id raises <code class="font-mono text-xs">ResolutionError: message "key5" has no value</code>. Soft fallbacks remain the rule inside patterns; these two
             raises are the top-level API's way of saying the requested
             entry does not exist.
           </p>

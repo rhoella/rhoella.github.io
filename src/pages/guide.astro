@@ -1,0 +1,229 @@
+---
+import Layout from '../layouts/Layout.astro'
+import FtlExample from '../components/FtlExample.astro'
+
+/*
+ * The guide: six lessons that teach FTL through the engine, each with
+ * one resource, the format calls, and the outputs those calls return.
+ * Every output below is transcribed from a run against the same
+ * vendored engine the playground executes (src/lib/rhoella-engine.ts);
+ * nothing on this page is hand-written output.
+ */
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const cur = (s: string) => `<span class="tok-current">${esc(s)}</span>`
+const sand = (s: string) => `<span class="tok-sandbar">${esc(s)}</span>`
+const gra = (s: string) => `<span class="tok-graphite">${esc(s)}</span>`
+
+// ---- Lesson 1 — Messages and the Bundle --------------------------------
+const lesson1Ftl = [
+  'greeting = Hello, world.',
+  'farewell = Goodbye.',
+].join('\n')
+
+// ---- Lesson 2 — Placeables and variables -------------------------------
+const lesson2Ftl = [
+  `hello = Hello, ${cur('{ $name }')}.`,
+  `brace = An opening ${cur('{"{"}')} brace.`,
+].join('\n')
+
+// ---- Lesson 3 — References and terms -----------------------------------
+const lesson3Ftl = [
+  `${cur('-brand')} = Metanorma`,
+  `  ${cur('.tagline')} = the standard`,
+  '',
+  'hello = Hello.',
+  `welcome = Welcome to ${cur('{ -brand }')}.`,
+  `full = ${cur('{ hello }')} Welcome to ${cur('{ -brand }')}, ${cur('{ -brand.tagline }')}.`,
+].join('\n')
+
+// ---- Lesson 4 — Numbers and string literals ----------------------------
+const lesson4Ftl = [
+  `version = Version ${cur('{ 1.5 }')} signed off.`,
+  `emoji = ${cur('{"\\U01F602"}')} escaped.`,
+  `brace = A closing ${cur('{"}"}')} brace.`,
+].join('\n')
+
+// ---- Lesson 5 — Select expressions -------------------------------------
+const lesson5Ftl = [
+  'count =',
+  `    ${cur('{ $n ->')}`,
+  '        [one] One clause.',
+  `       *[other] ${cur('{ $n }')} clauses.`,
+  '    }',
+].join('\n')
+
+// ---- Lesson 6 — What rhoella leaves out --------------------------------
+const lesson6Ftl = [
+  `total = N ${cur('{ NUMBER($n, min: 2) }')} items.`,
+].join('\n')
+---
+
+<Layout title="Guide — Rhoella" description="A six-lesson guide to FTL, the Fluent technology rhoella implements: messages and the bundle, placeables and variables, references and terms, literals, select expressions, and the boundary of the minimal subset. Every output is transcribed from the engine.">
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">The guide</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">FTL in six lessons, <span class="text-current dark:text-current-dark">each one run</span>.</h1>
+    <p class="mt-5 max-w-2xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      This guide teaches FTL — the Fluent technology rhoella
+      implements — through six short lessons, and each lesson is a
+      resource, a format call, and the output the call returns. Every
+      output below is transcribed from the engine that powers this
+      site's <a href="/playground" class="text-current dark:text-current-dark hover:underline">playground</a>, and nothing is hand-written. The <a href="/syntax" class="text-current dark:text-current-dark hover:underline">syntax pages</a> remain
+      the full reference; this guide is the shorter way in.
+    </p>
+
+    <div class="mt-12 space-y-14">
+      <!-- Lesson 1 -->
+      <section id="lesson-1" class="scroll-mt-20">
+        <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">01</span>Messages and the Bundle</h2>
+        <div class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          <p>
+            An FTL resource is plain text, and a message is one entry in
+            it: an identifier, an equals sign, and the pattern that
+            follows. The Bundle parses resources with <code class="font-mono text-xs">addResource</code> and formats a
+            message by id with <code class="font-mono text-xs">format</code>. Every runtime of the fleet exposes the same two calls, so a
+            catalog written once runs on all of them.
+          </p>
+        </div>
+        <FtlExample
+          ftl={lesson1Ftl}
+          runs={[
+            { call: 'bundle.format("greeting")', html: esc('Hello, world.') },
+            { call: 'bundle.format("farewell")', html: esc('Goodbye.') },
+          ]}
+        />
+        <p class="mt-3 max-w-3xl text-sm text-ink-soft dark:text-ink-soft-dark">
+          <span class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark mr-2">Try</span> Add a message of your own to the resource, and format it by id.
+        </p>
+      </section>
+
+      <!-- Lesson 2 -->
+      <section id="lesson-2" class="scroll-mt-20">
+        <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">02</span>Placeables and variables</h2>
+        <div class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          <p>
+            A placeable is an expression in braces, and the variable
+            placeable <code class="font-mono text-xs">{'{ $name }'}</code> names a value the caller passes to the format.
+            Variables render by string conversion, and the engine applies
+            no number or date formatting of its own. A variable the
+            caller does not pass renders its own source form, and
+            resolution continues.
+          </p>
+        </div>
+        <FtlExample
+          ftl={lesson2Ftl}
+          runs={[
+            { call: 'bundle.format("hello", { name: "Ada" })', html: esc('Hello, Ada.') },
+            { call: 'bundle.format("brace")', html: esc('An opening { brace.') },
+            { call: 'bundle.format("hello")', html: `Hello, ${sand('{$name}')}.` },
+          ]}
+        />
+        <p class="mt-3 max-w-3xl text-sm text-ink-soft dark:text-ink-soft-dark">
+          <span class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark mr-2">Try</span> Format <code class="font-mono text-xs">hello</code> with no arguments, and read the fallback shape in the output.
+        </p>
+      </section>
+
+      <!-- Lesson 3 -->
+      <section id="lesson-3" class="scroll-mt-20">
+        <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">03</span>References and terms</h2>
+        <div class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          <p>
+            A message reference such as <code class="font-mono text-xs">{'{ hello }'}</code> resolves another message of the bundle in
+            place. A term is a message whose id carries a leading dash, a
+            term attribute is defined on an indented <code class="font-mono text-xs">.attr =</code> line, and <code class="font-mono text-xs">{'{ -brand.tagline }'}</code> reads it.
+            Terms exist so a vocabulary can carry reusable words that no
+            one formats directly.
+          </p>
+        </div>
+        <FtlExample
+          ftl={lesson3Ftl}
+          runs={[
+            { call: 'bundle.format("welcome")', html: esc('Welcome to Metanorma.') },
+            { call: 'bundle.format("full")', html: esc('Hello. Welcome to Metanorma, the standard.') },
+            { call: 'bundle.format("-brand", {}, "tagline")', html: esc('the standard') },
+          ]}
+        />
+        <p class="mt-3 max-w-3xl text-sm text-ink-soft dark:text-ink-soft-dark">
+          <span class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark mr-2">Try</span> Add a <code class="font-mono text-xs">.kind</code> attribute to <code class="font-mono text-xs">-brand</code>, and reference it from a message of your own.
+        </p>
+      </section>
+
+      <!-- Lesson 4 -->
+      <section id="lesson-4" class="scroll-mt-20">
+        <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">04</span>Numbers and string literals</h2>
+        <div class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          <p>
+            A number literal such as <code class="font-mono text-xs">{1.5}</code> renders as its source text, because
+            the engine applies no number formatting of its own. A string
+            literal carries UTF-16 code units — the engine's units
+            element — and decodes escapes of the forms <code class="font-mono text-xs">\uXXXX</code> and <code class="font-mono text-xs">\UXXXXXX</code>.
+            Literal text outside a string has no escapes, so a brace
+            there would open a placeable, and the way to print one is a
+            literal instead.
+          </p>
+        </div>
+        <FtlExample
+          ftl={lesson4Ftl}
+          runs={[
+            { call: 'bundle.format("version")', html: esc('Version 1.5 signed off.') },
+            { call: 'bundle.format("emoji")', html: esc('\u{1F602} escaped.') },
+            { call: 'bundle.format("brace")', html: esc('A closing } brace.') },
+          ]}
+        />
+        <p class="mt-3 max-w-3xl text-sm text-ink-soft dark:text-ink-soft-dark">
+          <span class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark mr-2">Try</span> Split the emoji across the two literals <code class="font-mono text-xs">{'{"\\uD83D"}'}</code> and <code class="font-mono text-xs">{'{"\\uDE02"}'}</code>, and format the message again.
+        </p>
+      </section>
+
+      <!-- Lesson 5 -->
+      <section id="lesson-5" class="scroll-mt-20">
+        <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">05</span>Select expressions</h2>
+        <div class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          <p>
+            A select expression appends <code class="font-mono text-xs">-&gt;</code> and a list of variants to any
+            expression, and matching is exact string equality between the
+            rendered selector and the variant key. The default arm,
+            marked with <code class="font-mono text-xs">*</code>, is mandatory, and it renders when nothing matches.
+            There are no plural rules in the subset, so the number <code class="font-mono text-xs">1</code> does not match the key <code class="font-mono text-xs">[one]</code>, and the third run below shows it.
+          </p>
+        </div>
+        <FtlExample
+          ftl={lesson5Ftl}
+          runs={[
+            { call: 'bundle.format("count", { n: "one" })', html: esc('One clause.') },
+            { call: 'bundle.format("count", { n: 3 })', html: esc('3 clauses.') },
+            { call: 'bundle.format("count", { n: 1 })', html: `${esc('1 clauses.')} ${gra('— exact match: the number 1 is not the string one')}` },
+            { call: 'bundle.format("count", {})', html: `${sand('{$n}')} clauses. ${gra('— the missing selector renders the default arm')}` },
+          ]}
+        />
+        <p class="mt-3 max-w-3xl text-sm text-ink-soft dark:text-ink-soft-dark">
+          <span class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark mr-2">Try</span> Add a <code class="font-mono text-xs">[3]</code> variant to the selector, and format <code class="font-mono text-xs">count</code> with <code class="font-mono text-xs">{ '{ n: 3 }' }</code>.
+        </p>
+      </section>
+
+      <!-- Lesson 6 -->
+      <section id="lesson-6" class="scroll-mt-20">
+        <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">06</span>What rhoella leaves out</h2>
+        <div class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          <p>
+            Rhoella implements the Fluent subset that Metanorma's label
+            vocabularies use, and it leaves the rest out on purpose: no
+            registered builtin functions, no CLDR plural categories, no
+            bidi isolation marks, and no case transform. A call to an
+            unregistered function renders the upstream fallback <code class="font-mono text-xs">{'{FN()}'}</code>, name
+            only. The roadmap for what comes next is <a href="https://github.com/rhoella/rhoella/issues/14" class="text-current dark:text-current-dark hover:underline">rhoella/rhoella#14</a>, and the <a href="/syntax/spec" class="text-current dark:text-current-dark hover:underline">full specification</a> carries
+            every rule of the subset with the fixture that pins it.
+          </p>
+        </div>
+        <FtlExample
+          ftl={lesson6Ftl}
+          runs={[
+            { call: 'bundle.format("total", { n: 3 })', html: `N ${sand('{NUMBER()}')} items.` },
+          ]}
+        />
+        <p class="mt-3 max-w-3xl text-sm text-ink-soft dark:text-ink-soft-dark">
+          <span class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark mr-2">Try</span> Open the <a href="/playground" class="text-current dark:text-current-dark hover:underline">playground</a>, paste a resource from any lesson above, and edit it live.
+        </p>
+      </section>
+    </div>
+  </section>
+</Layout>

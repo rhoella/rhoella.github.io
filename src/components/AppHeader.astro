@@ -4,6 +4,7 @@ import { ClientRouter } from 'astro:transitions'
 const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/'
 
 const links = [
+  { to: '/guide', label: 'Guide' },
   { to: '/syntax', label: 'Syntax' },
   { to: '/syntax/spec', label: 'Spec' },
   { to: '/playground', label: 'Playground' },
