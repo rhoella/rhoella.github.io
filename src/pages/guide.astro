@@ -214,16 +214,20 @@ const lesson6Ftl = [
             default — and hosts add their own with <code class="font-mono text-xs">register</code>. The locale
             surfaces read the optional <code class="font-mono text-xs">rhoella-cldr</code> package: plural
             categories, spellout and ordinals, calendar symbols, list
-            patterns, display names, and per-locale collation tailorings.
-            Without the package the core Fluent functions keep working and
-            the locale functions raise the named install error.
+            patterns, display names, the localized unit vocabulary (names,
+            pluralized patterns, and compounds), and per-locale collation
+            tailorings. Without the package the core Fluent functions keep
+            working and the locale functions raise the named install error.
           </p>
           <p class="mt-4">
             Numbers <em>render</em> in <a href="https://rubygems.org/gems/plurimath" class="text-current dark:text-current-dark hover:underline">plurimath</a>;
-            rhoella owns only the CLDR number config
-            (<code class="font-mono text-xs">number_format(locale)</code>). The old
+            rhoella owns the CLDR number config
+            (<code class="font-mono text-xs">number_format(locale)</code>) and the localized unit
+            vocabulary (<code class="font-mono text-xs">unit_pattern</code> hands plurimath the
+            pluralized recipe, and plurimath substitutes the rendered number
+            for the <code class="font-mono text-xs">{'{0}'}</code> placeholder). The old
             <code class="font-mono text-xs">renderNumber</code> / <code class="font-mono text-xs">Profiles</code> surface
-            is deprecated and will be removed in the 0.3.0 release, and the
+            was removed in 0.3.0, and the
             <code class="font-mono text-xs">rhoella-dictionaries</code> package is deprecated. The
             <a href="/syntax/spec" class="text-current dark:text-current-dark hover:underline">full specification</a>
             carries every rule of the subset with the fixture that pins it.

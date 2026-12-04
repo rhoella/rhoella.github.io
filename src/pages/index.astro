@@ -22,6 +22,10 @@ const localeLayer = [
     note: 'Localized language, script, and territory names from CLDR — display_name("de", locale: "fr") → "allemand". Missing codes fall back to nil, never to English.',
   },
   {
+    name: 'unit_pattern',
+    note: 'Localized unit vocabulary in long, short, and narrow forms — unit_name("length-kilometer", locale: "fr") → "kilomètres", and unit_pattern(key, count: 2) hands plurimath the pluralized recipe. Missing units raise, never fall back to English.',
+  },
+  {
     name: 'spellout · ordinal · list · plurals',
     note: 'RBNF spelling and ordinals, CLDR list patterns, and the plural categories behind selectors — all fed by the sealed rhoella-cldr package.',
   },
