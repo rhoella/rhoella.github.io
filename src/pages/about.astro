@@ -56,8 +56,28 @@ const layers = [
     <h2 class="display text-2xl mt-14">The fleet</h2>
     <pre class="ftl mt-4 p-5 overflow-x-auto">rhoella<span class="tok-graphite">/</span>rhoella     <span class="tok-graphite"># the Ruby reference and the SSOT testsuite — rubygems.org/gems/rhoella</span>
 rhoella-py        <span class="tok-graphite"># the Python port — pypi.org/project/rhoella</span>
-rhoella-rs        <span class="tok-graphite"># the Rust port — crates.io/crates/rhoella</span>
-rhoella-ts        <span class="tok-graphite"># the TypeScript port — this site's playground runs its core</span></pre>
+rhoella-rs        <span class="tok-graphite"># the Rust core — crates.io/crates/rhoella</span>
+rhoella-ts        <span class="tok-graphite"># the TypeScript port — npmjs.com/package/rhoella</span>
+rhoella-cldr      <span class="tok-graphite"># the sealed CLDR 49 data package — gem, crate, npm, and PyPI</span></pre>
+    <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark max-w-2xl">
+      Every runtime reproduces the same conformance vectors and the same
+      locale-layer outputs byte-for-byte: collation sort keys, display
+      names, plural categories, spellout, ordinals, and list joins are
+      JSON-equal across Ruby, Python, Rust, and TypeScript.
+    </p>
+
+    <h2 class="display text-2xl mt-14">Deprecations</h2>
+    <p class="mt-2 text-ink-soft dark:text-ink-soft-dark max-w-2xl">
+      Number <em>rendering</em> belongs to
+      <a href="https://rubygems.org/gems/plurimath" class="text-current dark:text-current-dark hover:underline">plurimath</a>;
+      rhoella keeps the CLDR number config
+      (<code class="font-mono text-xs">number_format</code>). The
+      <code class="font-mono text-xs">renderNumber</code> /
+      <code class="font-mono text-xs">render_number</code> surface and the
+      profile system are deprecated and removed in 0.3.0, and the
+      <code class="font-mono text-xs">rhoella-dictionaries</code> package is
+      deprecated. Build on the CLDR config, not on the renderer.
+    </p>
 
     <h2 class="display text-2xl mt-14">License</h2>
     <p class="mt-2 text-ink-soft dark:text-ink-soft-dark">

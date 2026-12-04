@@ -181,9 +181,12 @@ const lesson6Ftl = [
           <p>
             A select expression appends <code class="font-mono text-xs">-&gt;</code> and a list of variants to any
             expression, and matching is exact string equality between the
-            rendered selector and the variant key. The default arm,
-            marked with <code class="font-mono text-xs">*</code>, is mandatory, and it renders when nothing matches.
-            There are no plural rules in the subset, so the number <code class="font-mono text-xs">1</code> does not match the key <code class="font-mono text-xs">[one]</code>, and the third run below shows it.
+            rendered selector and the variant key. A numeric selector with
+            no exact key falls back to the locale's CLDR plural category
+            (<code class="font-mono text-xs">[one]</code>, <code class="font-mono text-xs">[other]</code>, …) when the
+            sealed <code class="font-mono text-xs">rhoella-cldr</code> package is attached; the playground below runs
+            the core without it, so the runs show the exact-match behavior
+            and the mandatory default arm, marked with <code class="font-mono text-xs">*</code>.
           </p>
         </div>
         <FtlExample
@@ -191,7 +194,7 @@ const lesson6Ftl = [
           runs={[
             { call: 'bundle.format("count", { n: "one" })', html: esc('One clause.') },
             { call: 'bundle.format("count", { n: 3 })', html: esc('3 clauses.') },
-            { call: 'bundle.format("count", { n: 1 })', html: `${esc('1 clauses.')} ${gra('— exact match: the number 1 is not the string one')}` },
+            { call: 'bundle.format("count", { n: 1 })', html: `${esc('1 clauses.')} ${gra('— no data package in the playground: exact match only, so the default arm renders')}` },
             { call: 'bundle.format("count", {})', html: `${sand('{$n}')} clauses. ${gra('— the missing selector renders the default arm')}` },
           ]}
         />
@@ -202,16 +205,28 @@ const lesson6Ftl = [
 
       <!-- Lesson 6 -->
       <section id="lesson-6" class="scroll-mt-20">
-        <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">06</span>What rhoella leaves out</h2>
+        <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">06</span>The engine and the locale layer</h2>
         <div class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
           <p>
-            Rhoella implements the Fluent subset that Metanorma's label
-            vocabularies use, and it leaves the rest out on purpose: no
-            registered builtin functions, no CLDR plural categories, no
-            bidi isolation marks, and no case transform. A call to an
-            unregistered function renders the upstream fallback <code class="font-mono text-xs">{'{FN()}'}</code>, name
-            only. The roadmap for what comes next is <a href="https://github.com/rhoella/rhoella/issues/14" class="text-current dark:text-current-dark hover:underline">rhoella/rhoella#14</a>, and the <a href="/syntax/spec" class="text-current dark:text-current-dark hover:underline">full specification</a> carries
-            every rule of the subset with the fixture that pins it.
+            Beyond resolution, every bundle carries a function registry —
+            <code class="font-mono text-xs">NUMBER</code>, <code class="font-mono text-xs">SPELLOUT</code>,
+            <code class="font-mono text-xs">ORDINAL</code> and <code class="font-mono text-xs">LIST</code> are registered by
+            default — and hosts add their own with <code class="font-mono text-xs">register</code>. The locale
+            surfaces read the optional <code class="font-mono text-xs">rhoella-cldr</code> package: plural
+            categories, spellout and ordinals, calendar symbols, list
+            patterns, display names, and per-locale collation tailorings.
+            Without the package the core Fluent functions keep working and
+            the locale functions raise the named install error.
+          </p>
+          <p class="mt-4">
+            Numbers <em>render</em> in <a href="https://rubygems.org/gems/plurimath" class="text-current dark:text-current-dark hover:underline">plurimath</a>;
+            rhoella owns only the CLDR number config
+            (<code class="font-mono text-xs">number_format(locale)</code>). The old
+            <code class="font-mono text-xs">renderNumber</code> / <code class="font-mono text-xs">Profiles</code> surface
+            is deprecated and will be removed in the 0.3.0 release, and the
+            <code class="font-mono text-xs">rhoella-dictionaries</code> package is deprecated. The
+            <a href="/syntax/spec" class="text-current dark:text-current-dark hover:underline">full specification</a>
+            carries every rule of the subset with the fixture that pins it.
           </p>
         </div>
         <FtlExample
