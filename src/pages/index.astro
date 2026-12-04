@@ -3,9 +3,28 @@ import Layout from '../layouts/Layout.astro'
 
 const gauge = [
   { value: '39', label: 'parser fixtures', note: 'the cross-implementation Fluent suite, classified verbatim' },
-  { value: '123', label: 'resolution asserts', note: 'the fluent-rs behavior suite, run in every runtime’s CI' },
+  { value: '128', label: 'resolution asserts', note: 'the fluent-rs behavior suite, run in every runtime’s CI' },
   { value: '4', label: 'runtimes', note: 'Ruby, Python, Rust, TypeScript — one semantic' },
   { value: '3', label: 'test layers', note: 'parse classification, upstream resolution, parity vectors' },
+]
+
+const localeLayer = [
+  {
+    name: 'number_format',
+    note: 'The CLDR number config for a locale — symbols, decimal pattern, and the grouping sizes read off it (hi 3/2, es ungroups below 5 digits). The rendering itself lives in plurimath: rhoella hands it the locale facts.',
+  },
+  {
+    name: 'Collation',
+    note: 'UCA 16 sort keys with the CLDR 49 per-locale tailorings — sv å/ä/ö after z, es ñ, fr-CA backwards accents, da case-first, de phonebook, zh pinyin and zh-Hant stroke. Byte-identical keys across all four runtimes.',
+  },
+  {
+    name: 'display_name',
+    note: 'Localized language, script, and territory names from CLDR — display_name("de", locale: "fr") → "allemand". Missing codes fall back to nil, never to English.',
+  },
+  {
+    name: 'spellout · ordinal · list · plurals',
+    note: 'RBNF spelling and ordinals, CLDR list patterns, and the plural categories behind selectors — all fed by the sealed rhoella-cldr package.',
+  },
 ]
 
 const fleet = [
@@ -132,6 +151,33 @@ const specimen = [
           <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{g.note}</p>
         </div>
       ))}
+    </div>
+  </section>
+
+  <!-- The locale layer: the CLDR surfaces, and where numbers render. -->
+  <section class="border-t border-rule dark:border-rule-dark">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+      <h2 class="display text-2xl sm:text-3xl">The locale layer, sealed</h2>
+      <p class="mt-2 text-ink-soft dark:text-ink-soft-dark max-w-2xl">
+        The engine ships code; the locale data is the optional
+        <a href="https://rubygems.org/gems/rhoella-cldr" class="text-current dark:text-current-dark hover:underline">rhoella-cldr</a>
+        package — CLDR 49 artifacts, checksum-sealed, byte-identical on
+        every runtime. Numbers <em>render</em> in plurimath; rhoella owns
+        the CLDR config that tells it what the locale says.
+      </p>
+      <div class="mt-10 grid gap-5 sm:grid-cols-2">
+        {localeLayer.map((cap) => (
+          <div class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+            <p class="display text-xl font-mono">{cap.name}</p>
+            <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{cap.note}</p>
+          </div>
+        ))}
+      </div>
+      <p class="mt-6 text-sm text-ink-soft dark:text-ink-soft-dark">
+        Publication conventions (ISO 80000-1, ISO 2533, ITU, SI Brochure)
+        and all number rendering live in
+        <a href="https://rubygems.org/gems/plurimath" class="text-current dark:text-current-dark hover:underline">plurimath</a>.
+      </p>
     </div>
   </section>
 
