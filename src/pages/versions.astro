@@ -1,0 +1,119 @@
+---
+import Layout from '../layouts/Layout.astro'
+
+const legs = [
+  {
+    repo: 'rhoella/rhoella',
+    leg: 'Ruby (reference)',
+    pkg: 'rubygems.org/gems/rhoella',
+    version: '0.3.5',
+    notes: 'The Rust core through the magnus extension; ten platform gems plus the source gem, platforms always first. The temporary Windows host-copy fallback is gone — the runtime serves the data package to native reads directly.',
+  },
+  {
+    repo: 'rhoella/rhoella-cldr',
+    leg: 'CLDR data',
+    pkg: 'gem + npm + PyPI + crates.io',
+    version: '0.2.6',
+    notes: 'CLDR 49 sealed for 96 locales: plural rules, RBNF spellout/ordinals, calendar symbols, list patterns, number symbols, per-locale UCA collation tailorings, display names, and the units vocabulary. Checksum-sealed; a corrupted copy fails loudly.',
+  },
+  {
+    repo: 'rhoella/rhoella-rs',
+    leg: 'Rust core',
+    pkg: 'crates.io/crates/rhoella',
+    version: '0.3.3',
+    notes: 'The engine: bounded Fluent resolution, locale-aware raw format with isolation, message references, and the CLDR core. Dependency-free beyond serde.',
+  },
+  {
+    repo: 'rhoella/rhoella-ts',
+    leg: 'TypeScript',
+    pkg: 'npmjs.com/package/rhoella',
+    version: '0.3.1',
+    notes: 'The pure-TS engine plus the napi binding: with a data package wired, the CLDR functions and the default Bundle run on the native core; the pure readers stay as the fallback.',
+  },
+  {
+    repo: 'rhoella/rhoella-py',
+    leg: 'Python',
+    pkg: 'pypi.org/project/rhoella',
+    version: '0.3.1',
+    notes: 'The pure-Python engine plus the PyO3 mirror of the same native routing; RHOELLA_ENGINE=ruby forces the pure path.',
+  },
+]
+---
+
+<Layout title="Versions — Rhoella" description="The shipped fleet: every leg's current version, what it carries, how the pieces pair, and the release process that keeps a version from ever resolving ahead of its builds.">
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Versions</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">The shipped fleet.</h1>
+    <p class="mt-4 max-w-2xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      Four runtimes, one sealed data package, one engine. Every registry
+      serves the version of its leg's latest release, platform gems are
+      published before their source gem, and a daily audit fails loudly if
+      any of that drifts.
+    </p>
+
+    <div class="mt-10 overflow-x-auto">
+      <table class="w-full text-sm border-collapse">
+        <thead>
+          <tr class="text-left border-b border-rule dark:border-rule-dark">
+            <th class="py-2 pr-4 font-display">Leg</th>
+            <th class="py-2 pr-4 font-display">Package</th>
+            <th class="py-2 pr-4 font-display">Version</th>
+            <th class="py-2 font-display">What it carries</th>
+          </tr>
+        </thead>
+        <tbody>
+          {legs.map((l) => (
+            <tr class="align-top border-b border-rule/60 dark:border-rule-dark/60">
+              <td class="py-3 pr-4 whitespace-nowrap"><a href={`https://github.com/${l.repo}`} class="font-mono text-xs text-current dark:text-current-dark hover:underline">{l.repo}</a><br /><span class="text-ink-soft dark:text-ink-soft-dark">{l.leg}</span></td>
+              <td class="py-3 pr-4 whitespace-nowrap font-mono text-xs">{l.pkg}</td>
+              <td class="py-3 pr-4 font-mono">{l.version}</td>
+              <td class="py-3 text-ink-soft dark:text-ink-soft-dark leading-relaxed">{l.notes}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="display text-2xl mt-14">How the pieces pair</h2>
+    <pre class="ftl mt-4 p-5 overflow-x-auto">rhoella 0.3.x   <span class="tok-graphite"># the engine — never resolves ahead of its platform gems</span>
+  + rhoella-cldr 0.2.5+   <span class="tok-graphite"># optional; the locale functions without it raise the install hint</span>
+  + a runtime             <span class="tok-graphite"># in Metanorma payloads: tebako ruby 4.0.9 (runtime 0.17.19),</span>
+                          <span class="tok-graphite">#   which serves declared data to native reads on Windows</span></pre>
+    <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark max-w-2xl">
+      0.3.0 and 0.3.1 of the gem are yanked from rubygems.org (their
+      native core never received the resolved data package — fixed in
+      0.3.2), and consumers declare floors
+      (<code class="font-mono text-xs">rhoella ~> 0.3.4</code>,
+      <code class="font-mono text-xs">rhoella-cldr ~> 0.2.5</code>) so a
+      stale resolution cannot land on the old line regardless.
+    </p>
+
+    <h2 class="display text-2xl mt-14">The release process</h2>
+    <div class="mt-4 max-w-2xl space-y-3 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      <p>
+        One dispatch releases the gem: it opens the version PR as
+        <code class="font-mono text-xs">rhoella-ci</code>, merges it, tags
+        it, and the tag push builds and publishes the ten platform gems
+        first — the source gem is pushed last, only after the whole
+        platform set is visible on rubygems.org, so a resolve can never
+        build rhoella from source
+        (<a href="https://github.com/rhoella/rhoella/issues/74" class="text-current dark:text-current-dark hover:underline">rhoella#74</a>).
+      </p>
+      <p>
+        Withdrawals are a governed lane, not a habit: a dispatch names the
+        versions, every live platform variant is withdrawn, and the index
+        is read back to prove none is left. Publishing credentials are
+        OIDC trusted publishing; the workflows pin every action to a
+        commit SHA; dependabot proposes the bumps; and every gemspec
+        declares <code class="font-mono text-xs">rubygems_mfa_required</code>.
+      </p>
+      <p>
+        The daily release audit
+        (<a href="https://github.com/rhoella/rhoella-testsuite" class="font-mono text-xs text-current dark:text-current-dark hover:underline">rhoella-testsuite</a>)
+        re-reads every registry and fails if any leg's version drifts from
+        its latest release — or if a platform gem ever lands after its
+        source gem.
+      </p>
+    </div>
+  </section>
+</Layout>
