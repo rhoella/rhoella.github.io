@@ -1,0 +1,62 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import { getCollection } from 'astro:content'
+
+/*
+ * The dated blog: one post per `YYYY-MM-DD-<slug>.md`, newest first.
+ * The same files feed the NewsML-G2 spoke (/news-data/newsml.xml), and
+ * each post's address here is the canonical the feed publishes — the
+ * filename date is the one date both read.
+ */
+const posts = (await getCollection('blog')).sort((a, b) => b.id.localeCompare(a.id))
+const fmt = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  })
+---
+
+<Layout
+  title="Blog — Rhoella"
+  description="Rhoella news: releases of the engine fleet, the sealed locale layer, and the notes behind them. Every post also ships in the site's NewsML-G2 feed."
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Blog</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">News, <span class="text-current dark:text-current-dark">dated and sealed</span>.</h1>
+    <p class="mt-5 max-w-2xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      Releases and notes from the rhoella fleet. Every post also ships in this
+      site's NewsML-G2 feed at
+      <a href="/news-data/newsml.xml" class="font-mono text-xs text-current dark:text-current-dark hover:underline">/news-data/newsml.xml</a>,
+      which the Ribose news hub ingests at its build time.
+    </p>
+
+    {
+      posts.length === 0 && (
+        <p class="mt-12 max-w-2xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          No posts yet. The feed is wired: the first dated post lands here and in the
+          feed at once.
+        </p>
+      )
+    }
+
+    <ul class="mt-12 divide-y divide-rule dark:divide-rule-dark border-t border-rule dark:border-rule-dark">
+      {
+        posts.map((post) => (
+          <li class="py-6">
+            <a href={`/blog/${post.id}`} class="group block">
+              <p class="font-mono text-xs text-graphite dark:text-graphite-dark">{fmt(post.id.slice(0, 10))}</p>
+              <h2 class="display text-2xl mt-2 group-hover:text-current dark:group-hover:text-current-dark transition-colors">
+                {post.data.title}
+              </h2>
+              {post.data.description && (
+                <p class="mt-2 max-w-2xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">{post.data.description}</p>
+              )}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Layout>
