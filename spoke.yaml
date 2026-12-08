@@ -1,0 +1,6 @@
+id: rhoella
+name: Rhoella
+base: https://www.rhoella.org
+contentDir: src/content/blog
+outDir: dist/news-data
+postsPath: blog

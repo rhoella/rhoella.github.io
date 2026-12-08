@@ -121,3 +121,35 @@ code, pre, .font-mono { font-family: var(--font-mono); }
 ::selection {
   background: color-mix(in oklab, var(--color-current) 22%, transparent);
 }
+
+/* Post bodies: markdown-rendered prose in the site's inks. The feed's
+   XHTML rendition of the same markdown is produced by scripts/emit-newsml.mjs. */
+.post-body { color: var(--color-ink-soft); line-height: 1.75; max-width: 42rem; }
+.dark .post-body { color: var(--color-ink-soft-dark); }
+.post-body > * + * { margin-top: 1.1em; }
+.post-body h2, .post-body h3, .post-body h4 {
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 72;
+  font-weight: 560;
+  letter-spacing: -0.015em;
+  color: var(--color-ink);
+  margin-top: 1.9em;
+  line-height: 1.2;
+}
+.dark .post-body h2, .dark .post-body h3, .dark .post-body h4 { color: var(--color-ink-dark); }
+.post-body h2 { font-size: 1.5rem; }
+.post-body h3 { font-size: 1.25rem; }
+.post-body a { color: var(--color-current); text-decoration: underline; text-underline-offset: 3px; }
+.dark .post-body a { color: var(--color-current-dark); }
+.post-body code { font-size: 0.8125rem; background: color-mix(in oklab, var(--color-current) 10%, transparent); padding: 0.1em 0.35em; border-radius: 3px; }
+.post-body pre { background: var(--color-paper); border: 1px solid var(--color-rule); border-radius: var(--radius-gauge); padding: 1rem 1.25rem; overflow-x: auto; font-size: 0.8125rem; line-height: 1.7; }
+.post-body pre code { background: none; padding: 0; font-size: inherit; }
+.dark .post-body pre { background: var(--color-paper-dark); border-color: var(--color-rule-dark); }
+.post-body ul, .post-body ol { padding-left: 1.4rem; }
+.post-body ul { list-style: disc; }
+.post-body ol { list-style: decimal; }
+.post-body blockquote { border-left: 2px solid var(--color-current); padding-left: 1rem; color: var(--color-graphite); }
+.dark .post-body blockquote { color: var(--color-graphite-dark); }
+.post-body img { max-width: 100%; border-radius: var(--radius-gauge); }
+.post-body hr { border: 0; border-top: 1px solid var(--color-rule); margin-top: 2em; }
+.dark .post-body hr { border-top-color: var(--color-rule-dark); }
