@@ -20,8 +20,8 @@ const legs = [
     repo: 'rhoella/rhoella-rs',
     leg: 'Rust core',
     pkg: 'crates.io/crates/rhoella',
-    version: '0.3.11',
-    notes: 'The engine: bounded Fluent resolution, locale-aware raw format with isolation, message references, case transform on TEXT elements, the CLDR core with the delimiters surface, and the eleven-profile punctuation family resolved through the reference’s structured component match — re-embedded at 0.3.11 with the 2026-12-11 source audit’s corrections. Its behavior suite is a full mirror of the reference runner — 172 asserts passing, 7 skipped, byte-identical — and the tailored sort keys reproduce the reference’s across all 66 sealed collation locales. Dependency-free beyond serde.',
+    version: '0.3.12',
+    notes: 'The engine: bounded Fluent resolution, locale-aware raw format with isolation, message references, case transform on TEXT elements, the CLDR core with the delimiters surface, and the eleven-profile punctuation family resolved through the reference’s structured component match — re-embedded at 0.3.11 with the 2026-12-11 source audit’s corrections. 0.3.12 rewrites the parse line machine as a single-pass cursor: ~98 µs on the 16.4 KB junk corpus (was ~120), within ~1.5× of fluent-rs with a byte-identical parse surface. Its behavior suite is a full mirror of the reference runner — 172 asserts passing, 7 skipped, byte-identical — and the tailored sort keys reproduce the reference’s across all 66 sealed collation locales. Dependency-free beyond serde.',
   },
   {
     repo: 'rhoella/rhoella-ts',
