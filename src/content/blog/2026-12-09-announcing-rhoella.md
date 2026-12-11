@@ -1,16 +1,18 @@
 ---
 author: "Rhoella Team"
 title: "Announcing Rhoella: well-formed labels, flowing"
-description: "One Fluent semantic across four runtimes, a checksum-sealed CLDR layer, and punctuation traditions as overridable config — the localization engine for normative publishing."
+description: "One Fluent semantic across four runtimes, a checksum-sealed CLDR layer, and punctuation traditions as overridable config — the localization engine born in normative publishing, at home anywhere labels flow."
 categories: ["announcement"]
 ---
 
-Rhoella is a localization engine for normative publishing: a minimal,
-disciplined implementation of [Fluent](https://projectfluent.org) (FTL)
-that renders translation labels for standards documents, together with
-the sealed locale-data layer and the East-Asian punctuation traditions
-that no generic i18n stack models. It runs natively in Ruby, Rust,
-TypeScript, and Python — and it proves the same semantics in all four.
+Rhoella is a localization engine: a minimal, disciplined implementation
+of [Fluent](https://projectfluent.org) (FTL) that renders translation
+labels — born in normative publishing, where the labels are standards
+documents, and usable anywhere else localized labels flow. It ships
+with the sealed locale-data layer and the East-Asian punctuation
+traditions that no generic i18n stack models. It runs natively in
+Ruby, Rust, TypeScript, and Python — and it proves the same semantics
+in all four.
 
 The name is from the Greek ῥοία (*rhoía*), a stream: text flowing —
 well-formed labels, in every script, through every runtime, arriving
@@ -18,17 +20,21 @@ byte-identical.
 
 ## Why we built it
 
-Metanorma renders ISO, IEC, ITU, and national-body standards: clause
-headings, terms, figure and table captions, notes, boilerplate —
-localized into dozens of languages. In a normative artifact, a wrong
-plural category, a mis-collated index, or a Simplified-Chinese mark in
-a Traditional-Chinese document is not a cosmetic bug; it is a defect in
-the document. And the engine cannot fix what it cannot see: it has to
-fail loudly, never silently fall back to another locale's conventions.
+Rhoella was born in Metanorma, which renders ISO, IEC, ITU, and
+national-body standards: clause headings, terms, figure and table
+captions, notes, boilerplate — localized into dozens of languages. The
+same shape serves anything else that renders localized labels —
+documentation, product UIs, generated feeds — but wherever the output
+is an artifact people rely on, a wrong plural category, a mis-collated
+index, or a Simplified-Chinese mark in a Traditional-Chinese document
+is not a cosmetic bug; it is a defect in the document. And the engine
+cannot fix what it cannot see: it has to fail loudly, never silently
+fall back to another locale's conventions.
 
-The toolchain also runs sealed: Metanorma ships as offline binaries
-(tebako payloads), so localization cannot fetch anything at runtime.
-Data must be pinned, checksummed, and served from the package itself.
+Deployments are often sealed and offline — Metanorma ships as tebako
+binaries, and embedded uses want the same: localization cannot fetch
+anything at runtime. Data must be pinned, checksummed, and served from
+the package itself.
 
 Nothing we could adopt provided that whole shape:
 
@@ -142,5 +148,5 @@ clause-count = { NUMBER($n) ->
 Source, issues, and the conformance vectors live in the
 [rhoella organization](https://github.com/rhoella); the shipped
 version matrix is on the [versions page](/versions/). Labels flow
-onward into the standards pipeline — the NewsML-G2 spoke ships them
-as structured feeds.
+onward — Metanorma ships them as structured NewsML-G2 feeds, and any
+pipeline can consume the same resolved strings.
