@@ -1000,10 +1000,15 @@ const fallbackShapes = [
               renders subtags, <code class="font-mono text-xs">unit_name</code>/<code class="font-mono text-xs">unit_pattern</code>/<code class="font-mono text-xs">unit_compound_pattern</code> expose
               the unit vocabulary across the long/short/narrow forms, and
               <code class="font-mono text-xs">punctuation</code>/<code class="font-mono text-xs">Collation</code> carry the authored punctuation profiles and
-              the UCA collation with per-locale tailorings. Unknown
-              locales resolve through the subtag ladder to nil; a missing
-              or corrupted package raises <code class="font-mono text-xs">CldrError</code> — loud, never
-              silently wrong.
+              the UCA collation with per-locale tailorings. The RBNF
+              rulesets are discoverable: <code class="font-mono text-xs">rbnf_rulesets(locale)</code> lists the
+              public rulesets a locale's baked groups carry — the names
+              spellout/ordinal accept (de holds 50 across gender and
+              case, ru about 80) — beside the citation roles; the
+              evaluator's documented subset covers every one of them,
+              pinned by the 14,920-case oracle. Unknown locales resolve
+              through the subtag ladder to nil; a missing or corrupted
+              package raises <code class="font-mono text-xs">CldrError</code> — loud, never silently wrong.
             </p>
             <p>
               <code class="font-mono text-xs">Parser#references</code> lists
