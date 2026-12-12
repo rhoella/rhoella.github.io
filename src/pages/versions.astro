@@ -27,15 +27,15 @@ const legs = [
     repo: 'rhoella/rhoella-ts',
     leg: 'TypeScript',
     pkg: 'npmjs.com/package/rhoella',
-    version: '0.3.13',
-    notes: 'The pure-TS engine plus the napi binding: with a data package wired, the CLDR functions (delimiters included, the native path guarded) and the default Bundle — case transform, isolation and the bundle API (hasMessage, the construction-error list, the Overriding ruling) — run on the native core; the pure readers stay as the fallback. Eleven punctuation profiles bundled (the ITU official languages among them), regenerated at 0.3.11 with the 2026-12-11 source audit’s corrections; 0.3.12 aligns the parse-error messages with the reference; 0.3.13 moves the napi core to 0.3.14 and pins the surrogate-straddle cases. The behavior suite mirrors the reference runner exactly: 172 asserts passing, 7 skipped. The core stays wasm-ready.',
+    version: '0.3.14',
+    notes: 'The pure-TS engine plus the napi binding: with a data package wired, the CLDR functions (delimiters included, the native path guarded) and the default Bundle — case transform, isolation and the bundle API (hasMessage, the construction-error list, the Overriding ruling) — run on the native core; the pure readers stay as the fallback. Eleven punctuation profiles bundled (the ITU official languages among them), regenerated at 0.3.11 with the 2026-12-11 source audit’s corrections; 0.3.12 aligns the parse-error messages with the reference; 0.3.13 moves the napi core to 0.3.14 and pins the surrogate-straddle cases; 0.3.14 pins the resolution-error messages and un-doubles the napi binding’s error prefix. The behavior suite mirrors the reference runner exactly: 172 asserts passing, 7 skipped. The core stays wasm-ready.',
   },
   {
     repo: 'rhoella/rhoella-py',
     leg: 'Python',
     pkg: 'pypi.org/project/rhoella',
-    version: '0.3.12',
-    notes: 'The pure-Python engine plus the PyO3 mirror of the same native routing; RHOELLA_ENGINE=ruby forces the pure path. The bundle API carries has_message, the construction-error list and the Overriding ruling, with the isolation option; the behavior suite mirrors the reference runner exactly (172 passing, 7 skipped). Eleven punctuation profiles ship in the package (the ITU official languages among them), with the document override tier — re-bundled at 0.3.10 with the 2026-12-11 source audit’s corrections; 0.3.11 aligns the parse-error messages with the reference; 0.3.12 moves the PyO3 core to 0.3.14 and pins the surrogate-straddle cases.',
+    version: '0.3.13',
+    notes: 'The pure-Python engine plus the PyO3 mirror of the same native routing; RHOELLA_ENGINE=ruby forces the pure path. The bundle API carries has_message, the construction-error list and the Overriding ruling, with the isolation option; the behavior suite mirrors the reference runner exactly (172 passing, 7 skipped). Eleven punctuation profiles ship in the package (the ITU official languages among them), with the document override tier — re-bundled at 0.3.10 with the 2026-12-11 source audit’s corrections; 0.3.11 aligns the parse-error messages with the reference; 0.3.12 moves the PyO3 core to 0.3.14 and pins the surrogate-straddle cases; 0.3.13 renders every error message with the reference’s inspect forms (48 sites) and un-doubles the PyO3 binding’s error prefix.',
   },
 ]
 ---
