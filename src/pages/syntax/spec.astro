@@ -170,6 +170,9 @@ const functionsFtl = [
   '',
   `func-unknown = N ${cur('{ NUMBER($n, min: 2) }')}`,
   `func-missing-var = ${cur('{ FN($absent) }')}`,
+  '',
+  gra('# cldr.ftl — the default registry: SPELLOUT through the RBNF evaluator'),
+  `clause = Clause ${cur('{ SPELLOUT($n) }')}`,
 ].join('\n')
 
 // ---- Literals ----------------------------------------------------------
@@ -368,11 +371,15 @@ const fallbackShapes = [
               string literals.
             </p>
             <p>
-              The engine does not implement the Fluent builtins runtime,
-              CLDR plural categories, bidi isolation marks, or case
-              transform. Section 12 states each exclusion in full, and
-              the conformance suite records every case those exclusions
-              skip as a documented skip rather than a silent gap.
+              The Fluent core ships with the locale layer behind it. The
+              bundle registers a default registry of four CLDR-backed
+              functions — NUMBER, SPELLOUT, ORDINAL and LIST — a numeric
+              select selector falls back to the sealed package's plural
+              categories for the bundle locale, and the bundle carries
+              fluent's <code class="font-mono text-xs">useIsolating</code> and <code class="font-mono text-xs">transform</code> options. Section 12
+              states the boundaries that remain, and the conformance
+              suite records every documented divergence rather than a
+              silent gap.
             </p>
             <p>
               Three fixture corpora pin the rules on this page. The
@@ -630,12 +637,28 @@ const fallbackShapes = [
               not callable.
             </p>
             <p>
-              The engine implements no builtin function runtime and
-              registers no functions, so every function call renders the
-              callee's name with empty parentheses. That shape is the
-              upstream fallback for an unregistered function, recorded in
-              the behavior fixtures as a Reference error with the value <code class="font-mono text-xs">{'{FN()}'}</code>, and the
+              The default registry ships four functions — NUMBER,
+              SPELLOUT, ORDINAL and LIST — and a bundle's registry is the
+              only source of function behavior: the resolver has no
+              hard-coded builtins, a host can override or empty the
+              registry, and an unregistered name renders the callee's
+              name with empty parentheses. That shape is the upstream
+              fallback for an unregistered function, recorded in the
+              behavior fixtures as a Reference error with the value <code class="font-mono text-xs">{'{FN()}'}</code>, and the
               arguments of the call are not shown in the fallback.
+            </p>
+            <p>
+              The four are CLDR-backed through the sealed package.
+              NUMBER renders fluent's NUMBER semantics — grouping,
+              half-up rounding, padding — as decimal-string math, with
+              <code class="font-mono text-xs">locale:</code> localizing the signs against the package's
+              number-symbols record. SPELLOUT and ORDINAL spell numbers
+              through the RBNF evaluator (<code class="font-mono text-xs">SPELLOUT($n, locale: "ja")</code>), and LIST joins through
+              the baked list patterns. Without the package attached the
+              locale calls raise into the same fallback shape, loudly
+              named; rendering a number itself stays the host's job —
+              rhoella provides the vocabulary and the number config, the
+              host substitutes the rendered digits into <code class="font-mono text-xs">{'{0}'}</code>.
             </p>
           </div>
           <FtlExample
@@ -644,8 +667,10 @@ const fallbackShapes = [
               { call: 'bundle.format("fn")', html: sand('{FN()}') },
               { call: 'bundle.format("func-unknown", { n: 3 })', html: `N ${sand('{NUMBER()}')}` },
               { call: 'bundle.format("func-missing-var")', html: sand('{FN()}') },
+              { call: 'bundle.format("clause", { n: 42 })', html: `${esc('Clause forty-two')} ${gra('— the default registry\'s SPELLOUT')}` },
+              { call: 'bundle.format("clause", { n: 42 }) # functions: {}', html: `${sand('Clause {SPELLOUT()}')} ${gra('— an empty registry falls back, loudly named')}` },
             ]}
-            cite="behavior/context.yaml (Missing function → {FN()}); semantics/resources/features.ftl; parity vectors func-unknown, func-missing-var"
+            cite="behavior/context.yaml (Missing function → {FN()}); semantics/resources/features.ftl, cldr.ftl; parity vectors func-unknown, func-missing-var, cldr-clause"
           />
         </section>
 
@@ -734,12 +759,13 @@ const fallbackShapes = [
               fixture requires.
             </p>
             <p>
-              Because matching is exact string equality, the engine
-              implements no CLDR plural categories: the number <code class="font-mono text-xs">1</code> does not match the
-              key <code class="font-mono text-xs">[one]</code>, and the
-              default arm renders instead. Upstream selects the plural
-              category for numbers, and the behavior runner records the
-              divergence on its documented skip list.
+              Matching is exact string equality first — the number <code class="font-mono text-xs">1</code> does
+              not string-match the key <code class="font-mono text-xs">[one]</code>. A numeric selector
+              then falls back to the CLDR plural category of the bundle's
+              locale, exactly as upstream selects: the rendered selector
+              feeds the package's cardinal rules, and the category key —
+              <code class="font-mono text-xs">[one]</code>, <code class="font-mono text-xs">[few]</code>, <code class="font-mono text-xs">[many]</code> — matches as a string. The default
+              arm is mandatory and matches last.
             </p>
           </div>
           <FtlExample
@@ -758,8 +784,12 @@ const fallbackShapes = [
           />
           <FtlExample
             ftl={pluralBoundaryFtl}
-            runs={[{ call: 'bundle.format("select", { selector: 1 })', html: `${sand('B')} ${gra('— upstream expects A (the plural category one); documented skip')}` }]}
-            cite="behavior/select_expression.yaml (plural categories: matching number selector); tools/run_behavior.rb skip list"
+            runs={[
+              { call: 'bundle.format("select", { selector: 1 })', html: `${esc('A')} ${gra('— 1 falls back to the plural category one')}` },
+              { call: 'bundle.format("select", { selector: 2 })', html: esc('B') },
+              { call: 'bundle.format("select", {})', html: `${esc('B')} ${gra('— the missing selector renders the default arm')}` },
+            ]}
+            cite="behavior/select_expression.yaml (plural categories: matching number selector); parity vectors select-plural-one/other/decimal"
           />
           <FtlExample
             ftl={coreSelectFtl}
@@ -865,26 +895,36 @@ const fallbackShapes = [
           <h2 class="display text-2xl waterline inline-block">Runtime boundaries</h2>
           <div class="mt-4 max-w-3xl space-y-3 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
             <p>
-              The engine implements no builtin function runtime. The
-              functions-runtime suite, which registers IDENTITY, NUMBER
-              and CONCAT into the bundle, is outside the subset, and a
-              host that needs those functions registers them itself.
+              The Fluent builtins NUMBER, DATETIME and currency/size
+              functions are not implemented as such; the default registry
+              carries rhoella's CLDR-backed NUMBER, SPELLOUT, ORDINAL and
+              LIST instead (section 7), and the IDENTITY, NUMBER and
+              CONCAT registrations of the upstream functions-runtime
+              suite stay host-side test machinery.
             </p>
             <p>
-              The engine implements no CLDR plural categories. Selects
-              match exactly, a numeric selector does not select <code class="font-mono text-xs">[one]</code>, and the
-              plural-category asserts sit on the documented skip list.
+              Bidi isolation follows fluent's option, not its default:
+              <code class="font-mono text-xs">use_isolating</code> defaults to FALSE, where fluent-rs and fluent.js
+              default to true. A bundle built with <code class="font-mono text-xs">use_isolating: true</code> wraps
+              each placeable in U+2068 and U+2069 exactly as fluent does;
+              the conservative default keeps rendered labels byte-stable
+              for hosts that never asked for isolation marks.
             </p>
             <p>
-              The engine emits no bidi isolation marks. No output ever
-              contains U+2068 or U+2069, and the isolating suite is
-              skipped in full.
+              The bundle-level <code class="font-mono text-xs">transform</code> option (fluent-rs's
+              transform) applies a callable to every resolved literal —
+              case transforms are the host's callable, not a built-in
+              flag. The bundle API carries <code class="font-mono text-xs">has_message?</code>, records the
+              upstream <code class="font-mono text-xs">Overriding</code> error on duplicate registrations, and a
+              direct format of a valueless message returns nil — the
+              null-value ruling fluent.js and fluent-rs share.
             </p>
             <p>
-              The engine implements no case transform, so the transform
-              suite is skipped, and it implements none of the bundle API
-              surface of the context suite — hasMessage, getMessage and
-              the Overriding error are out of the subset.
+              The number itself is outside the vocabulary: rhoella
+              renders unit names, patterns and the number config (the
+              symbols, the plural categories), while the rendered digits
+              belong to the host's number renderer — plurimath in the
+              Metanorma stack — which substitutes into the <code class="font-mono text-xs">{'{0}'}</code> placeholder.
             </p>
             <p>
               The parser is deliberately more lenient than the reference
@@ -918,17 +958,24 @@ const fallbackShapes = [
               The resolution layer is the fluent-rs behavior suite,
               imported at commit <code class="font-mono text-xs">0f87afb</code>.
               The reference runner executes it against the arbiter and
-              reports <code class="font-mono text-xs">123 asserts pass, 56 skipped (out of subset)</code>,
-              with every skip named in the runner's skip list rather than
-              left implicit. The exact-match selector cases of the
-              select-expression and literals fixtures are demonstrated
-              directly in section 9 of this page.
+              reports <code class="font-mono text-xs">172 asserts pass, 7 skipped</code> —
+              the skips are six fixtures upstream itself flags and one
+              partial-render shape rhoella refuses (the budget-bomb
+              tail); no plural, isolation, builtins or null-value cases
+              remain on any skip list. The exact-match selector cases of
+              the select-expression and literals fixtures are
+              demonstrated directly in section 9 of this page.
             </p>
             <p>
-              The parity layer is 37 resolution vectors — 32 core and 5
-              error — generated from the Ruby arbiter by the vector
-              generator. Every port reproduces them byte for byte, which
-              is the sense in which the four runtimes hold one semantic.
+              The parity layer is generated from the Ruby arbiter by the
+              vector generator, and every port reproduces it byte for
+              byte — 65 resolution vectors (57 core, 8 error, the
+              message text pinned beside the class), 48 parse-error
+              vectors carrying the reference's wording and context
+              window, the punctuation family's canonical-JSON digests,
+              and the locale oracles: 9,316 CLDR cases, 688 display-name
+              cases and 7,882 unit-vocabulary cases. That is the sense
+              in which the four runtimes hold one semantic.
             </p>
           </div>
         </section>
@@ -938,12 +985,25 @@ const fallbackShapes = [
           <h2 class="display text-2xl waterline inline-block">The API surface</h2>
           <div class="mt-4 max-w-3xl space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
             <p>
-              The Ruby reference exposes three entry points. <code class="font-mono text-xs">Bundle#add_resource</code> parses
+              The Ruby reference exposes three core entry points. <code class="font-mono text-xs">Bundle#add_resource</code> parses
               an FTL source into the bundle, and <code class="font-mono text-xs">Bundle#format(id, vars = {}, attribute = nil)</code> formats
               a message, an attribute of a message raising on an
               unknown id or a valueless message. <code class="font-mono text-xs">Rhoella.format(pattern, vars = {}, messages = {})</code> formats
               a raw pattern against an ad-hoc catalog, for hosts
-              whose labels live outside FTL resources.
+              whose labels live outside FTL resources. Bundles take <code class="font-mono text-xs">locales</code>, <code class="font-mono text-xs">functions</code>, <code class="font-mono text-xs">use_isolating</code> and <code class="font-mono text-xs">transform</code>;
+              <code class="font-mono text-xs">has_message?</code> asks whether an id is a public message.
+            </p>
+            <p>
+              The locale layer rides the sealed package and never
+              touches resolution: <code class="font-mono text-xs">spellout</code>/<code class="font-mono text-xs">ordinal</code>/<code class="font-mono text-xs">list</code>/<code class="font-mono text-xs">plural_category</code>/<code class="font-mono text-xs">calendar_symbols</code>/<code class="font-mono text-xs">number_format</code> feed the
+              default registry and the numeric select arms, <code class="font-mono text-xs">display_name</code>
+              renders subtags, <code class="font-mono text-xs">unit_name</code>/<code class="font-mono text-xs">unit_pattern</code>/<code class="font-mono text-xs">unit_compound_pattern</code> expose
+              the unit vocabulary across the long/short/narrow forms, and
+              <code class="font-mono text-xs">punctuation</code>/<code class="font-mono text-xs">Collation</code> carry the authored punctuation profiles and
+              the UCA collation with per-locale tailorings. Unknown
+              locales resolve through the subtag ladder to nil; a missing
+              or corrupted package raises <code class="font-mono text-xs">CldrError</code> — loud, never
+              silently wrong.
             </p>
             <p>
               <code class="font-mono text-xs">Parser#references</code> lists

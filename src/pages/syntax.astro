@@ -44,14 +44,14 @@ const grammar = [
     form: '{ FN(args) }',
     what: 'Function',
     detail:
-      'UPPERCASE callee, mandatory parentheses. The engine registers no builtins, so every call renders {FN()} name-only, the upstream unregistered-function shape.',
+      'UPPERCASE callee, mandatory parentheses. A bundle\'s registry is the only source of function behavior — the default registry ships the CLDR-backed NUMBER, SPELLOUT, ORDINAL and LIST, and an unregistered call renders {FN()} name-only, the upstream unregistered-function shape.',
     sample: '{ NUMBER($n, min: 2) }',
   },
   {
     form: '{ expr -> [key] … *[other] … }',
     what: 'Selector',
     detail:
-      'Exact string match on the rendered selector; the default arm is mandatory. Selectors may be variables, string and number literals, member references and term attributes.',
+      'Exact string match on the rendered selector, then the CLDR plural category for a numeric selector; the default arm is mandatory. Selectors may be variables, string and number literals, member references and term attributes.',
     sample: '{ $count ->\n   [one] One\n  *[other] Many\n}',
   },
   {
