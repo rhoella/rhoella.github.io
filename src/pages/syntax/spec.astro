@@ -1000,7 +1000,8 @@ const fallbackShapes = [
               renders subtags, <code class="font-mono text-xs">unit_name</code>/<code class="font-mono text-xs">unit_pattern</code>/<code class="font-mono text-xs">unit_compound_pattern</code> expose
               the unit vocabulary across the long/short/narrow forms, <code class="font-mono text-xs">currency_name</code>/<code class="font-mono text-xs">currency_symbol</code>/<code class="font-mono text-xs">currency_pattern</code>
               carry the currency vocabulary (CLDR's own symbol fallback laws included — a missing narrow symbol takes the standard one, a currency without a symbol takes its ISO code), <code class="font-mono text-xs">date_pattern</code>/<code class="font-mono text-xs">date_skeleton</code>
-              carry the gregorian date/time patterns (the twelve standard formats and the skeleton map — a datetime pattern composes through {1}/{0}, the placeholders the host's to fill), and
+              carry the gregorian date/time patterns (the twelve standard formats and the skeleton map — a datetime pattern composes through {1}/{0}, the placeholders the host's to fill), <code class="font-mono text-xs">date_field_name</code>/<code class="font-mono text-xs">relative_date</code>/<code class="font-mono text-xs">relative_time_pattern</code>
+              carry the relative-date vocabulary ("today"/"yesterday"/"il y a {0} jours" — the exact relatives offset-keyed, fr reaching ±2), and
               <code class="font-mono text-xs">punctuation</code>/<code class="font-mono text-xs">Collation</code> carry the authored punctuation profiles and
               the UCA collation with per-locale tailorings. The RBNF
               rulesets are discoverable: <code class="font-mono text-xs">rbnf_rulesets(locale)</code> lists the
