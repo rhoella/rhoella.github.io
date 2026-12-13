@@ -1003,7 +1003,13 @@ const fallbackShapes = [
               carry the gregorian date/time patterns (the twelve standard formats and the skeleton map — a datetime pattern composes through {1}/{0}, the placeholders the host's to fill), <code class="font-mono text-xs">date_field_name</code>/<code class="font-mono text-xs">relative_date</code>/<code class="font-mono text-xs">relative_time_pattern</code>
               carry the relative-date vocabulary ("today"/"yesterday"/"il y a {0} jours" — the exact relatives offset-keyed, fr reaching ±2), and
               <code class="font-mono text-xs">punctuation</code>/<code class="font-mono text-xs">Collation</code> carry the authored punctuation profiles and
-              the UCA collation with per-locale tailorings. The RBNF
+              the UCA collation with per-locale tailorings. The pause
+              roles are the punctuation contract: every profile variant
+              binds the full core set (clause_boundary, parallel_clauses,
+              word_boundary, enumerated_items, itemized_items), with the
+              running/itemized enumeration split — the Chinese 顿号 vs
+              分号, the English comma vs semicolon, the Japanese 中点 vs
+              the reading comma. The RBNF
               rulesets are discoverable: <code class="font-mono text-xs">rbnf_rulesets(locale)</code> lists the
               public rulesets a locale's baked groups carry — the names
               spellout/ordinal accept (de holds 50 across gender and
