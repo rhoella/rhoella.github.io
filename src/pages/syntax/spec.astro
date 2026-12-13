@@ -998,7 +998,8 @@ const fallbackShapes = [
               touches resolution: <code class="font-mono text-xs">spellout</code>/<code class="font-mono text-xs">ordinal</code>/<code class="font-mono text-xs">list</code>/<code class="font-mono text-xs">plural_category</code>/<code class="font-mono text-xs">calendar_symbols</code>/<code class="font-mono text-xs">number_format</code> feed the
               default registry and the numeric select arms, <code class="font-mono text-xs">display_name</code>
               renders subtags, <code class="font-mono text-xs">unit_name</code>/<code class="font-mono text-xs">unit_pattern</code>/<code class="font-mono text-xs">unit_compound_pattern</code> expose
-              the unit vocabulary across the long/short/narrow forms, and
+              the unit vocabulary across the long/short/narrow forms, <code class="font-mono text-xs">currency_name</code>/<code class="font-mono text-xs">currency_symbol</code>/<code class="font-mono text-xs">currency_pattern</code>
+              carry the currency vocabulary (CLDR's own symbol fallback laws included — a missing narrow symbol takes the standard one, a currency without a symbol takes its ISO code), and
               <code class="font-mono text-xs">punctuation</code>/<code class="font-mono text-xs">Collation</code> carry the authored punctuation profiles and
               the UCA collation with per-locale tailorings. The RBNF
               rulesets are discoverable: <code class="font-mono text-xs">rbnf_rulesets(locale)</code> lists the
