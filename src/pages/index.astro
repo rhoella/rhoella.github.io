@@ -23,7 +23,19 @@ const localeLayer = [
   },
   {
     name: 'spellout · ordinal · list · plurals',
-    note: 'RBNF spelling and ordinals, CLDR list patterns, and the plural categories behind selectors — all fed by the sealed rhoella-cldr package.',
+    note: 'RBNF spelling and ordinals, CLDR list patterns (the standard, short, and narrow width variants — “A, B, & C” for en short), and the plural categories behind selectors — all fed by the sealed rhoella-cldr package.',
+  },
+  {
+    name: 'units · currencies',
+    note: 'unit_name / unit_pattern / unit_compound_pattern and the currency names, symbols (standard and narrow, CLDR’s fallback laws), and pluralized amount patterns — the {0} stays the host’s to fill.',
+  },
+  {
+    name: 'dates · intervals',
+    note: 'date_pattern / date_skeleton, the relative-date vocabulary (date_field_name, relative_date, relative_time_pattern), and the date interval formats — the skeleton greatest-difference maps with the locale’s own fallback composing “Jan 6 – 9, 2026”.',
+  },
+  {
+    name: 'delimiters · punctuation',
+    note: 'The CLDR quotation pairs across 96 locales, and the authored punctuation profiles — a construct grammar (terminator placement, nesting by content, pause roles) keyed by written-language code with selectable traditions, resolved structurally from any tag.',
   },
 ]
 
@@ -175,6 +187,8 @@ const specimen = [
         ))}
       </div>
       <p class="mt-6 text-sm text-ink-soft dark:text-ink-soft-dark">
+        Every surface above is specified — normative, technical contracts
+        under <a href="/specs/" class="text-current dark:text-current-dark hover:underline">docs/specs</a>.
         Publication conventions (ISO 80000-1, ISO 2533, ITU, SI Brochure)
         and all number rendering live in
         <a href="https://rubygems.org/gems/plurimath" class="text-current dark:text-current-dark hover:underline">plurimath</a>.

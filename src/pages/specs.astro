@@ -1,0 +1,117 @@
+---
+import Layout from '../layouts/Layout.astro'
+
+const specs = [
+  {
+    file: 'fluent-engine.md',
+    title: 'The Fluent engine',
+    words: '2,587',
+    covers: 'the supported FTL subset (EBNF), the v3 line-machine parser with junk recovery, the AST/IR with UTF-16 surrogate-straddle pairing, the Bundle API and its Parser/Overriding error records, Formatter resolution (term isolation, cycles, the 1,000-placeable budget, use_isolating: false), and the rhoella-testsuite conformance pipeline.',
+    issue: null,
+  },
+  {
+    file: 'locale-data-package.md',
+    title: 'The sealed CLDR data package',
+    words: '2,299',
+    covers: 'the code/data boundary, manifest.json and delta.json schemas, the 935-artifact inventory at CLDR 49, the three-tier resolution order, SHA-256 verification on every read, the subtag ladder, the two-tier error law, and the offline bake / all-from-tag embed pipeline.',
+    issue: 'rhoella#24',
+  },
+  {
+    file: 'number-format.md',
+    title: 'Numbers, plurals, RBNF',
+    words: '2,311',
+    covers: 'the number-boundary ruling, number_symbols and the derived number_format (grouping sizes, the percent/currency patterns), the NUMBER/SPELLOUT/ORDINAL/LIST builtins, the TR35 plural-rule operands and grammar, and the RBNF evaluator subset with ruleset discovery.',
+    issue: 'rhoella#35',
+  },
+  {
+    file: 'collation.md',
+    title: 'UCA 16 collation and tailorings',
+    words: '2,876',
+    covers: 'the root DUCET table and the 65 tailoring payloads (weights, prefixes, reorder maps, backwards secondary, case-first, shifted, suppressions), the UTS#10 element pipeline (NFD, cluster sort, S2.1.2/D33/D34 discontiguous contractions), the two sort-key wire encodings, and the 206,311-pair UCA gate plus the ICU per-locale oracle.',
+    issue: 'rhoella#27',
+  },
+  {
+    file: 'units-and-currencies.md',
+    title: 'Units and currencies',
+    words: '2,023',
+    covers: 'the units artifact schema (three forms, the four compounds), the dual-mode count resolver, the six unit/currency lookup functions, CLDR’s narrow → standard → ISO-4217 symbol fallback chain, and the {0}/{1} host-substitution boundary.',
+    issue: 'rhoella#72',
+  },
+  {
+    file: 'dates.md',
+    title: 'Calendars, date patterns, relative dates',
+    words: '2,095',
+    covers: 'the calendar symbol tables (months, days, dayPeriods, quarters, plain-key eras), the twelve standard patterns and the availableFormats skeletons, the nine kept relative-date fields with locale-extensive offsets, the canonical integer-offset guard across i32 bindings, the weekday single-message law, and the date interval formats (the greatest-difference maps with fallback composition).',
+    issue: 'rhoella#75',
+  },
+  {
+    file: 'locale-surfaces.md',
+    title: 'Display names, lists, delimiters',
+    words: '2,153',
+    covers: 'the display-name kinds and the 688-case oracle, the recursive list-pair composition across the standard/short/narrow width variants with the ", " miss fallback, the CLDR delimiters family, and the boundary between delimiters and the authored punctuation profiles.',
+    issue: 'rhoella#39',
+  },
+  {
+    file: 'punctuation-profile.md',
+    title: 'Punctuation profiles',
+    words: '3,171',
+    covers: 'the 20-construct grammar (terminator placement by scope, nesting ladders vs reuse, boundary-class spacing with the aki ruling), the provenance tiers, the ISO 24229 written-language identity, the full role vocabulary (pause, range, dash, ellipsis, boundary spacing) with explicit null where a tradition lacks a construct, and the pack-delegation mapping table.',
+    issue: 'rhoella#90',
+  },
+]
+
+const docsBase = 'https://github.com/rhoella/rhoella/blob/main/docs'
+---
+
+<Layout
+  title="Specifications — Rhoella"
+  description="The normative specification suite: nine technical contracts covering the Fluent engine, the sealed CLDR package, numbers and plurals, UCA collation, units and currencies, dates, display names and lists, and the punctuation profiles — each packaged inside the rhoella gem."
+>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <h1 class="display text-3xl sm:text-4xl">Specifications</h1>
+    <p class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      Every surface rhoella owns is specified. Nine normative technical
+      contracts — exact schemas, algorithms, error tables, and oracle
+      gates, grounded in the Ruby reference and the sealed CLDR 49
+      artifacts — live in the
+      <a href={`${docsBase}/README.md`} class="text-current dark:text-current-dark hover:underline">gem’s <code class="font-mono text-xs">docs/</code></a>
+      and ship inside every installed copy of the gem, so consumers read
+      the contract directly from the artifact they depend on.
+    </p>
+
+    <div class="mt-12 grid gap-5 sm:grid-cols-2">
+      {specs.map((spec) => (
+        <div class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6 flex flex-col">
+          <div class="flex items-baseline justify-between gap-4">
+            <a
+              href={`${docsBase}/${spec.file}`}
+              class="display text-lg font-mono hover:underline"
+            >{spec.title}</a>
+            <span class="text-xs text-ink-soft dark:text-ink-soft-dark whitespace-nowrap">{spec.words} words</span>
+          </div>
+          <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed grow">{spec.covers}</p>
+          <p class="mt-4 text-xs text-ink-soft dark:text-ink-soft-dark">
+            <code class="font-mono">docs/{spec.file}</code>
+            {spec.issue && (
+              <>
+                {' · '}
+                <a
+                  href={`https://github.com/rhoella/rhoella/issues/${spec.issue.replace('rhoella#', '')}`}
+                  class="hover:underline"
+                >{spec.issue}</a>
+              </>
+            )}
+          </p>
+        </div>
+      ))}
+    </div>
+
+    <p class="mt-10 text-sm text-ink-soft dark:text-ink-soft-dark max-w-3xl">
+      The suite is alive: each contract names its oracle gates and the
+      wave that landed it, and every port (Rust, TypeScript, Python) is
+      byte-tested against the same generated vectors. Future extensions
+      are tracked in the
+      <a href="https://github.com/rhoella/rhoella/issues" class="text-current dark:text-current-dark hover:underline">issue tracker</a>.
+    </p>
+  </div>
+</Layout>
