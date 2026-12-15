@@ -19,7 +19,7 @@ const localeLayer = [
   },
   {
     name: 'display_name',
-    note: 'Localized language, script, and territory names from CLDR — display_name("de", locale: "fr") → "allemand". Missing codes fall back to nil, never to English.',
+    note: 'Localized language, script, and territory names from CLDR, plus the BCP 47 setting vocabulary (keys like "Calendar", compound key@value types like "Buddhist Calendar") and the "Language: {0}" code patterns. Missing codes fall back to nil, never to English.',
   },
   {
     name: 'spellout · ordinal · list · plurals',
