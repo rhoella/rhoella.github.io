@@ -12,8 +12,8 @@ const specs = [
   {
     file: 'locale-data-package.md',
     title: 'The sealed CLDR data package',
-    words: '2,424',
-    covers: 'the code/data boundary, manifest.json and delta.json schemas, the 1,036-artifact inventory at CLDR 49, the three-tier resolution order, SHA-256 verification on every read, the subtag ladder, the two-tier error law, and the offline bake / all-from-tag embed pipeline.',
+    words: '2,462',
+    covers: 'the code/data boundary, manifest.json and delta.json schemas, the 1,038-artifact inventory at CLDR 49, the three-tier resolution order, SHA-256 verification on every read, the subtag ladder, the two-tier error law, and the offline bake / all-from-tag embed pipeline.',
     issue: 'rhoella#24',
   },
   {
@@ -40,8 +40,8 @@ const specs = [
   {
     file: 'dates.md',
     title: 'Calendars, date patterns, relative dates',
-    words: '5,130',
-    covers: 'the calendar symbol tables of the seventeen baked CLDR calendars (gregorian plus the sixteen non-gregorian calendars: months, days, dayPeriods, quarters, plain-key eras; the per-calendar quirks — empty chinese/dangi era maps, the hebrew 7-yeartype-leap key, the numeric japanese era keys), calendar_symbols(locale, calendar: :gregorian) with the loud unknown-calendar law and the 1,836-case calendar oracle, the twelve standard patterns and the availableFormats skeletons, the nine kept relative-date fields with locale-extensive offsets, the canonical integer-offset guard across i32 bindings, the weekday single-message law, the date interval formats (the greatest-difference maps with fallback composition), and the time zone names vocabulary (time_zone_name, time_zone_exemplar_city, metazone_name, time_zone_formats, time_zone_metazone — the format templates, metazone names, zone tables and the derived zone → metazone map, the 8,197-case oracle), and the week data vocabulary (week-data.json — the resolved weekData record per locale: region, first_day, min_days, weekend_start, weekend_end, week_of_preference; the 105-case oracle).',
+    words: '5,530',
+    covers: 'the calendar symbol tables of the seventeen baked CLDR calendars (gregorian plus the sixteen non-gregorian calendars: months, days, dayPeriods, quarters, plain-key eras; the per-calendar quirks — empty chinese/dangi era maps, the hebrew 7-yeartype-leap key, the numeric japanese era keys), calendar_symbols(locale, calendar: :gregorian) with the loud unknown-calendar law and the 1,836-case calendar oracle, the twelve standard patterns and the availableFormats skeletons, the nine kept relative-date fields with locale-extensive offsets, the canonical integer-offset guard across i32 bindings, the weekday single-message law, the date interval formats (the greatest-difference maps with fallback composition), and the time zone names vocabulary (time_zone_name, time_zone_exemplar_city, metazone_name, time_zone_formats, time_zone_metazone — the format templates, metazone names, zone tables and the derived zone → metazone map, the 8,197-case oracle), and the week data vocabulary (week-data.json — the resolved weekData record per locale: region, first_day, min_days, weekend_start, weekend_end, week_of_preference; the 105-case oracle), and the supplemental calendar vocabulary (calendar-preferences.json — the territory’s ordered calendar list per locale; time-data.json — the hour-cycle preferred/allowed record; the 210-case oracle).',
     issue: 'rhoella#75',
   },
   {
