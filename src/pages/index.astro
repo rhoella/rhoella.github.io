@@ -11,7 +11,7 @@ const gauge = [
 const localeLayer = [
   {
     name: 'number_format',
-    note: 'The CLDR number config for a locale — symbols, decimal pattern, and the grouping sizes read off it (hi 3/2, es ungroups below 5 digits). The rendering itself lives in plurimath: rhoella hands it the locale facts.',
+    note: 'The CLDR number config for a locale — symbols, decimal pattern, and the grouping sizes read off it (hi 3/2, es ungroups below 5 digits) — plus the numbering-systems registry (numbering_system, default_numbering_system, other_numbering_systems). The rendering itself lives in plurimath: rhoella hands it the locale facts.',
   },
   {
     name: 'Collation',
@@ -23,15 +23,31 @@ const localeLayer = [
   },
   {
     name: 'spellout · ordinal · list · plurals',
-    note: 'RBNF spelling and ordinals, CLDR list patterns (the standard, short, and narrow width variants — “A, B, & C” for en short), and the plural categories behind selectors — all fed by the sealed rhoella-cldr package.',
+    note: 'RBNF spelling and ordinals, CLDR list patterns (the standard, short, and narrow width variants — “A, B, & C” for en short), the plural categories behind selectors, and the plural-ranges table (plural_range) — all fed by the sealed rhoella-cldr package.',
   },
   {
     name: 'units · currencies',
-    note: 'unit_name / unit_pattern / unit_compound_pattern, unit_sequence for mixed units (the unit listPattern widths), the duration and coordinate-unit patterns, and the currency names, symbols (standard and narrow, CLDR’s fallback laws), and pluralized amount patterns — the {0} stays the host’s to fill.',
+    note: 'unit_name / unit_pattern / unit_compound_pattern, unit_sequence for mixed units (the unit listPattern widths), the duration and coordinate-unit patterns, the units’ grammatical gender and case-qualified patterns (unit_gender, unit_grammatical_pattern), unit_preference and measurement_data, currency_fraction — and the currency names, symbols (standard and narrow, CLDR’s fallback laws), and pluralized amount patterns. The {0} stays the host’s to fill.',
   },
   {
     name: 'dates · intervals',
-    note: 'date_pattern / date_skeleton, the relative-date vocabulary (date_field_name, relative_date, relative_time_pattern), and the date interval formats — the skeleton greatest-difference maps with the locale’s own fallback composing “Jan 6 – 9, 2026”.',
+    note: 'date_pattern / date_skeleton, the relative-date vocabulary (date_field_name, relative_date, relative_time_pattern), the date interval formats (the skeleton greatest-difference maps with the locale’s own fallback composing “Jan 6 – 9, 2026”), the day-period rules (day_period, day_period_rules), week_data, calendar_preference / time_data, and all seventeen CLDR calendar symbol tables.',
+  },
+  {
+    name: 'locales · tags',
+    note: 'Locale-alias canonicalization (canonical_locale), likely-subtags maximize_locale / minimize_locale, parent-locale overrides (parent_locale, collation_parent), TR35 language-matching distances (language_match_distance), the BCP 47 keyword registry (bcp47_keyword) and the -u- extension parser (locale_keywords) — all through the subtag ladder.',
+  },
+  {
+    name: 'territories · zones',
+    note: 'Territory containment and its inverse (territory_contains, territory_containers), subdivision containment across 5,046 subdivisions (subdivision_contains, subdivision_container), the subdivision and zone aliases (subdivision_alias, zone_alias), and the Windows zone-name mapping (windows_zone, windows_zones, windows_zone_name).',
+  },
+  {
+    name: 'emoji · annotations · text',
+    note: 'emoji_annotation and emoji_annotations (78 locales, 138,598 entries), the derived skin-tone and gender sequences (emoji_derived_annotation, emoji_derived_annotations), character_fallback, and the segmentations record with its SentenceBreak suppressions (segmentations, sentence_suppressions).',
+  },
+  {
+    name: 'names · grammar',
+    note: 'Person names (person_names, person_name_order, person_name_pattern across 95 locales), grammatical features (grammatical_features, grammatical_derivations, person_list_gender), and the units’ grammatical gender and case patterns (unit_gender, unit_grammatical_pattern).',
   },
   {
     name: 'delimiters · punctuation',
@@ -174,9 +190,9 @@ const specimen = [
       <p class="mt-2 text-ink-soft dark:text-ink-soft-dark max-w-2xl">
         The engine ships code; the locale data is the optional
         <a href="https://rubygems.org/gems/rhoella-cldr" class="text-current dark:text-current-dark hover:underline">rhoella-cldr</a>
-        package — CLDR 49 artifacts, checksum-sealed, byte-identical on
+        package — 1,307 CLDR 49 artifacts, checksum-sealed, byte-identical on
         every runtime. Numbers <em>render</em> in plurimath; rhoella owns
-        the CLDR config that tells it what the locale says.
+        the CLDR config and the localized vocabulary that tell it what the locale says.
       </p>
       <div class="mt-10 grid gap-5 sm:grid-cols-2">
         {localeLayer.map((cap) => (
