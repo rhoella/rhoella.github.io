@@ -17,6 +17,13 @@ const specs = [
     issue: 'rhoella#24',
   },
   {
+    file: 'messageformat2.md',
+    title: 'MessageFormat 2 — the v1 core subset',
+    words: '903',
+    covers: 'the scope decision (MF2 beside Fluent: separate entry points), the v1 grammar (simple patterns with the four escapes, placeholders, expressions, .input/.local declarations, the {{ pattern }} body), the mapped function registry (:number → NUMBER locale-aware, :string, :spellout, :ordinal), the fallback law, the named syntax errors, the out-of-scope v1 boundary (.match, the ICU functions, bidi isolation), and the 67-case oracle across the four legs.',
+    issue: 'rhoella#269',
+  },
+  {
     file: 'number-format.md',
     title: 'Numbers, plurals, RBNF',
     words: '3,443',
@@ -65,12 +72,12 @@ const docsBase = 'https://github.com/rhoella/rhoella/blob/main/docs'
 
 <Layout
   title="Specifications — Rhoella"
-  description="The normative specification suite: nine technical contracts covering the Fluent engine, the sealed CLDR package, numbers and plurals, UCA collation, units and currencies, dates, display names and lists, and the punctuation profiles — each packaged inside the rhoella gem."
+  description="The normative specification suite: ten technical contracts covering the Fluent engine, the sealed CLDR package, numbers and plurals, UCA collation, units and currencies, dates, display names and lists, and the punctuation profiles — each packaged inside the rhoella gem."
 >
   <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
     <h1 class="display text-3xl sm:text-4xl">Specifications</h1>
     <p class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
-      Every surface rhoella owns is specified. Nine normative technical
+      Every surface rhoella owns is specified. Ten normative technical
       contracts — exact schemas, algorithms, error tables, and oracle
       gates, grounded in the Ruby reference and the sealed CLDR 49
       artifacts — live in the
