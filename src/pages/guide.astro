@@ -241,6 +241,32 @@ const lesson6Ftl = [
           <span class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark mr-2">Try</span> Open the <a href="/playground" class="text-current dark:text-current-dark hover:underline">playground</a>, paste a resource from any lesson above, and edit it live.
         </p>
       </section>
+
+      <!-- Lesson 7 -->
+      <section id="lesson-7" class="scroll-mt-20">
+        <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">07</span>The rhoella command line</h2>
+        <div class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          <p>
+            The gem ships a <code class="font-mono text-xs">rhoella</code> executable for catalog
+            authors and pipeline operators. <code class="font-mono text-xs">rhoella lint FILE...</code>
+            parses FTL resources and reports the parser’s error records (junk lines,
+            degenerate entries, broken attributes), exiting non-zero on errors.
+            <code class="font-mono text-xs">rhoella validate FILE... [--locale LOCALE]</code>
+            cross-checks undefined message, term and attribute references, duplicate
+            ids, and the select keys of a <code class="font-mono text-xs">NUMBER(...)</code>
+            selector against the sealed CLDR plural categories;
+            <code class="font-mono text-xs">rhoella cldr verify</code> checks the sealed data
+            package’s seal and <code class="font-mono text-xs">rhoella cldr locales</code> lists
+            its locales. Lint and validate never render — the engine boundary holds.
+          </p>
+        </div>
+        <pre class="mt-4 rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-4 overflow-x-auto text-sm"><code>$ rhoella lint catalog.ftl
+lint: 1 file(s), 0 error(s)
+$ rhoella validate catalog.ftl --locale en
+validate: 1 file(s), 12 message(s), 0 error(s)
+$ rhoella cldr verify
+cldr: verified 96 locales, release 49.0.0</code></pre>
+      </section>
     </div>
   </section>
 </Layout>
