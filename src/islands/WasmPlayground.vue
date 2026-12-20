@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 
 /*
- * The wasm bench: the compiled Rust core (rhoella-wasm, rhoella/rhoella#266)
+ * The wasm bench: the compiled Rust core (rhoella/wasm, rhoella/rhoella#266)
  * running in the page — Fluent bundles through WasmBundle and MessageFormat 2
  * (the v1 core subset) through mf2_format. The module is loaded lazily on
  * mount; the source is the same engine the native bindings call.
@@ -265,8 +265,9 @@ const mf2State = computed<{ text: string | null; error: string | null }>(() => {
           </p>
         </template>
         <p class="text-xs text-graphite dark:text-graphite-dark leading-relaxed">
-          This bench runs <code>rhoella-wasm</code>: the compiled Rust core of rhoella (a
-          wasm-bindgen build of <code>rhoella-ts</code> <code>crates/wasm</code>), the same
+          This bench runs <code>rhoella/wasm</code>: the compiled Rust core of rhoella (the
+          wasm-bindgen build in <code>rhoella-ts</code> <code>crates/wasm</code>, shipped inside
+          the <code>rhoella</code> package), the same
           engine the native bindings and the four runtimes carry.
         </p>
       </div>

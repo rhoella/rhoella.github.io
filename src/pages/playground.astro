@@ -6,7 +6,7 @@ import WasmPlayground from '../islands/WasmPlayground.vue'
 
 <Layout
   title="Playground — Rhoella"
-  description="A development bench for FTL resources and MessageFormat 2 messages: resolve messages and probe format calls against the rhoella-ts engine and the compiled rhoella-wasm core."
+  description="A development bench for FTL resources and MessageFormat 2 messages: resolve messages and probe format calls against the rhoella-ts engine and the compiled rhoella/wasm core."
 >
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Playground</p>
@@ -48,8 +48,9 @@ import WasmPlayground from '../islands/WasmPlayground.vue'
     <section id="wasm" class="mt-16 scroll-mt-20">
       <h2 class="display text-2xl waterline inline-block">The wasm bench — Fluent and MessageFormat 2</h2>
       <p class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
-        The bench below runs <strong>rhoella-wasm</strong> — the compiled
-        Rust core of rhoella (wasm-bindgen) — inside this page. Pick a
+        The bench below runs <strong>rhoella/wasm</strong> — the compiled
+        Rust core of rhoella (wasm-bindgen, shipped inside the rhoella
+        package) — inside this page. Pick a
         message format: <em>Fluent (FTL)</em> resolves every message in
         the resource against the arguments through <code>WasmBundle</code>;
         <em>MessageFormat 2 (MF2)</em> formats one v1-core-subset message
