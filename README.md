@@ -12,9 +12,9 @@ the runtime repo, never edit it here. The playground's presets live in
 transcribed from runs of the vendored engine.
 
 `src/wasm/rhoella-wasm/` is the **vendored** wasm-bindgen build of
-`rhoella/rhoella-rs` `crates/wasm` (`wasm-pack build crates/wasm --target web`):
+`rhoella/rhoella-ts` `crates/wasm` (`wasm-pack build crates/wasm --target web`):
 `WasmBundle` for Fluent and `mf2_format` for MessageFormat 2. It powers
-the wasm bench on `/playground` — re-vendor it from rhoella-rs, never edit
+the wasm bench on `/playground` — re-vendor it from rhoella-ts, never edit
 it here.
 
 ## Develop
