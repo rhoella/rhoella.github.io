@@ -1,0 +1,149 @@
+---
+import Layout from '../layouts/Layout.astro'
+
+const rows = [
+  {
+    dimension: 'Standard body',
+    fluent: 'Project Fluent (Mozilla)',
+    mf2: 'Unicode message-format-wg',
+  },
+  {
+    dimension: 'Maturity',
+    fluent: 'Since 2017; deployed at scale (Firefox, …); many independent implementations',
+    mf2: 'Emerging standard; the specification is still evolving and implementations are few',
+  },
+  {
+    dimension: 'Unit of authoring',
+    fluent: 'A resource of messages, terms and attributes, with translator comments and references',
+    mf2: 'A single message: declarations (.input / .local) and a pattern',
+  },
+  {
+    dimension: 'Selection',
+    fluent: 'Select expressions for plural / gender arms in the language',
+    mf2: '“.match” selectors — outside rhoella’s v1 core subset today',
+  },
+  {
+    dimension: 'Expressions',
+    fluent: '{ $var }, { id }, { id.attr }, { -term }, { FN(...) }, string and number literals',
+    mf2: '{ $var }, { |quoted literal| }, { 42 }, { $var :fn opt=val }, ns:name functions',
+  },
+  {
+    dimension: 'Function model',
+    fluent: 'Built-in functions (NUMBER, DATETIME, …)',
+    mf2: 'A function registry: annotations such as :number — an extension point by design',
+  },
+  {
+    dimension: 'Data model',
+    fluent: 'A resolved string',
+    mf2: 'A resolved message with parts, plus error lists',
+  },
+  {
+    dimension: 'Rhoella support',
+    fluent: 'Complete: parser, resolver, conformance vectors, CST and streaming parser — four byte-identical runtimes',
+    mf2: 'The v1 core subset: simple and complex messages, .input / .local, placeholders, and the mapped :number / :string / :spellout / :ordinal registry. No .match, no :currency / :date / :time, no bidi isolation, no error lists',
+  },
+]
+
+const pluralSample = '{ $count -> … }'
+---
+
+<Layout
+  title="Formats — Fluent and MessageFormat 2 — Rhoella"
+  description="Choosing between Fluent (FTL) and Unicode MessageFormat 2 (MF2): what each is good at, what rhoella supports today, and why Fluent remains the default."
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Formats</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">Fluent and <span class="text-current dark:text-current-dark">MessageFormat 2</span>.</h1>
+    <div class="mt-6 max-w-3xl space-y-4 text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      <p>
+        Rhoella speaks two message languages: <strong>Fluent (FTL)</strong>,
+        the core engine, and Unicode <strong>MessageFormat 2 (MF2)</strong>,
+        the v1 core subset that sits beside it. They are not rivals — they
+        are different generations solving a shared problem — and this page
+        is the comparison to read before choosing.
+      </p>
+      <p>
+        <strong>MF2 is not simply “better” than Fluent.</strong> Fluent is
+        a mature, complete localization resource format with a large
+        production footprint and a mature tooling chain. MF2 is the
+        Unicode effort to standardise the successor to ICU MessageFormat —
+        a formal data model, a function registry as the extension point —
+        but it is younger: the specification is still moving and
+        translator tooling is thin. What decides the choice is your
+        requirements, not a ranking.
+      </p>
+    </div>
+
+    <h2 class="display text-2xl mt-14">Side by side</h2>
+    <div class="mt-6 overflow-x-auto">
+      <table class="w-full text-sm border-collapse">
+        <thead>
+          <tr class="border-b border-rule dark:border-rule-dark">
+            <th class="text-left py-2 pr-4 font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark font-normal">Dimension</th>
+            <th class="text-left py-2 pr-4 font-mono text-xs uppercase tracking-widest text-current dark:text-current-dark font-normal">Fluent (FTL)</th>
+            <th class="text-left py-2 font-mono text-xs uppercase tracking-widest text-current dark:text-current-dark font-normal">MessageFormat 2 (MF2)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr class="border-b border-rule dark:border-rule-dark align-top">
+              <td class="py-3 pr-4 font-display text-ink dark:text-ink-dark whitespace-nowrap">{row.dimension}</td>
+              <td class="py-3 pr-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">{row.fluent}</td>
+              <td class="py-3 text-ink-soft dark:text-ink-soft-dark leading-relaxed">{row.mf2}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-14 grid gap-10 md:grid-cols-2">
+      <section>
+        <h2 class="display text-2xl waterline inline-block">Choose Fluent when</h2>
+        <ul class="mt-4 space-y-2 text-ink-soft dark:text-ink-soft-dark leading-relaxed list-disc pl-5">
+          <li>You localize an interface or a document catalog as a whole: messages, terms, attributes, references and comments live in one resource.</li>
+          <li>You need plural and gender selection (<code>{pluralSample}</code>) today, with a mature implementation and tooling.</li>
+          <li>You want the full engine rhoella ships: parser, resolver, conformance vectors, CST and streaming parser, identical across Ruby, Rust, TypeScript and Python.</li>
+        </ul>
+      </section>
+      <section>
+        <h2 class="display text-2xl waterline inline-block">Choose MessageFormat 2 when</h2>
+        <ul class="mt-4 space-y-2 text-ink-soft dark:text-ink-soft-dark leading-relaxed list-disc pl-5">
+          <li>Interoperability with the Unicode MF2 ecosystem matters more than breadth of features.</li>
+          <li>You want the function-registry model (annotations such as <code>:number</code>) as the extension point for host-supplied formatting.</li>
+          <li>You are starting fresh and want to build on the standard-in-the-making — with the v1 core subset as the present scope.</li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="mt-14 max-w-3xl">
+      <h2 class="display text-2xl waterline inline-block">What rhoella recommends</h2>
+      <div class="mt-4 space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+        <p>
+          <strong>Fluent remains the default</strong>, and MF2 sits beside
+          it with its own entry points — a separate parse/evaluate path
+          that does not touch the Fluent parser, formatter or function
+          registry.
+        </p>
+        <p>
+          <strong>Do not migrate a Fluent codebase to MF2 wholesale today.</strong>
+          The v1 core subset has no <code>.match</code> selection or plural
+          arms, no terms or attributes and no <code>:currency</code> /
+          <code>:date</code> / <code>:time</code> — a migration would be a
+          capability and tooling downgrade. Revisit the question when the
+          standard is final, rhoella’s MF2 covers <code>.match</code> and
+          the full function registry with the official test suite vendored,
+          and the translation tooling supports MF2.
+        </p>
+        <p>
+          Both engines are live below — edit a resource or an MF2 message
+          and watch the compiled Rust core (<code>rhoella-wasm</code>)
+          format it in your browser.
+        </p>
+      </div>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href="/playground#wasm" class="px-4 py-2 rounded-gauge border border-current text-current dark:border-current-dark dark:text-current-dark font-display text-sm hover:bg-current/10 dark:hover:bg-current-dark/10 transition-colors">Open the wasm playground</a>
+        <a href="/specs" class="px-4 py-2 rounded-gauge border border-rule text-ink-soft dark:border-rule-dark dark:text-ink-soft-dark font-display text-sm hover:border-current dark:hover:border-current-dark transition-colors">Read the specs</a>
+      </div>
+    </section>
+  </section>
+</Layout>

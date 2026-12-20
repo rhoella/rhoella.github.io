@@ -1,11 +1,12 @@
 ---
 import Layout from '../layouts/Layout.astro'
 import Playground from '../islands/Playground.vue'
+import WasmPlayground from '../islands/WasmPlayground.vue'
 ---
 
 <Layout
   title="Playground — Rhoella"
-  description="A development bench for FTL resources: edit a complete resource, resolve every message at once, and probe single format calls against the vendored rhoella-ts engine."
+  description="A development bench for FTL resources and MessageFormat 2 messages: resolve messages and probe format calls against the rhoella-ts engine and the compiled rhoella-wasm core."
 >
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Playground</p>
@@ -43,5 +44,23 @@ import Playground from '../islands/Playground.vue'
     <div class="mt-10">
       <Playground client:load />
     </div>
+
+    <section id="wasm" class="mt-16 scroll-mt-20">
+      <h2 class="display text-2xl waterline inline-block">The wasm bench — Fluent and MessageFormat 2</h2>
+      <p class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+        The bench below runs <strong>rhoella-wasm</strong> — the compiled
+        Rust core of rhoella (wasm-bindgen) — inside this page. Pick a
+        message format: <em>Fluent (FTL)</em> resolves every message in
+        the resource against the arguments through <code>WasmBundle</code>;
+        <em>MessageFormat 2 (MF2)</em> formats one v1-core-subset message
+        through <code>mf2_format</code>. The wasm module carries the core
+        engine only (no CLDR data package), so a CLDR-dependent surface —
+        a numeric plural select in Fluent, a <code>:number</code> call in
+        MF2 — falls back to its source form.
+      </p>
+      <div class="mt-6">
+        <WasmPlayground client:load />
+      </div>
+    </section>
   </section>
 </Layout>
