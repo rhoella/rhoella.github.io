@@ -1,0 +1,22 @@
+{
+  "name": "rhoella-wasm",
+  "type": "module",
+  "description": "rhoella-wasm — the rhoella Fluent engine compiled to WebAssembly (wasm-bindgen) for browsers and edge runtimes: Bundle parse/format, has_message, and the construction-error records.",
+  "version": "0.1.0",
+  "license": "BSD-2-Clause",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rhoella/rhoella-rs"
+  },
+  "files": [
+    "rhoella_wasm_bg.wasm",
+    "rhoella_wasm.js",
+    "rhoella_wasm.d.ts"
+  ],
+  "main": "rhoella_wasm.js",
+  "homepage": "https://www.rhoella.org",
+  "types": "rhoella_wasm.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}
