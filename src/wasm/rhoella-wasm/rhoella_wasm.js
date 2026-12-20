@@ -97,6 +97,28 @@ export class WasmBundle {
 if (Symbol.dispose) WasmBundle.prototype[Symbol.dispose] = WasmBundle.prototype.free;
 
 /**
+ * Register one CLDR artifact's JSON text for the in-memory package
+ * (see `set_cldr_manifest`), keyed by its manifest path — for example
+ * `plural-rules.json`, `number-symbols.json`, `units/en.json`.
+ * @param {string} path
+ * @param {string} text
+ */
+export function add_cldr_artifact(path, text) {
+    let ptr0, len0, ptr1, len1;
+    try {
+        ptr0 = passStringToWasm0(path, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        len0 = WASM_VECTOR_LEN;
+        ptr1 = passStringToWasm0(text, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        len1 = WASM_VECTOR_LEN;
+    } catch (e) {
+        if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+        if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+        throw e;
+    }
+    wasm.add_cldr_artifact(ptr0, len0, ptr1, len1);
+}
+
+/**
  * Format a MessageFormat 2 message (the v1 core subset, rhoella/rhoella#269)
  * — the same contract as `rhoella::mf2_format`: the source pattern, a
  * string params map (omitted or null for none), and a locale (default
@@ -133,6 +155,25 @@ export function mf2_format(source, params, locale) {
         return getStringFromWasm0(ptr3, len3);
     } finally {
         wasm.__wbindgen_free(deferred4_0, deferred4_1, 1);
+    }
+}
+
+/**
+ * Supply the sealed CLDR data package from host strings — there is no
+ * filesystem in the browser: pass the package's `manifest.json` text
+ * first, then each artifact's JSON text by its manifest path with
+ * `add_cldr_artifact`. Reads stay checksum-verified against the manifest
+ * seal (a mismatch is a JS error). With the package attached, the
+ * locale surfaces work in wasm: Fluent's numeric plural select and
+ * MF2's `:number` / `:spellout` / `:ordinal`.
+ * @param {string} manifest
+ */
+export function set_cldr_manifest(manifest) {
+    const ptr0 = passStringToWasm0(manifest, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.set_cldr_manifest(ptr0, len0);
+    if (ret[1]) {
+        throw takeFromExternrefTable0(ret[0]);
     }
 }
 function __wbg_get_imports() {

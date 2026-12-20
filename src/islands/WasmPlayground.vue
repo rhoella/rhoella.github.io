@@ -266,8 +266,8 @@ const mf2State = computed<{ text: string | null; error: string | null }>(() => {
         </template>
         <p class="text-xs text-graphite dark:text-graphite-dark leading-relaxed">
           This bench runs <code>rhoella-wasm</code>: the compiled Rust core of rhoella (a
-          wasm-bindgen build of <code>rhoella-rs</code>), the same engine the native
-          bindings and the four runtimes carry.
+          wasm-bindgen build of <code>rhoella-ts</code> <code>crates/wasm</code>), the same
+          engine the native bindings and the four runtimes carry.
         </p>
       </div>
     </div>

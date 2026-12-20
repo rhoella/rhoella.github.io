@@ -2,7 +2,9 @@
 /* eslint-disable */
 export const memory: WebAssembly.Memory;
 export const __wbg_wasmbundle_free: (a: number, b: number) => void;
+export const add_cldr_artifact: (a: number, b: number, c: number, d: number) => void;
 export const mf2_format: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
+export const set_cldr_manifest: (a: number, b: number) => [number, number];
 export const wasmbundle_add_resource: (a: number, b: number, c: number) => [number, number];
 export const wasmbundle_errors: (a: number) => any;
 export const wasmbundle_format: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];

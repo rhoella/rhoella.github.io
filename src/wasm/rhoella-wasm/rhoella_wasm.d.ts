@@ -36,6 +36,13 @@ export class WasmBundle {
 }
 
 /**
+ * Register one CLDR artifact's JSON text for the in-memory package
+ * (see `set_cldr_manifest`), keyed by its manifest path — for example
+ * `plural-rules.json`, `number-symbols.json`, `units/en.json`.
+ */
+export function add_cldr_artifact(path: string, text: string): void;
+
+/**
  * Format a MessageFormat 2 message (the v1 core subset, rhoella/rhoella#269)
  * — the same contract as `rhoella::mf2_format`: the source pattern, a
  * string params map (omitted or null for none), and a locale (default
@@ -43,12 +50,25 @@ export class WasmBundle {
  */
 export function mf2_format(source: string, params?: any | null, locale?: string | null): string;
 
+/**
+ * Supply the sealed CLDR data package from host strings — there is no
+ * filesystem in the browser: pass the package's `manifest.json` text
+ * first, then each artifact's JSON text by its manifest path with
+ * `add_cldr_artifact`. Reads stay checksum-verified against the manifest
+ * seal (a mismatch is a JS error). With the package attached, the
+ * locale surfaces work in wasm: Fluent's numeric plural select and
+ * MF2's `:number` / `:spellout` / `:ordinal`.
+ */
+export function set_cldr_manifest(manifest: string): void;
+
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly __wbg_wasmbundle_free: (a: number, b: number) => void;
+    readonly add_cldr_artifact: (a: number, b: number, c: number, d: number) => void;
     readonly mf2_format: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
+    readonly set_cldr_manifest: (a: number, b: number) => [number, number];
     readonly wasmbundle_add_resource: (a: number, b: number, c: number) => [number, number];
     readonly wasmbundle_errors: (a: number) => any;
     readonly wasmbundle_format: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
