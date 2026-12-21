@@ -19,6 +19,8 @@ jobs:
       # Every playground preset, the quickstart resource and the MF2
       # presets, run through the released engine.
       - run: npm run check:presets
+      # The Copy-link fragment codec (encodeShare / decodeShare).
+      - run: npm run check:state
       - run: npm run build
       # Weight budgets: JS chunks, CSS, the wasm core, total dist.
       - run: npm run check:budget

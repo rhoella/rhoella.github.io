@@ -10,7 +10,8 @@ import { useCldrData } from './rhoella-engine'
  * and RBNF tables for en-US, de, fr and ja). Served from /cldr/ —
  * exact copies of the rhoella-cldr package data — and attached to the
  * pure engine with useCldrData; every read is checksum-verified
- * against the manifest seal.
+ * against the manifest seal. The wasm bench attaches the same files
+ * through set_cldr_manifest / add_cldr_artifact.
  */
 
 const LOCALES = ['en', 'de', 'fr', 'ja'] as const
@@ -37,6 +38,7 @@ const DEMO_FILES = [
 ]
 
 let pending: Promise<void> | null = null
+let filesPending: Promise<Map<string, string>> | null = null
 let attached = false
 
 /** Reactive mirror of the attached flag: computed results that read it
@@ -47,10 +49,10 @@ export function cldrDemoAttached(): boolean {
   return attached
 }
 
-export function loadDemoCldr(): Promise<void> {
-  if (attached) return Promise.resolve()
-  if (pending) return pending
-  pending = (async () => {
+/** The demo subset as manifest paths → text (fetched once per page). */
+export function demoCldrFiles(): Promise<Map<string, string>> {
+  if (filesPending) return filesPending
+  filesPending = (async () => {
     const entries = await Promise.all(
       DEMO_FILES.map(async (path) => {
         const response = await fetch(`/cldr/${path}`)
@@ -58,7 +60,16 @@ export function loadDemoCldr(): Promise<void> {
         return [path, await response.text()] as const
       }),
     )
-    const files = new Map(entries)
+    return new Map(entries)
+  })()
+  return filesPending
+}
+
+export function loadDemoCldr(): Promise<void> {
+  if (attached) return Promise.resolve()
+  if (pending) return pending
+  pending = (async () => {
+    const files = await demoCldrFiles()
     useCldrData((path: string) => {
       const text = files.get(path)
       if (text === undefined) throw new Error(`the CLDR demo subset does not carry ${path}`)

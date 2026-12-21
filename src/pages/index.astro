@@ -40,6 +40,21 @@ const installs = [
   { lang: 'Python', cmd: 'pip install rhoella' },
 ]
 
+const useCases = [
+  {
+    name: 'Metanorma label catalogs',
+    note: 'The LADL (MN 112) label catalogs behind Metanorma documents resolve through rhoella: one Fluent resource per language, the same text in every runtime, and a total parser that drops a malformed entry rather than the document.',
+  },
+  {
+    name: 'Standards-document locale rendering',
+    note: 'Normative documents rendered in the document’s language — plural categories, date and time patterns, units, currencies and display names from the sealed rhoella-cldr package, checksum-verified on every read.',
+  },
+  {
+    name: 'Apps matching a normative text',
+    note: 'Any interface whose wording is pinned to a standard or a publication convention: the same Fluent and MessageFormat 2 semantics in Ruby, Python, Rust and TypeScript, byte for byte.',
+  },
+]
+
 const localeLayer = [
   {
     name: 'number_format',
@@ -195,6 +210,26 @@ const specimen = [
             fluent-rs behavior fixtures, not by taste.
           </p>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Who it's for: the normative-publishing story, concretely. -->
+  <section class="border-t border-rule dark:border-rule-dark">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+      <h2 class="display text-2xl sm:text-3xl">Who it’s for</h2>
+      <p class="mt-2 text-ink-soft dark:text-ink-soft-dark max-w-2xl">
+        Rhoella exists where labels have to be exact — where the
+        vocabulary a document renders is the vocabulary the standard
+        defines.
+      </p>
+      <div class="mt-8 grid gap-5 sm:grid-cols-3">
+        {useCases.map((item) => (
+          <div class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+            <p class="display text-lg">{item.name}</p>
+            <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{item.note}</p>
+          </div>
+        ))}
       </div>
     </div>
   </section>

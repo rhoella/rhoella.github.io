@@ -25,6 +25,7 @@ npm run dev
 ```sh
 npm run check             # astro check (types + diagnostics)
 npm run check:presets     # every playground preset + quickstart through the engine
+npm run check:state       # the Copy-link URL-fragment state codec
 npm run build             # build + the NewsML-G2 feed
 npm run check:budget      # weight budgets: JS chunks, CSS, wasm, total dist
 npm run check:conformance # routes, home-page chrome, internal link integrity
@@ -51,8 +52,18 @@ npm audit --omit=dev --audit-level=high
   (one per page, blog post and spec); `npm run icons` rasterizes
   `public/favicon.svg` into the touch/192/512 icons. Both are committed;
   re-run after adding a page or changing a title.
+- **Playground state**: each bench's *Copy link* encodes its state in the URL
+  fragment (`#ftl~<base64url JSON>`, `#mf2~…`, `#cst~…`, `#wasm~…` —
+  `src/lib/share-state.ts`), the address bar follows edits while the bench is
+  the visible tab, and a localStorage draft (`rhoella.playground.v1.<syntax>`)
+  survives a reload; *Reset* clears the draft and returns to the default
+  preset. The wasm bench attaches the same `/cldr/` demo subset through
+  `set_cldr_manifest` / `add_cldr_artifact` and takes its message inventory
+  from the pure `Bundle` (`src/lib/highlight.ts` and `editor.ts` are shared
+  between the pure and wasm FTL editors).
 - **CSP**: `security.csp` in `astro.config.mjs` emits a hashed
-  `content-security-policy` meta tag (scripts hash-locked; styles allow inline
+  `content-security-policy` meta tag (scripts hash-locked; `'wasm-unsafe-eval'`
+  lets the WebAssembly bench instantiate the wasm core; styles allow inline
   for the Vue islands and the view-transition plumbing).
 
 ## Deploy

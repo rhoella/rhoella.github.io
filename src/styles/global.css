@@ -221,3 +221,19 @@ code, pre, .font-mono { font-family: var(--font-mono); }
 .dark :where(a, button, select, input, textarea, summary):focus-visible {
   outline-color: var(--color-current-dark);
 }
+
+/* The bench action toolbar: Copy link, Copy output, Reset, New blank. */
+.bench-action {
+  border: 1px solid var(--color-rule);
+  border-radius: 4px;
+  padding: 0.375rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--color-ink-soft);
+  transition: color 150ms, border-color 150ms;
+}
+.bench-action:hover:not(:disabled) { color: var(--color-current); border-color: var(--color-current); }
+.bench-action:disabled { opacity: 0.45; cursor: default; }
+.dark .bench-action { border-color: var(--color-rule-dark); color: var(--color-ink-soft-dark); }
+.dark .bench-action:hover:not(:disabled) { color: var(--color-current-dark); border-color: var(--color-current-dark); }

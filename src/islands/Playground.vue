@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import { Bundle, FluentError } from '../lib/rhoella-engine'
 import type { Message } from '../lib/rhoella-engine'
 import { BENCH_PRESETS } from '../lib/bench-presets'
 import type { BenchPreset } from '../lib/bench-presets'
 import { cldrDemoReady } from '../lib/cldr-demo'
+import { FALLBACK_RE, highlightFtl } from '../lib/highlight'
+import { handleEditorTab, syncEditorScroll } from '../lib/editor'
+import { clearDraft, readDraft, readHashState, setHashState, writeDraft } from '../lib/share-state'
 
 /*
  * The bench holds four panels: the resource editor with a live
@@ -26,13 +29,16 @@ const activePreset = computed(() => BENCH_PRESETS.find((p) => p.id === presetId.
 
 // ------------------------------------------------------------- engine
 
-const bundle = computed<Bundle | null>(() => {
+const bundleState = computed<{ bundle: Bundle | null; error: string | null }>(() => {
   try {
-    return new Bundle().addResource(source.value)
-  } catch {
-    return null
+    return { bundle: new Bundle().addResource(source.value), error: null }
+  } catch (e) {
+    return { bundle: null, error: e instanceof Error ? e.message : String(e) }
   }
 })
+
+const bundle = computed(() => bundleState.value.bundle)
+const bundleError = computed(() => bundleState.value.error)
 
 const messages = computed<Message[]>(() =>
   bundle.value ? [...bundle.value.messages.values()] : [])
@@ -67,7 +73,9 @@ const probe = computed<{ text?: string; error?: string; fallback?: boolean }>(()
   const m = b.messages.get(messageId.value)
   if (!m) return {}
   try {
-    const text = b.format(messageId.value, args.value ?? {}, probeAttribute(m))
+    const value = b.format(messageId.value, args.value ?? {}, probeAttribute(m))
+    // An attributes-only message has no value: the engine returns null.
+    const text = value ?? '∅'
     return { text, fallback: FALLBACK_RE.test(text) }
   } catch (e) {
     return { error: e instanceof FluentError ? e.message : String(e) }
@@ -93,7 +101,8 @@ const rows = computed<Row[]>(() => {
     let text = ''
     let error: string | null = null
     try {
-      text = b.format(m.id, args.value ?? {}, probeAttribute(m))
+      // An attributes-only message has no value: the engine returns null.
+      text = b.format(m.id, args.value ?? {}, probeAttribute(m)) ?? '∅'
     } catch (e) {
       error = e instanceof FluentError ? e.message : String(e)
     }
@@ -178,163 +187,7 @@ const catalog = computed(() => {
 
 const argsKeys = computed(() => (args.value ? new Set(Object.keys(args.value)) : null))
 
-/** A rendered output carries a fallback when it holds a source form. */
-const FALLBACK_RE =
-  /\{(?:\$[A-Za-z-][A-Za-z0-9_-]*|-?[A-Za-z-][A-Za-z0-9_-]*(?:\.[A-Za-z][A-Za-z0-9_-]*)?|[A-Z][A-Z0-9_-]*\(\))\}/
-
 const TRUNCATE = 300
-
-function escapeHtml(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-}
-
-/** The placeable opens sandbar when its head is a function call: the
- * minimal engine renders every function as its {NAME()} fallback. */
-function classifyOpen(line: string, bracePos: number): string {
-  let j = bracePos + 1
-  while (j < line.length && (line[j] === ' ' || line[j] === '\t')) j += 1
-  return /^[A-Z][A-Z0-9_-]*\s*\(/.test(line.slice(j)) ? 'tok-sandbar' : 'tok-current'
-}
-
-type Frame = 'head' | 'arm'
-
-/**
- * A line-based highlighter for the edited source. It tracks placeable
- * nesting, call arguments and arm bodies so that only true expression
- * heads are classified: currents (tok-current) carry the resolving
- * placeable, sandbar (tok-sandbar) marks the fallback-prone tokens —
- * function calls, variables absent from the current arguments, and
- * references absent from the catalog — and graphite (tok-graphite)
- * carries comments. The result is a visual aid over the same source,
- * never the parser.
- */
-function highlightFtl(source: string, catalogMap: Map<string, Set<string>>, keys: Set<string> | null): string {
-  const frames: Frame[] = []
-  let inString = false
-  let callDepth = 0
-  let openClass: string | null = null
-  const out: string[] = []
-  const inHead = (): boolean => frames[frames.length - 1] === 'head'
-
-  for (const line of source.split('\n')) {
-    if (frames.length === 0 && line.startsWith('#')) {
-      out.push(`<span class="tok-graphite">${escapeHtml(line)}</span>`)
-      continue
-    }
-    if (openClass) out.push(`<span class="${openClass}">`)
-    let i = 0
-    while (i < line.length) {
-      const ch = line[i] ?? ''
-      if (openClass && inString) {
-        if (ch === '\\') {
-          const rest = line.slice(i + 1)
-          // \u takes four hex digits (6 characters with the sigils),
-          // \U six (8 characters), and any other escape two — the
-          // engine's parseStringLiteral arithmetic.
-          const take = rest.startsWith('u') ? 5 : rest.startsWith('U') ? 7 : 1
-          const n = Math.min(1 + take, line.length - i)
-          out.push(escapeHtml(line.slice(i, i + n)))
-          i += n
-          continue
-        }
-        if (ch === '"') inString = false
-        out.push(escapeHtml(ch))
-        i += 1
-        continue
-      }
-      if (openClass && inHead() && ch === '"') {
-        inString = true
-        out.push(escapeHtml(ch))
-        i += 1
-        continue
-      }
-      if (ch === '{') {
-        frames.push('head')
-        if (!openClass) {
-          openClass = classifyOpen(line, i)
-          out.push(`<span class="${openClass}">`)
-        }
-        out.push(escapeHtml(ch))
-        i += 1
-        continue
-      }
-      if (ch === '}') {
-        frames.pop()
-        callDepth = 0
-        out.push(escapeHtml(ch))
-        if (frames.length === 0 && openClass) {
-          out.push('</span>')
-          openClass = null
-        }
-        i += 1
-        continue
-      }
-      if (openClass && inHead() && ch === '(') {
-        callDepth += 1
-        out.push(escapeHtml(ch))
-        i += 1
-        continue
-      }
-      if (openClass && inHead() && ch === ')') {
-        callDepth = Math.max(0, callDepth - 1)
-        out.push(escapeHtml(ch))
-        i += 1
-        continue
-      }
-      if (openClass && inHead() && callDepth === 0 && ch === '[') {
-        // The arm key stays plain; its body is text, so the frame
-        // turns to "arm" and stops classifying until a nested brace.
-        const close = line.indexOf(']', i)
-        const end = close < 0 ? line.length : close + 1
-        out.push(escapeHtml(line.slice(i, end)))
-        i = end
-        if (close >= 0 && frames.length > 0) frames[frames.length - 1] = 'arm'
-        continue
-      }
-      if (openClass && inHead() && callDepth === 0 && ch === '$') {
-        const m = /^[A-Za-z-][A-Za-z0-9_-]*/.exec(line.slice(i + 1))
-        if (m) {
-          const token = ch + m[0]
-          const known = keys === null || keys.has(m[0]!)
-          out.push(known ? escapeHtml(token) : `<span class="tok-sandbar">${escapeHtml(token)}</span>`)
-          i += token.length
-          continue
-        }
-      }
-      if (openClass && inHead() && callDepth === 0 && /[A-Za-z-]/.test(ch)) {
-        if (ch === '-' && line[i + 1] === '>') {
-          out.push('-&gt;')
-          i += 2
-          continue
-        }
-        const m = /^-?[A-Za-z-][A-Za-z0-9_-]*/.exec(line.slice(i))
-        if (m) {
-          const name = m[0]
-          let j = i + name.length
-          let attr: string | null = null
-          if (line[j] === '.') {
-            const am = /^[A-Za-z][A-Za-z0-9_-]*/.exec(line.slice(j + 1))
-            if (am) {
-              attr = am[0]
-              j += 1 + attr.length
-            }
-          }
-          const known = catalogMap.get(name)
-          const resolves = Boolean(known) && (!attr || (known as Set<string>).has(attr))
-          const token = line.slice(i, j)
-          out.push(resolves ? escapeHtml(token) : `<span class="tok-sandbar">${escapeHtml(token)}</span>`)
-          i = j
-          continue
-        }
-      }
-      out.push(escapeHtml(ch))
-      i += 1
-    }
-    if (openClass) out.push('</span>')
-    out.push('\n')
-  }
-  return out.join('')
-}
 
 const highlightHtml = computed(() => highlightFtl(source.value, catalog.value, argsKeys.value))
 
@@ -344,23 +197,117 @@ const hlPane = ref<HTMLPreElement | null>(null)
 const taPane = ref<HTMLTextAreaElement | null>(null)
 
 function syncScroll(): void {
-  const p = hlPane.value
-  const t = taPane.value
-  if (!p || !t) return
-  p.scrollTop = t.scrollTop
-  p.scrollLeft = t.scrollLeft
+  syncEditorScroll(hlPane.value, taPane.value)
 }
 
 function onEditorKeydown(e: KeyboardEvent): void {
-  if (e.key !== 'Tab' || e.ctrlKey || e.metaKey || e.altKey) return
-  e.preventDefault()
-  const t = e.currentTarget as HTMLTextAreaElement
-  const start = t.selectionStart
-  const next = t.value.slice(0, start) + '  ' + t.value.slice(t.selectionEnd)
-  source.value = next
-  requestAnimationFrame(() => {
-    t.selectionStart = t.selectionEnd = start + 2
+  handleEditorTab(e, (next) => {
+    source.value = next
   })
+}
+
+// ---------------------------------------------------- state, drafts, links
+
+interface PlaygroundState {
+  source: string
+  args: string
+  presetId: string
+  messageId: string
+  attribute: string
+}
+
+const DRAFT_KEY = 'ftl'
+
+const snapshot = (): PlaygroundState => ({
+  source: source.value,
+  args: argsText.value,
+  presetId: presetId.value,
+  messageId: messageId.value,
+  attribute: attribute.value,
+})
+
+function applyState(raw: unknown): boolean {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false
+  const s = raw as Record<string, unknown>
+  if (typeof s.source !== 'string' || typeof s.args !== 'string') return false
+  source.value = s.source
+  argsText.value = s.args
+  presetId.value = typeof s.presetId === 'string' ? s.presetId : ''
+  attribute.value = typeof s.attribute === 'string' ? s.attribute : ''
+  messageId.value = typeof s.messageId === 'string' ? s.messageId : ''
+  return true
+}
+
+const isActive = ref(true)
+onActivated(() => { isActive.value = true })
+onDeactivated(() => { isActive.value = false })
+
+let settleTimer: ReturnType<typeof setTimeout> | null = null
+
+/** Debounced: the draft always, the address bar only while this bench is
+ * the visible one (a kept-alive bench must not rewrite another tab's
+ * fragment). */
+watch([source, argsText, presetId, messageId, attribute], () => {
+  if (settleTimer) clearTimeout(settleTimer)
+  settleTimer = setTimeout(() => {
+    writeDraft(DRAFT_KEY, snapshot())
+    if (isActive.value) setHashState('ftl', snapshot())
+  }, 250)
+})
+
+function onHashChange(): void {
+  const shared = readHashState('ftl')
+  if (shared) applyState(shared)
+}
+
+onMounted(() => {
+  const shared = readHashState('ftl')
+  if (shared) applyState(shared)
+  else {
+    const draft = readDraft<PlaygroundState>(DRAFT_KEY)
+    if (draft) applyState(draft)
+  }
+  window.addEventListener('hashchange', onHashChange)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('hashchange', onHashChange)
+  if (settleTimer) clearTimeout(settleTimer)
+})
+
+const copyFlash = ref<'link' | 'output' | null>(null)
+let copyTimer: ReturnType<typeof setTimeout> | null = null
+
+function flashCopy(kind: 'link' | 'output'): void {
+  copyFlash.value = kind
+  if (copyTimer) clearTimeout(copyTimer)
+  copyTimer = setTimeout(() => { copyFlash.value = null }, 1600)
+}
+
+async function copyLink(): Promise<void> {
+  setHashState('ftl', snapshot())
+  try {
+    await navigator.clipboard.writeText(window.location.href)
+    flashCopy('link')
+  } catch {
+    // Clipboard may be blocked; the address bar already carries the link.
+  }
+}
+
+const outputText = computed(() => {
+  const p = probe.value
+  if (p.error) return p.error
+  return p.text ?? ''
+})
+
+async function copyOutput(): Promise<void> {
+  if (!outputText.value) return
+  try {
+    await navigator.clipboard.writeText(outputText.value)
+    flashCopy('output')
+  } catch {
+    // ignore
+  }
 }
 
 function loadPreset(p: BenchPreset): void {
@@ -370,22 +317,44 @@ function loadPreset(p: BenchPreset): void {
   messageId.value = p.focus
   attribute.value = ''
 }
+
+function resetBench(): void {
+  clearDraft(DRAFT_KEY)
+  loadPreset(first)
+}
+
+function newBlank(): void {
+  presetId.value = ''
+  source.value = ''
+  argsText.value = '{}'
+  messageId.value = ''
+  attribute.value = ''
+  setHashState('ftl', null)
+}
 </script>
 
 <template>
   <div>
-    <!-- Presets -->
-    <div class="flex flex-wrap items-center gap-2" data-testid="presets">
-      <button
-        v-for="p in BENCH_PRESETS"
-        :key="p.id"
-        type="button"
-        @click="loadPreset(p)"
-        class="px-3 py-1.5 rounded-gauge border font-mono text-xs transition-colors"
-        :class="presetId === p.id
-          ? 'border-current dark:border-current-dark text-current dark:text-current-dark bg-current/10 dark:bg-current-dark/10'
-          : 'border-rule dark:border-rule-dark text-ink-soft dark:text-ink-soft-dark hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark'"
-      >{{ p.label }}</button>
+    <!-- Presets + the craft toolbar -->
+    <div class="flex flex-wrap items-start justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2" data-testid="presets">
+        <button
+          v-for="p in BENCH_PRESETS"
+          :key="p.id"
+          type="button"
+          @click="loadPreset(p)"
+          class="px-3 py-1.5 rounded-gauge border font-mono text-xs transition-colors"
+          :class="presetId === p.id
+            ? 'border-current dark:border-current-dark text-current dark:text-current-dark bg-current/10 dark:bg-current-dark/10'
+            : 'border-rule dark:border-rule-dark text-ink-soft dark:text-ink-soft-dark hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark'"
+        >{{ p.label }}</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2" data-testid="bench-actions">
+        <button type="button" class="bench-action" data-testid="copy-link" @click="copyLink">{{ copyFlash === 'link' ? 'Link copied' : 'Copy link' }}</button>
+        <button type="button" class="bench-action" data-testid="copy-output" :disabled="!outputText" @click="copyOutput">{{ copyFlash === 'output' ? 'Copied' : 'Copy output' }}</button>
+        <button type="button" class="bench-action" data-testid="reset" @click="resetBench">Reset</button>
+        <button type="button" class="bench-action" data-testid="new-blank" @click="newBlank">New blank</button>
+      </div>
     </div>
     <p v-if="activePreset" class="mt-2 text-sm text-graphite dark:text-graphite-dark leading-relaxed">
       {{ activePreset.description }}
@@ -498,6 +467,9 @@ function loadPreset(p: BenchPreset): void {
         <div>
           <span class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">Diagnostics</span>
           <div class="ftl mt-2 px-4 py-3 text-xs leading-relaxed space-y-1.5" data-testid="diagnostics">
+            <p v-if="bundleError" class="tok-sandbar">
+              The engine could not build a bundle: {{ bundleError }}
+            </p>
             <p>
               The parser accepted {{ plural(messages.length, 'entry') }}
               of {{ declaredEntries.length }} declared, dropped
@@ -554,9 +526,10 @@ function loadPreset(p: BenchPreset): void {
                 >.{{ a }}</button>
               </div>
             </div>
-            <p v-if="rows.length === 0" class="px-4 py-3 text-xs tok-graphite">
-              The catalog is empty, because the parser dropped every
-              entry of this resource as junk.
+            <p v-if="rows.length === 0" class="px-4 py-3 text-xs" data-testid="catalog-empty">
+              <span v-if="bundleError" class="tok-sandbar">The engine could not build a bundle: {{ bundleError }}</span>
+              <span v-else-if="source.trim() === ''" class="tok-graphite">The resource is empty — write an entry like <code class="font-mono">hello = Hello, {$name}!</code></span>
+              <span v-else class="tok-graphite">The catalog is empty, because the parser dropped every entry of this resource as junk.</span>
             </p>
           </div>
           <p class="mt-2 text-xs text-graphite dark:text-graphite-dark leading-relaxed">

@@ -41,7 +41,7 @@ const SYNTAXES: Array<{ id: SyntaxId; label: string; blurb: string }> = [
   {
     id: 'wasm',
     label: 'WebAssembly core',
-    blurb: 'rhoella/wasm — the Rust core compiled to WebAssembly, shipped inside the rhoella package: WasmBundle (Fluent) and mf2_format (MF2).',
+    blurb: 'rhoella/wasm — the Rust core compiled to WebAssembly, shipped inside the rhoella package: WasmBundle (Fluent) and mf2_format (MF2), with the sealed CLDR demo subset attached through set_cldr_manifest / add_cldr_artifact.',
   },
 ]
 
@@ -58,8 +58,10 @@ const current = computed(() => COMPONENTS[active.value])
 const activeInfo = computed(() => SYNTAXES.find((s) => s.id === active.value) ?? SYNTAXES[0]!)
 
 function readHash(): SyntaxId | null {
-  const hash = window.location.hash.replace(/^#/, '')
-  return SYNTAXES.some((s) => s.id === hash) ? (hash as SyntaxId) : null
+  // A bare #<syntax> selects the tab; #<syntax>~<payload> carries the
+  // bench's shared state (see lib/share-state.ts).
+  const id = window.location.hash.replace(/^#/, '').split('~')[0]
+  return SYNTAXES.some((s) => s.id === id) ? (id as SyntaxId) : null
 }
 
 function onHashChange(): void {
@@ -82,7 +84,8 @@ onBeforeUnmount(() => {
 
 function select(id: SyntaxId): void {
   active.value = id
-  if (window.location.hash !== `#${id}`) {
+  const token = window.location.hash.replace(/^#/, '').split('~')[0]
+  if (token !== id) {
     history.replaceState(null, '', `${window.location.pathname}${window.location.search}#${id}`)
   }
 }

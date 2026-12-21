@@ -10,8 +10,12 @@ export default defineConfig({
   security: {
     csp: {
       // Scripts stay hash-locked ('self' + Astro's inline-script hashes);
-      // styles allow inline because the Vue islands toggle v-show styles
+      // 'wasm-unsafe-eval' lets the WebAssembly bench instantiate the
+      // rhoella/wasm module (it does not allow eval() of JS strings).
+      // Resources override the defaults, so 'self' must be listed.
+      // Styles allow inline because the Vue islands toggle v-show styles
       // and Astro's own view-transition plumbing sets style attributes.
+      scriptDirective: { resources: ["'self'", "'wasm-unsafe-eval'"] },
       styleDirective: { resources: ["'self'", "'unsafe-inline'"] },
       directives: [
         "default-src 'self'",
