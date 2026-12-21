@@ -8,6 +8,8 @@ interface Props {
   title?: string
   description?: string
   noindex?: boolean
+  ogType?: string
+  jsonLd?: Record<string, unknown> | null
 }
 
 const {
@@ -15,10 +17,12 @@ const {
   description =
     'Rhoella — from the Greek ῥοία, the flow — is a minimal Fluent (FTL) localization engine: one semantic, four runtimes, and a vendored conformance suite that every runtime must reproduce exactly.',
   noindex = false,
+  ogType = 'website',
+  jsonLd: jsonLdOverride = null,
 } = Astro.props
 
 const canonical = new URL(Astro.url.pathname, Astro.site)
-const jsonLd = {
+const defaultJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
   name: 'Rhoella',
@@ -27,7 +31,9 @@ const jsonLd = {
   description:
     'A minimal Fluent (FTL) localization engine with byte-identical semantics across Ruby, Python, Rust, and TypeScript runtimes, published to RubyGems, PyPI, crates.io, and npm.',
   url: Astro.site,
+  sameAs: ['https://github.com/rhoella'],
 }
+const jsonLd = jsonLdOverride ?? defaultJsonLd
 ---
 <!doctype html>
 <html lang="en">
@@ -39,12 +45,13 @@ const jsonLd = {
   {noindex && <meta name="robots" content="noindex" />}
   {!noindex && <link rel="canonical" href={canonical} />}
   <link rel="alternate" type="application/xml" title="Sitemap" href={new URL('sitemap-index.xml', Astro.site)} />
+  <link rel="alternate" type="application/rss+xml" title="Rhoella blog" href={new URL('rss.xml', Astro.site)} />
   <meta name="color-scheme" content="light dark" />
   <meta property="og:site_name" content="Rhoella" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content={ogType} />
   <meta property="og:image" content={new URL('/og.png', Astro.site)} />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -69,10 +76,43 @@ const jsonLd = {
   <ClientRouter />
 </head>
 <body class="bg-chalk dark:bg-chalk-dark min-h-screen antialiased">
+  <a
+    href="#main"
+    class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-gauge focus:border focus:border-current dark:focus:border-current-dark focus:bg-paper dark:focus:bg-paper-dark focus:px-4 focus:py-2 focus:text-sm focus:text-current dark:focus:text-current-dark"
+  >Skip to content</a>
   <AppHeader />
-  <main>
+  <main id="main">
     <slot />
   </main>
   <AppFooter />
+  <script>
+    // Copy buttons on every code block (bound once per page load; the
+    // ClientRouter fires astro:page-load after each navigation).
+    function addCopyButtons() {
+      document.querySelectorAll<HTMLPreElement>('main pre').forEach((pre) => {
+        if (pre.dataset.copyBound) return
+        pre.dataset.copyBound = '1'
+        const text = pre.textContent ?? ''
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.className = 'code-copy'
+        button.textContent = 'Copy'
+        button.setAttribute('aria-label', 'Copy code')
+        button.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(text)
+            button.textContent = 'Copied'
+            setTimeout(() => { button.textContent = 'Copy' }, 1400)
+          } catch {
+            button.textContent = 'Copy failed'
+            setTimeout(() => { button.textContent = 'Copy' }, 1400)
+          }
+        })
+        pre.style.position = 'relative'
+        pre.appendChild(button)
+      })
+    }
+    document.addEventListener('astro:page-load', addCopyButtons)
+  </script>
 </body>
 </html>
