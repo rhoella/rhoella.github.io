@@ -145,5 +145,34 @@ const pluralSample = '{ $count -> … }'
         <a href="/specs" class="px-4 py-2 rounded-gauge border border-rule text-ink-soft dark:border-rule-dark dark:text-ink-soft-dark font-display text-sm hover:border-current dark:hover:border-current-dark transition-colors">Read the specs</a>
       </div>
     </section>
+
+    <section class="mt-14 max-w-3xl">
+      <h2 class="display text-2xl waterline inline-block">Tooling: grammars for both languages</h2>
+      <div class="mt-4 space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+        <p>
+          Both languages are carried by the shared grammar registries, contributed
+          from rhoella — and both run on the WebAssembly core in the browser:
+        </p>
+        <ul class="space-y-2 list-disc pl-5">
+          <li>
+            <a href="https://github.com/parsanol/grammars" class="text-current dark:text-current-dark hover:underline">parsanol/grammars</a> — a deep PARG grammar per language
+            (<code>grammars/fluent.parg</code>, <code>grammars/mf2.parg</code>, with sealed
+            artifacts and corpora replayed on the Rust and TypeScript engines), and the
+            Semalume lite-tier tokenizer grammars with their suites
+            (<code>lite/grammars/fluent.parg</code>, <code>lite/grammars/mf2.parg</code>).
+          </li>
+          <li>
+            <a href="https://github.com/semalume/grammars" class="text-current dark:text-current-dark hover:underline">semalume/grammars</a> — the <code>mf2</code> language (semantic
+            scopes, manifest, a 52-case token-stream corpus drawn from rhoella’s MF2
+            oracle) and the Fluent formatting model (<code>formatting/fluent.smlf</code>).
+          </li>
+          <li>
+            the Rust core as WebAssembly: <code>rhoella/wasm</code> ships inside the
+            <code>rhoella</code> npm package — <code>WasmBundle</code> (Fluent),
+            <code>mf2_format</code> (MF2) and the CLDR data seam.
+          </li>
+        </ul>
+      </div>
+    </section>
   </section>
 </Layout>
