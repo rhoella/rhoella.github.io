@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import { mf2Format } from '../lib/rhoella-engine'
 import { MF2_PRESETS } from '../lib/mf2-presets'
+import { clearDraft, readDraft, readHashState, setHashState, writeDraft } from '../lib/share-state'
 
 /*
  * The MessageFormat 2 bench: one message, its arguments and locale,
@@ -48,21 +49,139 @@ function loadPreset(p: (typeof MF2_PRESETS)[number]): void {
   source.value = p.source
   argsText.value = p.args
 }
+
+// ---------------------------------------------------- state, drafts, links
+
+interface Mf2State {
+  source: string
+  args: string
+  locale: string
+  presetId: string
+}
+
+const DRAFT_KEY = 'mf2'
+
+const snapshot = (): Mf2State => ({
+  source: source.value,
+  args: argsText.value,
+  locale: locale.value,
+  presetId: presetId.value,
+})
+
+function applyState(raw: unknown): boolean {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false
+  const s = raw as Record<string, unknown>
+  if (typeof s.source !== 'string' || typeof s.args !== 'string') return false
+  source.value = s.source
+  argsText.value = s.args
+  locale.value = typeof s.locale === 'string' && s.locale !== '' ? s.locale : 'en-US'
+  presetId.value = typeof s.presetId === 'string' ? s.presetId : ''
+  return true
+}
+
+const isActive = ref(true)
+onActivated(() => { isActive.value = true })
+onDeactivated(() => { isActive.value = false })
+
+let settleTimer: ReturnType<typeof setTimeout> | null = null
+
+watch([source, argsText, locale, presetId], () => {
+  if (settleTimer) clearTimeout(settleTimer)
+  settleTimer = setTimeout(() => {
+    writeDraft(DRAFT_KEY, snapshot())
+    if (isActive.value) setHashState('mf2', snapshot())
+  }, 250)
+})
+
+function onHashChange(): void {
+  const shared = readHashState('mf2')
+  if (shared) applyState(shared)
+}
+
+onMounted(() => {
+  const shared = readHashState('mf2')
+  if (shared) applyState(shared)
+  else {
+    const draft = readDraft<Mf2State>(DRAFT_KEY)
+    if (draft) applyState(draft)
+  }
+  window.addEventListener('hashchange', onHashChange)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('hashchange', onHashChange)
+  if (settleTimer) clearTimeout(settleTimer)
+})
+
+const copyFlash = ref<'link' | 'output' | null>(null)
+let copyTimer: ReturnType<typeof setTimeout> | null = null
+
+function flashCopy(kind: 'link' | 'output'): void {
+  copyFlash.value = kind
+  if (copyTimer) clearTimeout(copyTimer)
+  copyTimer = setTimeout(() => { copyFlash.value = null }, 1600)
+}
+
+async function copyLink(): Promise<void> {
+  setHashState('mf2', snapshot())
+  try {
+    await navigator.clipboard.writeText(window.location.href)
+    flashCopy('link')
+  } catch {
+    // Clipboard may be blocked; the address bar already carries the link.
+  }
+}
+
+const outputText = computed(() => {
+  if (result.value.error) return result.value.error
+  return result.value.text ?? ''
+})
+
+async function copyOutput(): Promise<void> {
+  if (!outputText.value) return
+  try {
+    await navigator.clipboard.writeText(outputText.value)
+    flashCopy('output')
+  } catch {
+    // ignore
+  }
+}
+
+function resetBench(): void {
+  clearDraft(DRAFT_KEY)
+  locale.value = 'en-US'
+  loadPreset(first)
+}
+
+function newBlank(): void {
+  presetId.value = ''
+  source.value = ''
+  argsText.value = '{}'
+  setHashState('mf2', null)
+}
 </script>
 
 <template>
   <div>
-    <div class="flex flex-wrap items-center gap-2" data-testid="mf2-presets">
-      <button
-        v-for="p in MF2_PRESETS"
-        :key="p.id"
-        type="button"
-        @click="loadPreset(p)"
-        class="px-3 py-1.5 rounded-gauge border font-mono text-xs transition-colors"
-        :class="presetId === p.id
-          ? 'border-current dark:border-current-dark text-current dark:text-current-dark bg-current/10 dark:bg-current-dark/10'
-          : 'border-rule dark:border-rule-dark text-ink-soft dark:text-ink-soft-dark hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark'"
-      >{{ p.label }}</button>
+    <div class="flex flex-wrap items-start justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2" data-testid="mf2-presets">
+        <button
+          v-for="p in MF2_PRESETS"
+          :key="p.id"
+          type="button"
+          @click="loadPreset(p)"
+          class="px-3 py-1.5 rounded-gauge border font-mono text-xs transition-colors"
+          :class="presetId === p.id
+            ? 'border-current dark:border-current-dark text-current dark:text-current-dark bg-current/10 dark:bg-current-dark/10'
+            : 'border-rule dark:border-rule-dark text-ink-soft dark:text-ink-soft-dark hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark'"
+        >{{ p.label }}</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2" data-testid="bench-actions">
+        <button type="button" class="bench-action" data-testid="copy-link" @click="copyLink">{{ copyFlash === 'link' ? 'Link copied' : 'Copy link' }}</button>
+        <button type="button" class="bench-action" data-testid="copy-output" :disabled="!outputText" @click="copyOutput">{{ copyFlash === 'output' ? 'Copied' : 'Copy output' }}</button>
+        <button type="button" class="bench-action" data-testid="reset" @click="resetBench">Reset</button>
+        <button type="button" class="bench-action" data-testid="new-blank" @click="newBlank">New blank</button>
+      </div>
     </div>
     <p v-if="activePreset" class="mt-2 text-sm text-graphite dark:text-graphite-dark leading-relaxed">
       {{ activePreset.description }}

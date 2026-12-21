@@ -5,8 +5,9 @@
  *
  * Reads every HTML file under the site directory, collects the absolute
  * http(s) hrefs that are not the site's own origin, dedupes them, and
- * issues a GET with a timeout. 2xx/3xx pass; 429 and 503 are reported as
- * soft warnings (rate-limiting / maintenance, not a broken link); any
+ * issues a GET with a timeout. 2xx/3xx pass; 429, 503 and 403 are
+ * reported as soft warnings (rate-limiting, maintenance, or bot
+ * protection — www.npmjs.com answers 403 to non-browser clients); any
  * other error status or a network failure is a hard failure.
  *
  * Usage: node scripts/check-external-links.mjs [--site-dir dist]
@@ -37,7 +38,7 @@ const ownHosts = new Set([
   'rhoella.github.io',
 ])
 
-const SOFT_STATUSES = new Set([429, 503])
+const SOFT_STATUSES = new Set([403, 429, 503])
 
 function htmlFiles(dir) {
   const out = []
@@ -79,7 +80,11 @@ async function probe(url) {
       const res = await fetch(url, {
         redirect: 'follow',
         signal: AbortSignal.timeout(timeout),
-        headers: { 'user-agent': 'rhoella-site-link-check/1.0 (+https://www.rhoella.org)' },
+        // crates.io answers 404 or 403 without a browser-like Accept.
+        headers: {
+          'user-agent': 'Mozilla/5.0 (compatible; rhoella-site-link-check/1.0; +https://www.rhoella.org)',
+          accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        },
       })
       await res.body?.cancel()
       return { status: res.status, ok: res.status < 400, finalUrl: res.url }

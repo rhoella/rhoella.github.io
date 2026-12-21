@@ -10,6 +10,7 @@
     "check": "astro check",
     "check:conformance": "node scripts/site-conformance-check.mjs",
     "check:presets": "node --experimental-strip-types scripts/check-playground-presets.mjs",
+    "check:state": "node --experimental-strip-types scripts/check-bench-state.mjs",
     "check:links": "node scripts/check-external-links.mjs",
     "check:budget": "node scripts/check-size-budget.mjs",
     "og": "node scripts/make-og.mjs",

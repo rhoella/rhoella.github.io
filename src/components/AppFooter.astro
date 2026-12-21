@@ -17,10 +17,17 @@ const resources = [
   { label: 'Attribution', href: '/attribution/' },
   { label: 'RSS feed', href: '/rss.xml' },
 ]
+
+const registries = [
+  { label: 'RubyGems', href: 'https://rubygems.org/gems/rhoella' },
+  { label: 'npm', href: 'https://www.npmjs.com/package/rhoella' },
+  { label: 'crates.io', href: 'https://crates.io/crates/rhoella' },
+  { label: 'PyPI', href: 'https://pypi.org/project/rhoella/' },
+]
 ---
 
 <footer class="border-t border-rule dark:border-rule-dark mt-24">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid gap-8 sm:grid-cols-[1fr_auto_auto]">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto_auto]">
     <div class="space-y-2">
       <p class="display text-base">Rhoella</p>
       <p class="text-sm text-ink-soft dark:text-ink-soft-dark max-w-md">
@@ -46,6 +53,19 @@ const resources = [
           class="block text-sm text-ink-soft dark:text-ink-soft-dark hover:text-current dark:hover:text-current-dark transition-colors"
         >{r.label}</a>
       ))}
+    </div>
+    <div class="space-y-1.5">
+      <p class="text-xs font-mono uppercase tracking-widest text-graphite dark:text-graphite-dark">Registries</p>
+      {registries.map((r) => (
+        <a
+          href={r.href}
+          class="block text-sm text-ink-soft dark:text-ink-soft-dark hover:text-current dark:hover:text-current-dark transition-colors"
+        >{r.label}<span class="text-graphite dark:text-graphite-dark"> — rhoella</span></a>
+      ))}
+      <a
+        href="https://rubygems.org/gems/rhoella-cldr"
+        class="block text-sm text-ink-soft dark:text-ink-soft-dark hover:text-current dark:hover:text-current-dark transition-colors"
+      >RubyGems<span class="text-graphite dark:text-graphite-dark"> — rhoella-cldr</span></a>
     </div>
   </div>
   <div class="border-t border-rule dark:border-rule-dark">

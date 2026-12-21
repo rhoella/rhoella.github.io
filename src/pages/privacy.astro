@@ -1,10 +1,20 @@
 ---
 import Layout from '../layouts/Layout.astro'
+
+const webPageJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Privacy Policy — Rhoella',
+  description: 'Privacy policy for www.rhoella.org. This site does not use analytics, tracking or advertising cookies and does not sell personal data.',
+  url: new URL('/privacy/', Astro.site).href,
+  isPartOf: { '@type': 'WebSite', name: 'Rhoella', url: Astro.site?.href },
+}
 ---
 
 <Layout
   title="Privacy Policy — Rhoella"
   description="Privacy policy for www.rhoella.org. This site does not use tracking or advertising cookies and does not sell personal data."
+  jsonLd={webPageJsonLd}
 >
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Legal</p>
