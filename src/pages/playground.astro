@@ -1,67 +1,40 @@
 ---
 import Layout from '../layouts/Layout.astro'
-import Playground from '../islands/Playground.vue'
-import WasmPlayground from '../islands/WasmPlayground.vue'
+import Workbench from '../islands/Workbench.vue'
 ---
 
 <Layout
   title="Playground — Rhoella"
-  description="A development bench for FTL resources and MessageFormat 2 messages: resolve messages and probe format calls against the rhoella-ts engine and the compiled rhoella/wasm core."
+  description="A development bench for Fluent (FTL) resources and MessageFormat 2 messages: pick a syntax — FTL, MF2, the CST inspector, the CLDR locale API or rhoella/wasm — edit, and watch the preview."
 >
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Playground</p>
     <h1 class="display-tight text-4xl sm:text-5xl mt-3">The river, <span class="text-current dark:text-current-dark">live</span>.</h1>
     <div class="mt-5 max-w-3xl space-y-4 text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
       <p>
-        The playground is a development bench for Fluent resources and
-        for the rhoella-ts engine that resolves them. The editor holds a
-        complete FTL resource, the engine parses it on every keystroke,
-        and the catalog table resolves every message of the resource at
-        once against the current arguments. The probe formats one
-        message with one attribute, which is the call a host
-        application makes at runtime.
+        Pick a syntax — <strong>Fluent (FTL)</strong>, <strong>MessageFormat 2 (MF2)</strong>,
+        the <strong>CST inspector</strong>, the <strong>CLDR locale API</strong> or the
+        <strong>WebAssembly core</strong> — and the editor, its presets and its preview
+        follow. Everything is live: edit a resource or a message and the engine answers on
+        every keystroke.
       </p>
       <p>
-        Four presets load resources that exercise the engine from end to
-        end. The river-gauge catalog carries variables, message
-        attributes, a term with call parameters, a select expression and
-        string escapes. The fallbacks preset demonstrates every
-        source-form fallback the engine produces, from an absent
-        variable to a cyclic reference. The select preset demonstrates
-        variant keys that match as raw strings, so no plural rules
-        apply. The budget-bomb preset generates a billion-laughs
-        resource in memory, and the budget of 1000 placeables stops its
-        expansion with a ResolutionError. Each preset cites the upstream
-        behavior fixture that pins its semantics.
+        The engine is the current <code class="font-mono text-xs">rhoella</code> package —
+        the same <code class="font-mono text-xs">rhoella/browser</code> build the npm
+        package ships — and the WebAssembly bench runs <code class="font-mono text-xs">rhoella/wasm</code>,
+        the same Rust core compiled to wasm. The FTL bench cites the upstream behavior
+        fixtures, the MF2 presets come from the 67-case oracle, and the Locale API bench
+        attaches a checksum-verified subset of the sealed
+        <code class="font-mono text-xs">rhoella-cldr</code> package.
       </p>
       <p class="text-base">
-        The engine on this page is the rhoella-ts core, vendored into
-        the site unmodified. The same file runs the three conformance
-        layers in CI, and that coverage spans 37 parity vectors, 39
-        parser fixtures and 123 upstream behavior asserts.
+        The suite behind the engines: 39 upstream parser fixtures, the fluent-rs behavior
+        suite (172 asserts), and the byte-exact parity vectors — reproduced by all four
+        runtimes (Ruby, Rust, TypeScript, Python).
       </p>
     </div>
     <div class="mt-10">
-      <Playground client:load />
+      <Workbench client:load />
     </div>
-
-    <section id="wasm" class="mt-16 scroll-mt-20">
-      <h2 class="display text-2xl waterline inline-block">The wasm bench — Fluent and MessageFormat 2</h2>
-      <p class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
-        The bench below runs <strong>rhoella/wasm</strong> — the compiled
-        Rust core of rhoella (wasm-bindgen, shipped inside the rhoella
-        package) — inside this page. Pick a
-        message format: <em>Fluent (FTL)</em> resolves every message in
-        the resource against the arguments through <code>WasmBundle</code>;
-        <em>MessageFormat 2 (MF2)</em> formats one v1-core-subset message
-        through <code>mf2_format</code>. The wasm module carries the core
-        engine only (no CLDR data package), so a CLDR-dependent surface —
-        a numeric plural select in Fluent, a <code>:number</code> call in
-        MF2 — falls back to its source form.
-      </p>
-      <div class="mt-6">
-        <WasmPlayground client:load />
-      </div>
-    </section>
   </section>
 </Layout>

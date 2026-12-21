@@ -349,7 +349,7 @@ function syncScroll(): void {
 }
 
 function onEditorKeydown(e: KeyboardEvent): void {
-  if (e.key !== 'Tab') return
+  if (e.key !== 'Tab' || e.ctrlKey || e.metaKey || e.altKey) return
   e.preventDefault()
   const t = e.currentTarget as HTMLTextAreaElement
   const start = t.selectionStart
@@ -421,6 +421,7 @@ function loadPreset(p: BenchPreset): void {
             parser dropped. In the highlight view the current carries a
             resolving placeable, the sandbar marks a construct the engine
             will fall back on, and graphite carries comments.
+            Tab inserts two spaces — ⌘/Ctrl+Tab moves focus out.
           </p>
         </div>
 

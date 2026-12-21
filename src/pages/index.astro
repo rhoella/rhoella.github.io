@@ -3,9 +3,16 @@ import Layout from '../layouts/Layout.astro'
 
 const gauge = [
   { value: '39', label: 'parser fixtures', note: 'the cross-implementation Fluent suite, classified verbatim' },
-  { value: '128', label: 'resolution asserts', note: 'the fluent-rs behavior suite, run in every runtime’s CI' },
+  { value: '172', label: 'behavior asserts', note: 'the fluent-rs behavior suite (7 fixture-skipped), run in every runtime’s CI' },
   { value: '4', label: 'runtimes', note: 'Ruby, Python, Rust, TypeScript — one semantic' },
   { value: '3', label: 'test layers', note: 'parse classification, upstream resolution, parity vectors' },
+]
+
+const installs = [
+  { lang: 'Ruby', cmd: 'gem install rhoella' },
+  { lang: 'TypeScript', cmd: 'npm install rhoella' },
+  { lang: 'Rust', cmd: 'cargo add rhoella' },
+  { lang: 'Python', cmd: 'pip install rhoella' },
 ]
 
 const localeLayer = [
@@ -126,6 +133,9 @@ const specimen = [
           Format a pattern live
           <span aria-hidden="true">→</span>
         </a>
+        <a href="/playground#mf2" class="inline-flex items-center gap-2 rounded-gauge border border-rule dark:border-rule-dark px-5 py-2.5 text-sm font-semibold hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark transition-colors">
+          Try MessageFormat 2
+        </a>
         <a href="/syntax" class="inline-flex items-center gap-2 rounded-gauge border border-rule dark:border-rule-dark px-5 py-2.5 text-sm font-semibold hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark transition-colors">
           Read the subset
         </a>
@@ -164,6 +174,29 @@ const specimen = [
     </div>
   </section>
 
+  <!-- Install: the bare package on every registry. -->
+  <section class="border-t border-rule dark:border-rule-dark">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+      <h2 class="display text-2xl sm:text-3xl">Install</h2>
+      <p class="mt-2 text-ink-soft dark:text-ink-soft-dark max-w-2xl">
+        Four runtimes, one semantic — the bare <code class="font-mono text-xs">rhoella</code>
+        package on each registry. Built in normative publishing — standards documents and
+        their labels — and at home anywhere localized labels flow. The optional
+        <code class="font-mono text-xs">rhoella-cldr</code> package carries the sealed locale
+        data; <code class="font-mono text-xs">rhoella/wasm</code> ships inside the npm
+        package for browsers.
+      </p>
+      <div class="mt-6 grid gap-px bg-rule dark:bg-rule-dark border border-rule dark:border-rule-dark rounded-gauge overflow-hidden sm:grid-cols-2">
+        {installs.map((item) => (
+          <div class="bg-paper dark:bg-paper-dark p-4 flex items-baseline gap-3">
+            <span class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark w-24 shrink-0">{item.lang}</span>
+            <code class="font-mono text-sm text-current dark:text-current-dark">{item.cmd}</code>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
   <!-- The gauges: conformance, measured rather than claimed. -->
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
     <h2 class="display text-2xl sm:text-3xl">Conformance, measured</h2>
@@ -180,6 +213,23 @@ const specimen = [
           <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{g.note}</p>
         </div>
       ))}
+    </div>
+  </section>
+
+  <!-- Performance, measured: the numbers from the Rust core's benches. -->
+  <section class="border-t border-rule dark:border-rule-dark">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+      <h2 class="display text-2xl sm:text-3xl">Performance, measured</h2>
+      <p class="mt-2 text-ink-soft dark:text-ink-soft-dark max-w-2xl">
+        Criterion benches run on every pull request with a +25% regression gate. The
+        Rust core parses a 16.4 KB resource in ~98 µs — about 1.5× fluent-rs 0.16’s
+        64 µs — and the CLDR lookups borrow the seal-verified artifacts: plural
+        category ~19 µs, unit name ~37 µs, number format ~25 µs.
+      </p>
+      <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark">
+        Numbers and methodology:
+        <a href="https://github.com/rhoella/rhoella-rs#performance" class="text-current dark:text-current-dark hover:underline">rhoella-rs README</a>.
+      </p>
     </div>
   </section>
 

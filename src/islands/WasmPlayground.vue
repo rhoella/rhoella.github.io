@@ -30,7 +30,7 @@ const loadError = ref<string | null>(null)
 
 onMounted(async () => {
   try {
-    const mod = (await import('../wasm/rhoella-wasm/rhoella_wasm.js')) as unknown as WasmModule
+    const mod = (await import('rhoella/wasm')) as unknown as WasmModule
     await mod.default()
     wasm.value = mod
   } catch (e) {

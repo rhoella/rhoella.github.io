@@ -22,9 +22,25 @@ const fmt = (iso: string) =>
     day: 'numeric',
     timeZone: 'UTC',
   })
+const articleJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: date,
+  dateModified: date,
+  author: { '@type': 'Organization', name: post.data.author ?? 'Rhoella Team' },
+  publisher: { '@type': 'Organization', name: 'Ribose', url: 'https://www.ribose.com' },
+  mainEntityOfPage: new URL(`/blog/${post.id}/`, Astro.site).toString(),
+}
 ---
 
-<Layout title={`${post.data.title} — Rhoella`} description={post.data.description}>
+<Layout
+  title={`${post.data.title} — Rhoella`}
+  description={post.data.description}
+  ogType="article"
+  jsonLd={articleJsonLd}
+>
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
     <article class="max-w-3xl">
       <p class="font-mono text-xs uppercase tracking-[0.25em]">
