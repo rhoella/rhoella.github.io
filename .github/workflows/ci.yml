@@ -16,5 +16,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      # Every playground preset, the quickstart resource and the MF2
+      # presets, run through the released engine.
+      - run: npm run check:presets
       - run: npm run build
       - run: npm run check:conformance
+      # Registry and documentation links must not rot.
+      - run: npm run check:links
+      # Fail on high/critical advisories in the production dependency tree.
+      - run: npm audit --omit=dev --audit-level=high
