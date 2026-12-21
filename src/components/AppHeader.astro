@@ -1,22 +1,21 @@
 ---
-import { ClientRouter } from 'astro:transitions'
-
 const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/'
 
 const links = [
+  { to: '/start', label: 'Start' },
   { to: '/guide', label: 'Guide' },
   { to: '/syntax', label: 'Syntax' },
-  { to: '/syntax/spec', label: 'Spec' },
   { to: '/formats', label: 'Formats' },
   { to: '/playground', label: 'Playground' },
-  { to: '/versions', label: 'Versions' },
+  { to: '/recipes', label: 'Recipes' },
   { to: '/specs', label: 'Specs' },
+  { to: '/versions', label: 'Versions' },
   { to: '/blog', label: 'Blog' },
   { to: '/about', label: 'About' },
 ]
 
 // The active link is the longest prefix match, so /syntax/spec marks
-// Spec active rather than Syntax.
+// Syntax active and /specs/fluent-engine marks Specs active.
 const activeTo = links
   .filter((link) => pathname === link.to || pathname.startsWith(link.to + '/'))
   .sort((a, b) => b.to.length - a.to.length)[0]?.to
@@ -41,7 +40,7 @@ const activeTo = links
             href={link.to}
             aria-current={link.to === activeTo ? 'page' : undefined}
             class:list={[
-              'block px-3 py-1.5 rounded-gauge text-sm font-medium transition-colors font-display',
+              'block px-2.5 xl:px-3 py-1.5 rounded-gauge text-sm font-medium transition-colors font-display',
               link.to === activeTo
                 ? 'text-current dark:text-current-dark bg-current/10 dark:bg-current-dark/10'
                 : 'text-ink-soft dark:text-ink-soft-dark hover:text-ink dark:hover:text-ink-dark hover:bg-rule/50 dark:hover:bg-rule-dark/50',

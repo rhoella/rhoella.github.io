@@ -154,6 +154,46 @@ code, pre, .font-mono { font-family: var(--font-mono); }
 .post-body hr { border: 0; border-top: 1px solid var(--color-rule); margin-top: 2em; }
 .dark .post-body hr { border-top-color: var(--color-rule-dark); }
 
+/* Specification bodies (the rendered /specs/<slug>/ docs): the same
+   prose with a real H1, a wider measure and scrollable tables. */
+.spec-body { max-width: 52rem; }
+.spec-body h1 {
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 72;
+  font-weight: 600;
+  font-size: 2.1rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+.dark .spec-body h1 { color: var(--color-ink-dark); }
+.spec-body h2 {
+  font-size: 1.55rem;
+  border-top: 1px solid var(--color-rule);
+  padding-top: 1.4rem;
+}
+.dark .spec-body h2 { border-top-color: var(--color-rule-dark); }
+.spec-body h3 { font-size: 1.2rem; }
+.spec-body h4 { font-size: 1.05rem; }
+.spec-body table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+.spec-body th, .spec-body td {
+  border: 1px solid var(--color-rule);
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+.dark .spec-body th, .dark .spec-body td { border-color: var(--color-rule-dark); }
+.spec-body th { font-family: var(--font-display); font-weight: 560; }
+.spec-body strong { color: var(--color-ink); }
+.dark .spec-body strong { color: var(--color-ink-dark); }
+
 /* Copy button on every code block (Layout.astro binds it). */
 .code-copy {
   position: absolute;

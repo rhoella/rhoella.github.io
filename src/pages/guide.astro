@@ -58,7 +58,7 @@ const lesson6Ftl = [
 ].join('\n')
 ---
 
-<Layout title="Guide — Rhoella" description="A seven-lesson guide to FTL, the Fluent technology rhoella implements: messages and the bundle, placeables and variables, references and terms, literals, select expressions, the boundary of the minimal subset, and the rhoella command line. Every output is transcribed from the engine.">
+<Layout title="Guide — Rhoella" description="A seven-lesson guide to FTL, the Fluent technology rhoella implements: messages and the bundle, placeables and variables, references and terms, literals, select expressions, the boundary of the minimal subset, and the rhoella command line. Every output is transcribed from the engine." ogImage="/og/guide.png">
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">The guide</p>
     <h1 class="display-tight text-4xl sm:text-5xl mt-3">FTL in seven lessons, <span class="text-current dark:text-current-dark">each one run</span>.</h1>
@@ -183,18 +183,20 @@ const lesson6Ftl = [
             expression, and matching is exact string equality between the
             rendered selector and the variant key. A numeric selector with
             no exact key falls back to the locale's CLDR plural category
-            (<code class="font-mono text-xs">[one]</code>, <code class="font-mono text-xs">[other]</code>, …) when the
-            sealed <code class="font-mono text-xs">rhoella-cldr</code> package is attached; the playground below runs
-            the core without it, so the runs show the exact-match behavior
-            and the mandatory default arm, marked with <code class="font-mono text-xs">*</code>.
+            (<code class="font-mono text-xs">[one]</code>, <code class="font-mono text-xs">[other]</code>, …) — the
+            playground's demo subset attaches the sealed
+            <code class="font-mono text-xs">rhoella-cldr</code> data on load, and the runs below show the
+            categories match. Without the data package a numeric selector
+            raises the named install error; string keys and the mandatory
+            default arm, marked with <code class="font-mono text-xs">*</code>, always match.
           </p>
         </div>
         <FtlExample
           ftl={lesson5Ftl}
           runs={[
             { call: 'bundle.format("count", { n: "one" })', html: esc('One clause.') },
-            { call: 'bundle.format("count", { n: 3 })', html: esc('3 clauses.') },
-            { call: 'bundle.format("count", { n: 1 })', html: `${esc('1 clauses.')} ${gra('— no data package in the playground: exact match only, so the default arm renders')}` },
+            { call: 'bundle.format("count", { n: 1 })', html: `${esc('One clause.')} ${gra('— the plural category one selects the [one] arm')}` },
+            { call: 'bundle.format("count", { n: 3 })', html: `${esc('3 clauses.')} ${gra('— the category other selects the default arm')}` },
             { call: 'bundle.format("count", {})', html: `${sand('{$n}')} clauses. ${gra('— the missing selector renders the default arm')}` },
           ]}
         />

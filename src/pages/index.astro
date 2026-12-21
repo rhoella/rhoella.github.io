@@ -1,11 +1,36 @@
 ---
 import Layout from '../layouts/Layout.astro'
+import { CONFORMANCE, EVIDENCE } from '../lib/conformance'
 
 const gauge = [
-  { value: '39', label: 'parser fixtures', note: 'the cross-implementation Fluent suite, classified verbatim' },
-  { value: '172', label: 'behavior asserts', note: 'the fluent-rs behavior suite (7 fixture-skipped), run in every runtime’s CI' },
-  { value: '4', label: 'runtimes', note: 'Ruby, Python, Rust, TypeScript — one semantic' },
-  { value: '3', label: 'test layers', note: 'parse classification, upstream resolution, parity vectors' },
+  {
+    value: String(CONFORMANCE.parserFixtures),
+    label: 'parser fixtures',
+    note: 'the cross-implementation Fluent suite, classified verbatim',
+    href: EVIDENCE.fixtures,
+    source: 'upstream/fixtures/',
+  },
+  {
+    value: String(CONFORMANCE.behaviorAsserts),
+    label: 'behavior asserts',
+    note: `the fluent-rs behavior suite (${CONFORMANCE.behaviorSkipped} fixture-skipped), run in every runtime’s CI`,
+    href: EVIDENCE.behaviorRunner,
+    source: 'tools/run_behavior.rb',
+  },
+  {
+    value: String(CONFORMANCE.runtimes),
+    label: 'runtimes',
+    note: 'Ruby, Python, Rust, TypeScript — one semantic',
+    href: EVIDENCE.testsuite,
+    source: 'the testsuite',
+  },
+  {
+    value: String(CONFORMANCE.testLayers),
+    label: 'test layers',
+    note: 'parse classification, upstream resolution, parity vectors',
+    href: EVIDENCE.testsuite,
+    source: 'rhoella-testsuite',
+  },
 ]
 
 const installs = [
@@ -203,17 +228,33 @@ const specimen = [
     <p class="mt-2 text-ink-soft dark:text-ink-soft-dark max-w-2xl">
       The testsuite is vendored into every runtime at a pinned ref of
       the reference repository. CI re-verifies the snapshot against the
-      SSOT before running anything, so drift fails loudly.
+      SSOT before running anything, so drift fails loudly. Each number
+      links to the artifact that pins it.
     </p>
     <div class="mt-10 grid gap-px bg-rule dark:bg-rule-dark border border-rule dark:border-rule-dark rounded-gauge overflow-hidden sm:grid-cols-4">
       {gauge.map((g) => (
-        <div class="bg-paper dark:bg-paper-dark p-6">
+        <a
+          href={g.href}
+          class="group block bg-paper dark:bg-paper-dark p-6 hover:bg-chalk dark:hover:bg-chalk-dark transition-colors"
+        >
           <p class="display-tight text-4xl text-current dark:text-current-dark">{g.value}</p>
           <p class="mt-1 font-mono text-xs uppercase tracking-widest text-ink dark:text-ink-dark">{g.label}</p>
           <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{g.note}</p>
-        </div>
+          <p class="mt-3 font-mono text-[0.65rem] text-graphite dark:text-graphite-dark group-hover:text-current dark:group-hover:text-current-dark transition-colors">{g.source} →</p>
+        </a>
       ))}
     </div>
+    <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark">
+      The evidence in full: the
+      <a href={EVIDENCE.manifest} class="text-current dark:text-current-dark hover:underline">conformance manifest</a>,
+      the <a href={EVIDENCE.vectors} class="text-current dark:text-current-dark hover:underline">semantics vectors</a>,
+      the <a href={EVIDENCE.conformanceRunner} class="text-current dark:text-current-dark hover:underline">reference runner</a>,
+      and the four CI workflows
+      (<a href={EVIDENCE.ci.ruby} class="text-current dark:text-current-dark hover:underline">Ruby</a>,
+      <a href={EVIDENCE.ci.rust} class="text-current dark:text-current-dark hover:underline">Rust</a>,
+      <a href={EVIDENCE.ci.typescript} class="text-current dark:text-current-dark hover:underline">TypeScript</a>,
+      <a href={EVIDENCE.ci.python} class="text-current dark:text-current-dark hover:underline">Python</a>).
+    </p>
   </section>
 
   <!-- Performance, measured: the numbers from the Rust core's benches. -->

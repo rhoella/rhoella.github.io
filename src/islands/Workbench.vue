@@ -5,6 +5,7 @@ import Mf2Bench from './Mf2Bench.vue'
 import CstBench from './CstBench.vue'
 import LocaleBench from './LocaleBench.vue'
 import WasmPlayground from './WasmPlayground.vue'
+import { loadDemoCldr } from '../lib/cldr-demo'
 
 /*
  * The playground's syntax chooser: each syntax drives its own bench —
@@ -35,7 +36,7 @@ const SYNTAXES: Array<{ id: SyntaxId; label: string; blurb: string }> = [
   {
     id: 'locale',
     label: 'Locale API (CLDR)',
-    blurb: 'The CLDR locale surfaces — plural categories and ranges, lists, spellouts, ordinals, date patterns, week data — over a demo subset of the sealed rhoella-cldr package.',
+    blurb: 'The CLDR locale surfaces — plural categories and ranges, lists, spellouts, ordinals, date patterns, week data, units, display names, currencies, relative dates, locale canonicalization — over a demo subset of the sealed rhoella-cldr package.',
   },
   {
     id: 'wasm',
@@ -70,6 +71,9 @@ onMounted(() => {
   const id = readHash()
   if (id) active.value = id
   window.addEventListener('hashchange', onHashChange)
+  // Attach the CLDR demo subset once for every bench: the FTL select
+  // plural categories and the MF2 :number function both read it.
+  loadDemoCldr().catch(() => {})
 })
 
 onBeforeUnmount(() => {

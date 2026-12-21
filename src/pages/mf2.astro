@@ -1,0 +1,330 @@
+---
+import Layout from '../layouts/Layout.astro'
+import FtlExample from '../components/FtlExample.astro'
+import { mf2Format, Mf2SyntaxError } from '../lib/rhoella-engine'
+import { useDemoCldrAtBuild } from '../lib/cldr-demo-server'
+
+/*
+ * MessageFormat 2 in five minutes: the v1 core subset taught the same
+ * way as the FTL guide — a source, a call, the engine's output. Every
+ * output on this page is computed here, by the same released engine the
+ * playground runs (with the demo CLDR subset attached for :number and
+ * the RBNF functions).
+ */
+useDemoCldrAtBuild()
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+const outcome = (source: string, params: Record<string, string> = {}, locale = 'en-US') => {
+  try {
+    return { text: mf2Format(source, params, locale), error: null as string | null }
+  } catch (e) {
+    if (e instanceof Mf2SyntaxError) return { text: null, error: e.message }
+    return { text: null, error: e instanceof Error ? `${e.name}: ${e.message}` : String(e) }
+  }
+}
+
+const ok = (source: string, params: Record<string, string> = {}, locale = 'en-US') => {
+  const result = outcome(source, params, locale)
+  return result.text ?? `ERROR: ${result.error}`
+}
+
+// ---- 01 — a simple message ------------------------------------------------
+const helloSource = 'hello {$place}'
+const pairSource = '{$a} and {$b}'
+
+// ---- 02 — literals and escapes --------------------------------------------
+const literalSource = 'hello {|world|}'
+const escapeSource = 'hello {|a\\|b \\\\ c|}'
+const patternEscapeSource = 'a \\{b\\} and \\\\ and \\|'
+const numberLiteralSource = '{42}'
+
+// ---- 03 — declarations ----------------------------------------------------
+const localSource = '.local $name = {|Ada|} {{Hello, {$name}!}}'
+const inputSource = '.input {$n :number} {{Total: {$n}}}'
+const localChainSource = '.input {$n :number} .local $total = {$n} {{Total: {$total}}}'
+
+// ---- 04 — functions and options -------------------------------------------
+const spelloutSource = '{42 :spellout}'
+const ordinalSource = '{3 :ordinal}'
+const numberOptsSource = '{1234.5 :number minimumFractionDigits=2}'
+const numberDeSource = '{1234.5 :number}'
+
+// ---- 05 — the fallback law ------------------------------------------------
+const missingVarSource = 'hello {$name}'
+const unknownFnSource = '{42 :nope}'
+const argErrorSource = '{|abc| :number}'
+
+// ---- 06 — syntax errors ---------------------------------------------------
+const errorCases = [
+  { source: 'hello {', result: outcome('hello {') },
+  { source: 'hello {}', result: outcome('hello {}') },
+  { source: 'hello \\x', result: outcome('hello \\x') },
+  { source: 'hello {|abc}', result: outcome('hello {|abc}') },
+]
+
+const boundary = [
+  ['simple messages: text, escapes, placeholders', '.match selection and plural arms'],
+  ['expressions: { $var }, { |quoted literal| }, { 42 }, { $var :fn opt=val }, ns:name functions', ':currency / :date / :time and the other ICU functions'],
+  ['complex messages: .input / .local declarations and the {{ pattern }} body', 'bidi isolation (bidiIsolation)'],
+  ['the mapped function registry (:number, :string, :spellout, :ordinal)', 'host-callable MF2 functions'],
+  ['named syntax errors (Mf2SyntaxError)', 'MF2 error lists (expErrors) and fallback part annotations'],
+]
+---
+
+<Layout
+  title="MessageFormat 2 in five minutes — Rhoella"
+  description="A five-minute lesson in MessageFormat 2 (MF2) through rhoella's v1 core subset: simple messages, literals and escapes, .input and .local declarations, the mapped function registry (:number, :string, :spellout, :ordinal), the fallback law, the syntax errors and the v1 boundary."
+  ogImage="/og/mf2.png"
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Formats · MessageFormat 2</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">MessageFormat 2, <span class="text-current dark:text-current-dark">in five minutes</span>.</h1>
+    <div class="mt-5 max-w-3xl space-y-4 text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      <p>
+        Unicode MessageFormat 2 (MF2) sits beside the Fluent engine in
+        rhoella: separate entry points, its own parse and evaluate path.
+        Every runtime exposes <code class="font-mono text-xs">mf2Format(source, params, locale)</code>
+        — and every example below is computed by that engine at build
+        time.
+      </p>
+      <p>
+        This lesson covers rhoella’s v1 core subset. The
+        <a href="/formats" class="text-current dark:text-current-dark hover:underline">formats page</a>
+        compares MF2 with Fluent; the
+        <a href="/specs/messageformat2/" class="text-current dark:text-current-dark hover:underline">specification</a>
+        carries the full grammar and the 67-case oracle. Edit any of
+        these live in the
+        <a href="/playground#mf2" class="text-current dark:text-current-dark hover:underline">MF2 bench</a>.
+      </p>
+    </div>
+
+    <div class="mt-12 space-y-14">
+      <!-- 01 -->
+      <section id="simple" class="scroll-mt-20">
+        <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">01</span>A message is a pattern</h2>
+        <p class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          A simple message is a pattern: text and placeholders in braces,
+          evaluated left to right. A placeholder names a parameter —
+          <code class="font-mono text-xs">{'{ $place }'}</code> — and the params map supplies its value.
+          Whitespace is content in a simple message: a leading or trailing
+          space is kept. An undeclared parameter is an implicit input, so
+          <code class="font-mono text-xs">{'{ $place }'}</code> needs no declaration.
+        </p>
+        <FtlExample
+          ftl={esc(helloSource)}
+          runs={[
+            { call: `mf2Format(${JSON.stringify(helloSource)}, { place: "world" })`, html: esc(ok(helloSource, { place: 'world' })) },
+          ]}
+        />
+        <FtlExample
+          ftl={esc(pairSource)}
+          runs={[
+            { call: `mf2Format(${JSON.stringify(pairSource)}, { a: "ISO", b: "IEC" })`, html: esc(ok(pairSource, { a: 'ISO', b: 'IEC' })) },
+          ]}
+        />
+      </section>
+
+      <!-- 02 -->
+      <section id="literals" class="scroll-mt-20">
+        <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">02</span>Literals and escapes</h2>
+        <p class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          A placeholder can carry a literal instead of a variable:
+          <code class="font-mono text-xs">{'{|quoted|}'}</code> is a quoted string and <code class="font-mono text-xs">{'{ 42 }'}</code> a number. The
+          four escapes are <code class="font-mono text-xs">{'\\\\'}</code>, <code class="font-mono text-xs">{'\\{'}</code>, <code class="font-mono text-xs">{'\\|'}</code> and <code class="font-mono text-xs">{'\\}'}</code>, in
+          pattern text and inside quoted literals alike; any other
+          backslash sequence is a syntax error.
+        </p>
+        <FtlExample
+          ftl={esc(literalSource)}
+          runs={[
+            { call: `mf2Format(${JSON.stringify(literalSource)})`, html: esc(ok(literalSource)) },
+          ]}
+        />
+        <FtlExample
+          ftl={esc(escapeSource)}
+          runs={[
+            { call: `mf2Format(${JSON.stringify(escapeSource)})`, html: esc(ok(escapeSource)) },
+          ]}
+        />
+        <FtlExample
+          ftl={esc(patternEscapeSource)}
+          runs={[
+            { call: `mf2Format(${JSON.stringify(patternEscapeSource)})`, html: esc(ok(patternEscapeSource)) },
+          ]}
+        />
+        <FtlExample
+          ftl={esc(numberLiteralSource)}
+          runs={[
+            { call: `mf2Format(${JSON.stringify(numberLiteralSource)})`, html: esc(ok(numberLiteralSource)) },
+          ]}
+        />
+      </section>
+
+      <!-- 03 -->
+      <section id="declarations" class="scroll-mt-20">
+        <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">03</span>Declarations: .input and .local</h2>
+        <p class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          A complex message declares its inputs and locals before a
+          double-braced body: <code class="font-mono text-xs">.local $name = {'{ expr }'}</code> binds a local from an
+          expression, and <code class="font-mono text-xs">.input {'{ $n :number }'}</code> declares an input and
+          annotates it with a function. Declarations evaluate in order,
+          and a local shadows a parameter of the same name.
+        </p>
+        <FtlExample
+          ftl={esc(localSource)}
+          runs={[
+            { call: `mf2Format(${JSON.stringify(localSource)})`, html: esc(ok(localSource)) },
+          ]}
+        />
+        <FtlExample
+          ftl={esc(inputSource)}
+          runs={[
+            { call: `mf2Format(${JSON.stringify(inputSource)}, { n: "1234.5" })`, html: esc(ok(inputSource, { n: '1234.5' })) },
+          ]}
+        />
+        <FtlExample
+          ftl={esc(localChainSource)}
+          runs={[
+            { call: `mf2Format(${JSON.stringify(localChainSource)}, { n: "1234.5" })`, html: esc(ok(localChainSource, { n: '1234.5' })) },
+          ]}
+        />
+      </section>
+
+      <!-- 04 -->
+      <section id="functions" class="scroll-mt-20">
+        <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">04</span>Functions and options</h2>
+        <p class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          An annotation calls a registry function:
+          <code class="font-mono text-xs">{'{ $n :number minimumFractionDigits=2 }'}</code>. The default registry
+          maps the lower-case names onto the engine’s builtins —
+          <code class="font-mono text-xs">:number</code> → NUMBER (locale-aware via the sealed CLDR number
+          symbols), <code class="font-mono text-xs">:string</code> → identity, <code class="font-mono text-xs">:spellout</code> → SPELLOUT,
+          <code class="font-mono text-xs">:ordinal</code> → ORDINAL. Options are named literals or
+          <code class="font-mono text-xs">$variables</code>; the locale is always supplied to the function.
+        </p>
+        <FtlExample
+          ftl={esc(spelloutSource)}
+          runs={[
+            { call: `mf2Format(${JSON.stringify(spelloutSource)})`, html: esc(ok(spelloutSource)) },
+          ]}
+        />
+        <FtlExample
+          ftl={esc(ordinalSource)}
+          runs={[
+            { call: `mf2Format(${JSON.stringify(ordinalSource)})`, html: esc(ok(ordinalSource)) },
+          ]}
+        />
+        <FtlExample
+          ftl={esc(numberOptsSource)}
+          runs={[
+            { call: `mf2Format(${JSON.stringify(numberOptsSource)})`, html: esc(ok(numberOptsSource)) },
+          ]}
+        />
+        <FtlExample
+          ftl={esc(numberDeSource)}
+          runs={[
+            { call: `mf2Format(${JSON.stringify(numberDeSource)}, {}, "de")`, html: esc(ok(numberDeSource, {}, 'de')) },
+          ]}
+        />
+      </section>
+
+      <!-- 05 -->
+      <section id="fallbacks" class="scroll-mt-20">
+        <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">05</span>The fallback law</h2>
+        <p class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          An unresolved variable renders the placeholder’s canonical form
+          — <code class="font-mono text-xs">{'{$name}'}</code>, annotations dropped. An unknown function
+          renders the placeholder source unchanged, and so does a function
+          argument error. The river goes around the stone; resolution
+          continues.
+        </p>
+        <FtlExample
+          ftl={esc(missingVarSource)}
+          runs={[
+            { call: `mf2Format(${JSON.stringify(missingVarSource)}, {})`, html: esc(ok(missingVarSource)) },
+          ]}
+        />
+        <FtlExample
+          ftl={esc(unknownFnSource)}
+          runs={[
+            { call: `mf2Format(${JSON.stringify(unknownFnSource)})`, html: esc(ok(unknownFnSource)) },
+          ]}
+        />
+        <FtlExample
+          ftl={esc(argErrorSource)}
+          runs={[
+            { call: `mf2Format(${JSON.stringify(argErrorSource)})`, html: esc(ok(argErrorSource)) },
+          ]}
+        />
+      </section>
+
+      <!-- 06 -->
+      <section id="errors" class="scroll-mt-20">
+        <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">06</span>Syntax errors</h2>
+        <p class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          A malformed message raises the runtime’s named syntax error —
+          <code class="font-mono text-xs">Mf2SyntaxError</code> in TypeScript,
+          <code class="font-mono text-xs">Rhoella::MF2::SyntaxError</code> in Ruby,
+          <code class="font-mono text-xs">Mf2SyntaxError</code> in Python, <code class="font-mono text-xs">FluentError::Parse</code> in
+          Rust — rather than returning a fallback. These are the engine’s
+          actual messages, computed at build time.
+        </p>
+        <div class="mt-6 rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark overflow-hidden">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="text-left border-b border-rule dark:border-rule-dark">
+                <th class="py-2 px-3 font-display">Source</th>
+                <th class="py-2 px-3 font-display">Mf2SyntaxError message</th>
+              </tr>
+            </thead>
+            <tbody>
+              {errorCases.map((c) => (
+                <tr class="border-b border-rule/60 dark:border-rule-dark/60 last:border-0">
+                  <td class="py-2 px-3 font-mono text-xs">{c.source}</td>
+                  <td class="py-2 px-3 font-mono text-xs text-sandbar dark:text-sandbar-dark">{c.result.error ?? '(no error)'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 07 -->
+      <section id="boundary" class="scroll-mt-20">
+        <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">07</span>The v1 boundary</h2>
+        <p class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          The subset is a deliberate boundary, not a guess: a strict v1
+          slice of the MF2 syntax with its own oracle. Number rendering
+          stays with <code class="font-mono text-xs">plurimath</code> — <code class="font-mono text-xs">:number</code> reuses the
+          engine’s NUMBER semantics over the sealed CLDR number symbols,
+          never ICU.
+        </p>
+        <div class="mt-6 grid gap-px bg-rule dark:bg-rule-dark border border-rule dark:border-rule-dark rounded-gauge overflow-hidden md:grid-cols-2">
+          <div class="bg-paper dark:bg-paper-dark p-4">
+            <p class="font-mono text-xs uppercase tracking-widest text-current dark:text-current-dark">Covered in v1</p>
+            <ul class="mt-3 space-y-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+              {boundary.map(([covered]) => <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>{covered}</li>)}
+            </ul>
+          </div>
+          <div class="bg-paper dark:bg-paper-dark p-4">
+            <p class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">Out of scope in v1</p>
+            <ul class="mt-3 space-y-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+              {boundary.map(([, excluded]) => <li class="pl-4 relative"><span class="absolute left-0 text-graphite dark:text-graphite-dark">·</span>{excluded}</li>)}
+            </ul>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="mt-16 flex flex-wrap items-center gap-3">
+      <a href="/playground#mf2" class="inline-flex items-center gap-2 rounded-gauge bg-current dark:bg-current-dark px-5 py-2.5 text-sm font-semibold text-chalk dark:text-chalk-dark hover:opacity-90 transition-opacity">
+        Try MessageFormat 2 live
+        <span aria-hidden="true">→</span>
+      </a>
+      <a href="/specs/messageformat2/" class="inline-flex items-center gap-2 rounded-gauge border border-rule dark:border-rule-dark px-5 py-2.5 text-sm font-semibold hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark transition-colors">
+        Read the specification
+      </a>
+    </div>
+  </section>
+</Layout>

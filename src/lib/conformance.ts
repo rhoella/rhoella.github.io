@@ -1,0 +1,37 @@
+/*
+ * The conformance numbers the site publishes — one source for every
+ * page that quotes a count, each with the artifact it can be checked
+ * against. Counts reflect rhoella-testsuite v0.1.17 and
+ * `ruby tools/run_behavior.rb` at rhoella 0.3.64.
+ */
+export const CONFORMANCE = {
+  parserFixtures: 39,
+  behaviorAsserts: 172,
+  behaviorSkipped: 7,
+  resolutionVectors: 113,
+  coreVectors: 57,
+  errorVectors: 8,
+  parseErrorVectors: 48,
+  punctuationProfiles: 11,
+  punctuationLookups: 52,
+  testLayers: 3,
+  runtimes: 4,
+} as const
+
+export const EVIDENCE = {
+  testsuite: 'https://github.com/rhoella/rhoella-testsuite',
+  fixtures: 'https://github.com/rhoella/rhoella-testsuite/tree/main/upstream/fixtures',
+  behavior: 'https://github.com/rhoella/rhoella-testsuite/tree/main/upstream/behavior',
+  vectors: 'https://github.com/rhoella/rhoella-testsuite/tree/main/semantics/expected',
+  manifest: 'https://github.com/rhoella/rhoella-testsuite/blob/main/manifest.json',
+  importNotes: 'https://github.com/rhoella/rhoella-testsuite/blob/main/upstream/IMPORT.md',
+  behaviorRunner: 'https://github.com/rhoella/rhoella/blob/main/tools/run_behavior.rb',
+  conformanceRunner: 'https://github.com/rhoella/rhoella/blob/main/tools/run_conformance.rb',
+  vectorGenerator: 'https://github.com/rhoella/rhoella/blob/main/tools/gen_vectors.rb',
+  ci: {
+    ruby: 'https://github.com/rhoella/rhoella/blob/main/.github/workflows/ci.yml',
+    rust: 'https://github.com/rhoella/rhoella-rs/blob/main/.github/workflows/ci.yml',
+    typescript: 'https://github.com/rhoella/rhoella-ts/blob/main/.github/workflows/ci.yml',
+    python: 'https://github.com/rhoella/rhoella-py/blob/main/.github/workflows/ci.yml',
+  },
+} as const

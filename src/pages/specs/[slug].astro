@@ -1,0 +1,81 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import { getCollection, render } from 'astro:content'
+import { SPECS, SPECS_BY_SLUG, DOCS_BASE } from '../../lib/specs'
+
+/*
+ * One specification document at /specs/<slug>/ — a synced copy of the
+ * gem's docs/<file>.md, rendered with its heading anchors and a table
+ * of contents. The markdown's own H1 is the page title.
+ */
+export async function getStaticPaths() {
+  const specs = await getCollection('specs')
+  return specs.map((entry) => ({ params: { slug: entry.id }, props: { entry } }))
+}
+
+const { entry } = Astro.props
+const meta = SPECS_BY_SLUG[entry.id]
+if (!meta) throw new Error(`specs metadata missing for ${entry.id}`)
+const { Content, headings } = await render(entry)
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3)
+const others = SPECS.filter((s) => s.slug !== meta.slug)
+---
+
+<Layout
+  title={`${meta.title} — Rhoella specifications`}
+  description={`${meta.title}: ${meta.covers}`}
+  ogImage={`/og/spec-${meta.slug}.png`}
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">
+      <a href="/specs" class="hover:text-current dark:hover:text-current-dark">Specifications</a>
+      <span class="mx-1">/</span>
+      <span class="text-ink-soft dark:text-ink-soft-dark">{meta.title}</span>
+    </p>
+    <p class="mt-3 font-mono text-xs text-graphite dark:text-graphite-dark">
+      {meta.words} words · synced from the rhoella gem’s
+      <a href={`${DOCS_BASE}/${meta.file}`} class="text-current dark:text-current-dark hover:underline">docs/{meta.file}</a>
+      {meta.issue && (
+        <>
+          {' · '}
+          <a
+            href={`https://github.com/rhoella/rhoella/issues/${meta.issue.replace('rhoella#', '')}`}
+            class="text-current dark:text-current-dark hover:underline"
+          >{meta.issue}</a>
+        </>
+      )}
+    </p>
+
+    <div class="mt-8 lg:grid lg:grid-cols-[14rem_1fr] lg:gap-12 items-start">
+      <aside class="lg:sticky lg:top-20 mb-8 lg:mb-0">
+        <nav aria-label="On this page">
+          <p class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">On this page</p>
+          <ul class="mt-3 space-y-1.5 text-sm max-h-[70vh] overflow-y-auto pr-2">
+            {toc.map((heading) => (
+              <li class={heading.depth === 3 ? 'pl-3' : ''}>
+                <a
+                  href={`#${heading.slug}`}
+                  class="text-ink-soft dark:text-ink-soft-dark hover:text-current dark:hover:text-current-dark transition-colors leading-snug"
+                >{heading.text}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div class="mt-5 border-t border-rule dark:border-rule-dark pt-4">
+          <p class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">More specifications</p>
+          <ul class="mt-2 space-y-1 text-sm">
+            {others.map((s) => (
+              <li>
+                <a href={`/specs/${s.slug}/`} class="text-ink-soft dark:text-ink-soft-dark hover:text-current dark:hover:text-current-dark transition-colors">{s.title}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+
+      <article class="post-body spec-body">
+        <Content />
+      </article>
+    </div>
+  </section>
+</Layout>
