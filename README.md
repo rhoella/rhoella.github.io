@@ -26,6 +26,7 @@ npm run dev
 npm run check             # astro check (types + diagnostics)
 npm run check:presets     # every playground preset + quickstart through the engine
 npm run build             # build + the NewsML-G2 feed
+npm run check:budget      # weight budgets: JS chunks, CSS, wasm, total dist
 npm run check:conformance # routes, home-page chrome, internal link integrity
 npm run check:links       # external link checker (registry and doc links)
 npm audit --omit=dev --audit-level=high
