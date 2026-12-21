@@ -1,0 +1,116 @@
+---
+import Layout from '../layouts/Layout.astro'
+import QuickstartTabs from '../islands/QuickstartTabs.vue'
+import { Bundle } from '../lib/rhoella-engine'
+import { QUICKSTART_RESOURCE, QUICKSTART_VARS } from '../lib/quickstart'
+
+/*
+ * The quickstart: one catalog, one format call, four runtimes. The
+ * expected outputs are computed here, by the same engine the playground
+ * runs — not transcribed.
+ */
+const bundle = new Bundle().addResource(QUICKSTART_RESOURCE)
+const outputs = {
+  hello: bundle.format('hello', QUICKSTART_VARS) ?? '',
+  welcome: bundle.format('welcome') ?? '',
+}
+
+const nextSteps = [
+  {
+    href: '/guide',
+    title: 'The guide',
+    note: 'Seven lessons in FTL, each one a resource, a format call and the engine’s output.',
+  },
+  {
+    href: '/playground',
+    title: 'The playground',
+    note: 'FTL, MessageFormat 2, the CST inspector, the CLDR locale API and the wasm core — live.',
+  },
+  {
+    href: '/recipes',
+    title: 'Recipes',
+    note: 'Short answers to common tasks: plurals, lists, dates, units, currencies, locale tags.',
+  },
+  {
+    href: '/formats',
+    title: 'Fluent and MessageFormat 2',
+    note: 'How the two message formats compare, and rhoella’s MessageFormat 2 v1 core subset.',
+  },
+  {
+    href: '/specs',
+    title: 'Specifications',
+    note: 'The normative contracts behind every surface, with the oracle gates that pin them.',
+  },
+]
+---
+
+<Layout
+  title="Get started — Rhoella"
+  description="Get started with rhoella in three steps: install the package for Ruby, TypeScript, Python or Rust, write a Fluent resource, and format its messages — with the optional sealed CLDR data package."
+  ogImage="/og/start.png"
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Get started</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">Three steps, <span class="text-current dark:text-current-dark">four runtimes</span>.</h1>
+    <div class="mt-5 max-w-3xl space-y-4 text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      <p>
+        Install the package for your runtime, write a Fluent resource, and
+        format its messages. The same resource and the same calls work in
+        Ruby, TypeScript, Python and Rust, and produce the same string on
+        every one of them.
+      </p>
+      <p>
+        The engine ships code only. Locale data — plural categories,
+        spellout, ordinals, lists, dates, units, currencies, collation —
+        is the optional sealed
+        <code class="font-mono text-xs">rhoella-cldr</code> package. Core
+        Fluent resolution never reads it.
+      </p>
+    </div>
+
+    <div class="mt-10">
+      <QuickstartTabs client:load outputs={outputs} />
+    </div>
+
+    <h2 class="display text-2xl sm:text-3xl mt-16">What just happened</h2>
+    <div class="mt-4 max-w-3xl space-y-3 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      <p>
+        <code class="font-mono text-xs">addResource</code> parses the
+        resource with a line machine that recovers from junk: malformed
+        entries become parser error records, never exceptions.
+        <code class="font-mono text-xs">format</code> resolves the
+        message — variables render by string conversion, a missing
+        variable falls back to its own source form, and a term
+        reference such as <code class="font-mono text-xs">{'{ -brand }'}</code> resolves the term in
+        isolation from the outer variables.
+      </p>
+      <p>
+        The variant keys of a select expression match as raw strings. When
+        the selector is numeric and no arm matches exactly, the engine
+        asks the locale’s CLDR plural category — which is the one place a
+        numeric select needs the sealed data package.
+      </p>
+    </div>
+
+    <h2 class="display text-2xl sm:text-3xl mt-16">Where to go next</h2>
+    <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {nextSteps.map((step) => (
+        <a
+          href={step.href}
+          class="group block rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-5 hover:border-current dark:hover:border-current-dark transition-colors"
+        >
+          <p class="display text-lg group-hover:text-current dark:group-hover:text-current-dark transition-colors">{step.title}</p>
+          <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{step.note}</p>
+        </a>
+      ))}
+    </div>
+
+    <p class="mt-10 text-sm text-ink-soft dark:text-ink-soft-dark">
+      Prefer to read the reference first? The
+      <a href="/syntax" class="text-current dark:text-current-dark hover:underline">syntax page</a>
+      covers the whole FTL subset, and the
+      <a href="/playground" class="text-current dark:text-current-dark hover:underline">playground</a>
+      runs every engine surface in the browser.
+    </p>
+  </section>
+</Layout>

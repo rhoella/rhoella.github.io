@@ -45,7 +45,7 @@ export const MF2_PRESETS: Mf2Preset[] = [
   {
     id: 'input-number',
     label: '.input + :number',
-    description: 'An input annotated :number. With the sealed CLDR data attached (the Locale API tab) 1234.5 formats as 1,234.5; without data the placeholder source falls back.',
+    description: 'An input annotated :number. The playground attaches the sealed CLDR demo subset on load, so 1234.5 formats as 1,234.5.',
     source: '.input {$n :number} {{Total: {$n}}}',
     args: '{\n  "n": "1234.5"\n}',
   },

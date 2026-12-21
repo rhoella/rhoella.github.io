@@ -1,13 +1,19 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import {
+  canonicalLocale,
+  currencySymbol,
   datePattern,
+  displayName,
   list,
   numberFormat,
   ordinal,
   pluralCategory,
   pluralRange,
+  relativeDate,
   spellout,
+  unitName,
+  unitPattern,
   weekData,
 } from '../lib/rhoella-engine'
 import { cldrDemoAttached, loadDemoCldr } from '../lib/cldr-demo'
@@ -93,6 +99,54 @@ const FUNCTIONS: DemoFunction[] = [
     hint: 'no argument — the resolved week data record',
     argDefault: '',
     run: (_arg, locale) => JSON.stringify(weekData(locale), null, 2),
+  },
+  {
+    id: 'unit_name',
+    signature: 'unitName(unit, locale)',
+    hint: 'a CLDR unit id — e.g. length-meter',
+    argDefault: 'length-meter',
+    run: (arg, locale) => unitName(arg.trim(), locale) ?? 'null (the package does not carry this unit)',
+  },
+  {
+    id: 'unit_pattern',
+    signature: 'unitPattern(unit, count, locale)',
+    hint: 'unit, count — e.g. length-meter, 2',
+    argDefault: 'length-meter, 2',
+    run: (arg, locale) => {
+      const [unit, count] = arg.split(',').map((s) => s.trim())
+      return unitPattern(unit ?? 'length-meter', count ?? '1', locale) ?? 'null (the package does not carry this unit)'
+    },
+  },
+  {
+    id: 'display_name',
+    signature: 'displayName(code, locale)',
+    hint: 'a language, script or territory code — e.g. fr',
+    argDefault: 'fr',
+    run: (arg, locale) => displayName(arg.trim(), locale) ?? 'null (the package does not carry this code)',
+  },
+  {
+    id: 'currency_symbol',
+    signature: 'currencySymbol(code, locale)',
+    hint: 'an ISO 4217 code — e.g. JPY',
+    argDefault: 'JPY',
+    run: (arg, locale) => currencySymbol(arg.trim(), locale) ?? 'null (the package does not carry this code)',
+  },
+  {
+    id: 'relative_date',
+    signature: 'relativeDate(field, offset, locale)',
+    hint: 'field, offset — e.g. day, -1',
+    argDefault: 'day, -1',
+    run: (arg, locale) => {
+      const [field, offset] = arg.split(',').map((s) => s.trim())
+      return relativeDate(field ?? 'day', Number(offset ?? '-1'), locale) ?? 'null (only -1, 0, 1 are named offsets)'
+    },
+  },
+  {
+    id: 'canonical_locale',
+    signature: 'canonicalLocale(locale)',
+    hint: 'a locale tag — e.g. iw',
+    argDefault: 'iw',
+    run: (arg) => canonicalLocale(arg.trim()),
   },
 ]
 

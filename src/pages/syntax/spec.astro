@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro'
 import FtlExample from '../../components/FtlExample.astro'
+import { CONFORMANCE, EVIDENCE } from '../../lib/conformance'
 
 /*
  * Annotation helpers. Color spans change nothing about the text: each
@@ -316,7 +317,7 @@ const fallbackShapes = [
 ]
 ---
 
-<Layout title="Specification — Rhoella" description="The Fluent subset rhoella implements, specified in detail: entries, patterns, junk recovery, placeables, term calls, functions, escapes, select expressions, fallbacks, the placeable Budget, runtime boundaries, and the conformance suite that pins them.">
+<Layout title="Specification — Rhoella" description="The Fluent subset rhoella implements, specified in detail: entries, patterns, junk recovery, placeables, term calls, functions, escapes, select expressions, fallbacks, the placeable Budget, runtime boundaries, and the conformance suite that pins them." ogImage="/og/syntax-spec.png">
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">The specification</p>
     <h1 class="display-tight text-4xl sm:text-5xl mt-3">The subset, <span class="text-current dark:text-current-dark">in full</span>.</h1>
@@ -929,7 +930,7 @@ const fallbackShapes = [
             <p>
               The parser is deliberately more lenient than the reference
               parser in the cases the manifest records as lenient: the
-              engine accepts 27 of the 39 parser fixtures with entries
+              engine accepts 27 of the {CONFORMANCE.parserFixtures} parser fixtures with entries
               the reference parser classifies as Junk, and it matches the
               upstream validity boundary exactly on the remaining 12.
             </p>
@@ -949,7 +950,7 @@ const fallbackShapes = [
             </p>
             <p>
               The parse layer is the cross-implementation parser fixture
-              set, imported verbatim from projectfluent/fluent at commit <code class="font-mono text-xs">3dbb402</code>. All 39
+              set, imported verbatim from projectfluent/fluent at commit <code class="font-mono text-xs">3dbb402</code>. All {CONFORMANCE.parserFixtures}
               fixtures parse, the committed manifest classifies each as
               conformant or lenient, and the reference runner asserts the
               classification against the manifest.
@@ -958,13 +959,19 @@ const fallbackShapes = [
               The resolution layer is the fluent-rs behavior suite,
               imported at commit <code class="font-mono text-xs">0f87afb</code>.
               The reference runner executes it against the arbiter and
-              reports <code class="font-mono text-xs">172 asserts pass, 7 skipped</code> —
+              reports <code class="font-mono text-xs">{CONFORMANCE.behaviorAsserts} asserts pass, {CONFORMANCE.behaviorSkipped} skipped</code> —
               the skips are six fixtures upstream itself flags and one
               partial-render shape rhoella refuses (the budget-bomb
               tail); no plural, isolation, builtins or null-value cases
               remain on any skip list. The exact-match selector cases of
               the select-expression and literals fixtures are
               demonstrated directly in section 9 of this page.
+            </p>
+            <p>
+              The evidence:
+              <a href={EVIDENCE.manifest} class="text-current dark:text-current-dark hover:underline">the conformance manifest</a>,
+              <a href={EVIDENCE.vectors} class="text-current dark:text-current-dark hover:underline">the semantics vectors</a>, and
+              <a href={EVIDENCE.behaviorRunner} class="text-current dark:text-current-dark hover:underline">the behavior runner</a>.
             </p>
             <p>
               The parity layer is generated from the Ruby arbiter by the

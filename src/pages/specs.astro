@@ -1,104 +1,46 @@
 ---
 import Layout from '../layouts/Layout.astro'
-
-const specs = [
-  {
-    file: 'fluent-engine.md',
-    title: 'The Fluent engine',
-    words: '2,964',
-    covers: 'the supported FTL subset (EBNF), the v3 line-machine parser with junk recovery, the AST/IR with UTF-16 surrogate-straddle pairing, the Bundle API and its Parser/Overriding error records, Formatter resolution (term isolation, cycles, the 1,000-placeable budget, use_isolating: false), the rhoella-testsuite conformance pipeline, and the concrete syntax tree (Rhoella::CST: parse / print round-trip, the incremental CstStream, span-carrying diagnostics, and the Document / Entry / Attribute / Diagnostic objects).',
-    issue: null,
-  },
-  {
-    file: 'locale-data-package.md',
-    title: 'The sealed CLDR data package',
-    words: '8,781',
-    covers: 'the code/data boundary, manifest.json and delta.json schemas, the 1,316-artifact inventory at CLDR 49, the three-tier resolution order, SHA-256 verification on every read, the subtag ladder, the CLDR parent-locale overrides (parent_locale / collation_parent), the likely-subtags maximization/minimization (maximize_locale / minimize_locale), the measurement vocabulary (measurement_data), the locale-alias canonicalization (canonical_locale), the territory containment (territory_containment / territory_contains / territory_containers) and the subdivision containment (subdivision_contains / subdivision_container / subdivision_containment) and the character fallbacks (character_fallback / character_fallbacks) and the language matching (language_match_distance / language_matching) and the grammatical features (grammatical_features / grammatical_derivations / person_list_gender) and the emoji annotations (emoji_annotation / emoji_annotations) and the BCP 47 keyword registry and the subdivision/zone aliases (bcp47_keyword / bcp47_keywords / subdivision_alias / zone_alias) the person names (person_names / person_name_order / person_name_pattern) and the last extension surfaces (locale_keywords, segmentations, sentence_suppressions, unit_gender, unit_grammatical_pattern, emoji_derived_annotation, emoji_derived_annotations) and the cldr-misc families (locale_layout, context_transforms / context_transform, character_labels / character_label / character_label_pattern, typographic_names / typographic_name, exemplar_characters) and the numbers.json families (compact_decimal_formats / compact_decimal_pattern, currency_spacing, number_symbols_for) and the regional-grouping scope (rg_scope), the JSON Schemas (schemas/ — one draft 2020-12 schema per artifact family, tools/schema_check.rb, and the schema gate embedded in verify_cldr.rb), the two-tier error law, the one-command bake_all re-bake driver and the CLDR 50 migration checklist, and the offline bake / all-from-tag embed pipeline.',
-    issue: 'rhoella#24',
-  },
-  {
-    file: 'messageformat2.md',
-    title: 'MessageFormat 2 — the v1 core subset',
-    words: '903',
-    covers: 'the scope decision (MF2 beside Fluent: separate entry points), the v1 grammar (simple patterns with the four escapes, placeholders, expressions, .input/.local declarations, the {{ pattern }} body), the mapped function registry (:number → NUMBER locale-aware, :string, :spellout, :ordinal), the fallback law, the named syntax errors, the out-of-scope v1 boundary (.match, the ICU functions, bidi isolation), and the 67-case oracle across the four legs.',
-    issue: 'rhoella#269',
-  },
-  {
-    file: 'number-format.md',
-    title: 'Numbers, plurals, RBNF',
-    words: '3,443',
-    covers: 'the number-boundary ruling, number_symbols and the derived number_format (grouping sizes, the percent/currency patterns), the NUMBER/SPELLOUT/ORDINAL/LIST builtins, the TR35 plural-rule operands and grammar, the plural-ranges table (plural_range with the TR35 end-category default and the 4,932-case oracle), the numbering-systems registry (numbering_system / numbering_systems / default_numbering_system / other_numbering_systems; 78 numeric, 19 algorithmic; 312-case oracle), the RBNF evaluator subset with ruleset discovery, and the RBNF fraction subset (x.x / 0.x, fraction rule sets, decimal patterns).',
-    issue: 'rhoella#35',
-  },
-  {
-    file: 'collation.md',
-    title: 'UCA 16 collation and tailorings',
-    words: '3,256',
-    covers: 'the root DUCET table and the 65 tailoring payloads (weights, prefixes, reorder maps, backwards secondary, case-first, shifted, suppressions), the UTS#10 element pipeline (NFD, cluster sort, S2.1.2/D33/D34 discontiguous contractions), the two sort-key wire encodings, the 206,311-pair UCA gate plus the ICU per-locale oracle, and the runtime collation options (strength levels, case level, case-first, numeric digit ordering, ignore punctuation) with the v2 sort-key encoding and the collation-based string search (the ICU-gated 12-option-set oracle).',
-    issue: 'rhoella#27',
-  },
-  {
-    file: 'units-and-currencies.md',
-    title: 'Units and currencies',
-    words: '4,036',
-    covers: 'the units artifact schema (three forms, the four compounds, the duration patterns and coordinate units), the dual-mode count resolver, the six unit/currency lookup functions plus the composed-unit vocabulary (unit_sequence, duration_pattern, coordinate_unit_name/pattern), the per-currency fraction metadata (currency_fraction — digits, rounding, cash digits/rounding; the 82-case oracle), the territory unit preferences (unit_preference / unit_preferences — the ranked unit lists with geq thresholds, the TR35 usage truncation toward default, 15 categories and 41 category-usage pairs; the 3,972-case oracle), the territory measurement system and paper size (measurement_data), CLDR’s narrow → standard → ISO-4217 symbol fallback chain, and the {0}/{1} host-substitution boundary.',
-    issue: 'rhoella#72',
-  },
-  {
-    file: 'dates.md',
-    title: 'Calendars, date patterns, relative dates',
-    words: '6,459',
-    covers: 'the calendar symbol tables of the seventeen baked CLDR calendars (gregorian plus the sixteen non-gregorian calendars: months, days, dayPeriods, quarters, plain-key eras; the per-calendar quirks — empty chinese/dangi era maps, the hebrew 7-yeartype-leap key, the numeric japanese era keys), calendar_symbols(locale, calendar: :gregorian) with the loud unknown-calendar law and the 1,836-case calendar oracle, the twelve standard patterns and the availableFormats skeletons, the nine kept relative-date fields with locale-extensive offsets, the canonical integer-offset guard across i32 bindings, the weekday single-message law, the date interval formats (the greatest-difference maps with fallback composition), and the time zone names vocabulary (time_zone_name, time_zone_exemplar_city, metazone_name, time_zone_formats, time_zone_metazone — the format templates, metazone names, zone tables and the derived zone → metazone map, the 8,197-case oracle), and the week data vocabulary (week-data.json — the resolved weekData record per locale: region, first_day, min_days, weekend_start, weekend_end, week_of_preference; the 105-case oracle), and the supplemental calendar vocabulary (calendar-preferences.json — the territory’s ordered calendar list per locale; time-data.json — the hour-cycle preferred/allowed record; the 210-case oracle), and the day-period rules (day-period-rules.json — the format/selection from/before/at rule tables per locale; day_period / day_period_rules; the 1,523-case oracle), and the Windows time zone mapping (windows-zones.json — windows_zone / windows_zones / windows_zone_name; the 1,102-case oracle).',
-    issue: 'rhoella#75',
-  },
-  {
-    file: 'locale-surfaces.md',
-    title: 'Display names, lists, delimiters',
-    words: '2,393',
-    covers: 'the display-name kinds — language/script/territory plus the setting vocabulary (keys, compound key@value types, code_pattern templates) — the 688-case + 306-case oracles, the recursive list-pair composition across the standard/short/narrow width variants with the ", " miss fallback, the CLDR delimiters family, and the boundary between delimiters and the authored punctuation profiles.',
-    issue: 'rhoella#39',
-  },
-  {
-    file: 'punctuation-profile.md',
-    title: 'Punctuation profiles',
-    words: '3,696',
-    covers: 'the 20-construct grammar (terminator placement by scope, nesting ladders vs reuse, boundary-class spacing with the aki ruling), the provenance tiers, the ISO 24229 written-language identity, the full role vocabulary (pause, range, dash, ellipsis, boundary spacing) with explicit null where a tradition lacks a construct, and the pack-delegation mapping table.',
-    issue: 'rhoella#90',
-  },
-]
-
-const docsBase = 'https://github.com/rhoella/rhoella/blob/main/docs'
+import SpecSearch from '../islands/SpecSearch.vue'
+import { SPECS, DOCS_BASE } from '../lib/specs'
 ---
 
 <Layout
   title="Specifications — Rhoella"
-  description="The normative specification suite: ten technical contracts covering the Fluent engine, the sealed CLDR package, numbers and plurals, UCA collation, units and currencies, dates, display names and lists, and the punctuation profiles — each packaged inside the rhoella gem."
+  description="The normative specification suite: nine technical contracts covering the Fluent engine, the sealed CLDR package, numbers and plurals, UCA collation, units and currencies, dates, display names and lists, and the punctuation profiles — each packaged inside the rhoella gem and rendered here."
+  ogImage="/og/specs.png"
 >
   <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
-    <h1 class="display text-3xl sm:text-4xl">Specifications</h1>
-    <p class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
-      Every surface rhoella owns is specified. Ten normative technical
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Specifications</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">The contracts, <span class="text-current dark:text-current-dark">rendered</span>.</h1>
+    <p class="mt-5 max-w-3xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      Every surface rhoella owns is specified. Nine normative technical
       contracts — exact schemas, algorithms, error tables, and oracle
       gates, grounded in the Ruby reference and the sealed CLDR 49
-      artifacts — live in the
-      <a href={`${docsBase}/README.md`} class="text-current dark:text-current-dark hover:underline">gem’s <code class="font-mono text-xs">docs/</code></a>
-      and ship inside every installed copy of the gem, so consumers read
-      the contract directly from the artifact they depend on.
+      artifacts — ship inside every installed copy of the gem
+      (<code class="font-mono text-xs">docs/</code>), and are rendered here
+      in full with their heading anchors. The markdown source lives in the
+      <a href={`${DOCS_BASE}/README.md`} class="text-current dark:text-current-dark hover:underline">gem’s <code class="font-mono text-xs">docs/</code></a>.
     </p>
 
+    <div class="mt-8 max-w-2xl">
+      <SpecSearch client:idle />
+    </div>
+
     <div class="mt-12 grid gap-5 sm:grid-cols-2">
-      {specs.map((spec) => (
+      {SPECS.map((spec) => (
         <div class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6 flex flex-col">
           <div class="flex items-baseline justify-between gap-4">
             <a
-              href={`${docsBase}/${spec.file}`}
+              href={`/specs/${spec.slug}/`}
               class="display text-lg font-mono hover:underline"
             >{spec.title}</a>
             <span class="text-xs text-ink-soft dark:text-ink-soft-dark whitespace-nowrap">{spec.words} words</span>
           </div>
           <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed grow">{spec.covers}</p>
           <p class="mt-4 text-xs text-ink-soft dark:text-ink-soft-dark">
-            <code class="font-mono">docs/{spec.file}</code>
+            <a href={`/specs/${spec.slug}/`} class="font-mono text-current dark:text-current-dark hover:underline">Read →</a>
+            {' · '}
+            <a href={`${DOCS_BASE}/${spec.file}`} class="font-mono hover:underline">docs/{spec.file}</a>
             {spec.issue && (
               <>
                 {' · '}

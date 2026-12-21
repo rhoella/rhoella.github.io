@@ -1,0 +1,117 @@
+---
+import Layout from '../layouts/Layout.astro'
+import { CONFORMANCE } from '../lib/conformance'
+---
+
+<Layout
+  title="Comparison — Rhoella"
+  description="How rhoella compares with the Fluent reference implementations (fluent.js, fluent-rs), with ICU MessageFormat and MessageFormat 2, and with full CLDR formatting libraries — positioning, not marketing."
+  ogImage="/og/compare.png"
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Comparison</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">Where rhoella <span class="text-current dark:text-current-dark">fits</span>.</h1>
+    <p class="mt-5 max-w-3xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      Positioning, not marketing. rhoella is a deliberately narrow
+      engine: a minimal Fluent subset across four runtimes, a sealed
+      optional CLDR data package, and a MessageFormat 2 v1 core subset
+      beside it. Here is how that compares with the tools you will
+      evaluate it against.
+    </p>
+
+    <div class="mt-12 max-w-3xl rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+      <h2 class="display text-xl">Rhoella at a glance</h2>
+      <ul class="mt-3 space-y-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>One semantic, four runtimes — Ruby, Rust, TypeScript, Python — reproducing the same vectors byte for byte.</li>
+        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>A pinned, vendored conformance suite: parser fixtures, the fluent-rs behavior suite, parity vectors, and per-family CLDR oracles.</li>
+        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>Locale data is optional, sealed and checksum-verified (<code class="font-mono text-xs">rhoella-cldr</code>, CLDR 49 / UCA 16): plural rules, RBNF, collation tailorings, display names, units, currencies, dates and more.</li>
+        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>Normative-publication defaults: placeable isolation is opt-in, output is deterministic.</li>
+        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>MessageFormat 2 (v1 core subset) beside Fluent; no ICU at runtime.</li>
+        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>BSD-2-Clause, with an open source lineage (Ribose).</li>
+      </ul>
+    </div>
+
+    <div class="mt-10 grid gap-5 lg:grid-cols-2">
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+        <h2 class="display text-xl">Fluent implementations</h2>
+        <p class="mt-1 font-mono text-xs text-graphite dark:text-graphite-dark">fluent.js · fluent-rs · python-fluent</p>
+        <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          Mozilla’s Project Fluent ships reference implementations per
+          language — <a href="https://github.com/projectfluent/fluent.js" class="text-current dark:text-current-dark hover:underline">fluent.js</a>
+          for JavaScript and <a href="https://github.com/projectfluent/fluent-rs" class="text-current dark:text-current-dark hover:underline">fluent-rs</a>
+          for Rust — and the Fluent spec is larger than rhoella’s subset.
+          Each implementation is its own runtime and its own semantic.
+        </p>
+        <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          <strong class="text-ink dark:text-ink-dark">Rhoella’s take:</strong> a minimal FTL subset held to the
+          upstream fixtures — all {CONFORMANCE.parserFixtures} parser fixtures and the fluent-rs
+          behavior suite — with the same resolution across four runtimes
+          and an optional CLDR layer (plural categories, RBNF, collation,
+          dates, units, currencies) in one sealed package.
+        </p>
+      </section>
+
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+        <h2 class="display text-xl">ICU MessageFormat and MessageFormat 2</h2>
+        <p class="mt-1 font-mono text-xs text-graphite dark:text-graphite-dark">ICU MessageFormat (MF1) · FormatJS · message-format-wg</p>
+        <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          ICU MessageFormat (MF1) is the long-standing plural/select
+          syntax implemented by ICU and by libraries such as
+          <a href="https://formatjs.github.io/" class="text-current dark:text-current-dark hover:underline">FormatJS</a>’s
+          <code class="font-mono text-xs">intl-messageformat</code>. Unicode’s
+          <a href="https://github.com/unicode-org/message-format-wg" class="text-current dark:text-current-dark hover:underline">MessageFormat 2</a>
+          working group is standardizing the successor.
+        </p>
+        <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          <strong class="text-ink dark:text-ink-dark">Rhoella’s take:</strong> Fluent is the primary engine;
+          MessageFormat 2 sits beside it as a v1 core subset — simple and
+          complex messages, <code class="font-mono text-xs">.input</code>/<code class="font-mono text-xs">.local</code> declarations,
+          the mapped <code class="font-mono text-xs">:number</code>, <code class="font-mono text-xs">:string</code>,
+          <code class="font-mono text-xs">:spellout</code> and <code class="font-mono text-xs">:ordinal</code> registry — with
+          no <code class="font-mono text-xs">.match</code>, no ICU functions and no bidi
+          isolation. See the <a href="/formats" class="text-current dark:text-current-dark hover:underline">formats page</a>
+          and the <a href="/mf2" class="text-current dark:text-current-dark hover:underline">MF2 lesson</a>.
+        </p>
+      </section>
+
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+        <h2 class="display text-xl">CLDR formatting libraries</h2>
+        <p class="mt-1 font-mono text-xs text-graphite dark:text-graphite-dark">ICU4X · twitter_cldr · Babel · Intl</p>
+        <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          Full CLDR libraries — the platform <code class="font-mono text-xs">Intl</code> APIs,
+          <a href="https://github.com/unicode-org/icu4x" class="text-current dark:text-current-dark hover:underline">ICU4X</a>,
+          Ruby’s <code class="font-mono text-xs">twitter_cldr</code>, Python’s Babel — pair
+          locale data with formatting: they render numbers, dates and
+          lists themselves.
+        </p>
+        <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          <strong class="text-ink dark:text-ink-dark">Rhoella’s take:</strong> the locale layer is a
+          checksum-sealed data package (<code class="font-mono text-xs">rhoella-cldr</code>) and a
+          vocabulary surface — plural categories, RBNF, collation
+          tailorings, display names, units, currencies, calendars and
+          more. Number rendering stays with
+          <a href="https://rubygems.org/gems/plurimath" class="text-current dark:text-current-dark hover:underline">plurimath</a>;
+          the locale functions read the data and never call ICU.
+        </p>
+      </section>
+
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+        <h2 class="display text-xl">When to choose rhoella</h2>
+        <ul class="mt-3 space-y-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>You publish standards documents or label catalogs and need deterministic FTL output across Ruby, Rust, TypeScript and Python.</li>
+          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>You want one semantic proven by a pinned conformance suite, not four implementations that agree by chance.</li>
+          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>You want the locale vocabulary — plurals, RBNF, collation, units, currencies, dates — from one sealed, verifiable data package.</li>
+          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>You need MessageFormat 2’s core beside Fluent in the same engine.</li>
+        </ul>
+        <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          Choose the full Fluent reference implementations when you need
+          the complete Fluent language in one language; choose a full CLDR
+          library when you need rendering built in; choose ICU
+          MessageFormat when your catalogs are already MF1. The
+          <a href="/faq" class="text-current dark:text-current-dark hover:underline">FAQ</a>
+          answers the rest.
+        </p>
+      </section>
+    </div>
+  </section>
+</Layout>

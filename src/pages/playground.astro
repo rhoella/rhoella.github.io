@@ -1,11 +1,13 @@
 ---
 import Layout from '../layouts/Layout.astro'
 import Workbench from '../islands/Workbench.vue'
+import { CONFORMANCE, EVIDENCE } from '../lib/conformance'
 ---
 
 <Layout
   title="Playground — Rhoella"
   description="A development bench for Fluent (FTL) resources and MessageFormat 2 messages: pick a syntax — FTL, MF2, the CST inspector, the CLDR locale API or rhoella/wasm — edit, and watch the preview."
+  ogImage="/og/playground.png"
 >
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Playground</p>
@@ -23,14 +25,15 @@ import Workbench from '../islands/Workbench.vue'
         the same <code class="font-mono text-xs">rhoella/browser</code> build the npm
         package ships — and the WebAssembly bench runs <code class="font-mono text-xs">rhoella/wasm</code>,
         the same Rust core compiled to wasm. The FTL bench cites the upstream behavior
-        fixtures, the MF2 presets come from the 67-case oracle, and the Locale API bench
+        fixtures, the MF2 presets come from the 67-case oracle, and the playground
         attaches a checksum-verified subset of the sealed
-        <code class="font-mono text-xs">rhoella-cldr</code> package.
+        <code class="font-mono text-xs">rhoella-cldr</code> package on load — so numeric plural
+        selects and MF2 <code class="font-mono text-xs">:number</code> format against the CLDR data.
       </p>
       <p class="text-base">
-        The suite behind the engines: 39 upstream parser fixtures, the fluent-rs behavior
-        suite (172 asserts), and the byte-exact parity vectors — reproduced by all four
-        runtimes (Ruby, Rust, TypeScript, Python).
+        The suite behind the engines: {CONFORMANCE.parserFixtures} upstream parser fixtures, the fluent-rs behavior
+        suite ({CONFORMANCE.behaviorAsserts} asserts), and the byte-exact parity vectors — reproduced by all four
+        runtimes (Ruby, Rust, TypeScript, Python). <a href={EVIDENCE.testsuite} class="text-current dark:text-current-dark hover:underline">The testsuite →</a>
       </p>
     </div>
     <div class="mt-10">

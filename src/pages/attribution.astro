@@ -1,0 +1,108 @@
+---
+import Layout from '../layouts/Layout.astro'
+import { EVIDENCE } from '../lib/conformance'
+
+const imports = [
+  {
+    name: 'Fluent parser fixtures',
+    source: 'projectfluent/fluent — test/fixtures/',
+    commit: '3dbb402ed5af6b64f5c09faeb067acff127a0f34',
+    license: 'Apache-2.0',
+    href: 'https://github.com/projectfluent/fluent',
+    note: 'The cross-implementation parser fixtures of the Fluent spec, imported verbatim into the testsuite’s upstream/fixtures/ with IMPORT.md, LICENSE and NOTICE checked in beside them.',
+  },
+  {
+    name: 'fluent-rs behavior fixtures',
+    source: 'projectfluent/fluent-rs — fluent-bundle/tests/fixtures/*.yaml',
+    commit: '0f87afbbc3fe7d20c61a3fc75cb5d0e123aefdda (2026-09-27)',
+    license: 'Apache-2.0',
+    href: 'https://github.com/projectfluent/fluent-rs',
+    note: 'The resolution-behavior suite under the testsuite’s upstream/behavior/, with the frozen 2019 legacy .ftl + .json pair kept for historical reference only.',
+  },
+  {
+    name: 'Unicode CLDR',
+    source: 'unicode-org/cldr-json — CLDR 49.0.0',
+    commit: 'the pinned CLDR release',
+    license: 'Unicode License V3',
+    href: 'https://github.com/unicode-org/cldr-json',
+    note: 'The locale vocabulary of rhoella-cldr — plural rules, RBNF, calendar and date data, list patterns, number symbols, display names, units, currencies, emoji annotations and the UCA 16 DUCET root table with the CLDR 49 tailorings — baked offline into checksum-sealed artifacts.',
+  },
+]
+
+const tools = [
+  { name: 'plurimath', note: 'Number rendering and the publication conventions (ISO 80000-1, ISO 2533, ITU, SI Brochure).', href: 'https://rubygems.org/gems/plurimath' },
+  { name: 'Fraunces, Inter, IBM Plex Mono', note: 'The site’s typefaces, via Fontsource — SIL Open Font License 1.1.', href: 'https://fontsource.org/' },
+  { name: 'Astro, Vue, Tailwind CSS', note: 'The site’s framework and styling — MIT.', href: 'https://astro.build/' },
+  { name: 'marked, js-yaml, newsmlg2', note: 'The site’s NewsML-G2 feed and build-time markdown tooling — MIT and BSD-2-Clause.', href: 'https://github.com/lutaml/newsmlg2-ts' },
+]
+---
+
+<Layout
+  title="Attribution — Rhoella"
+  description="Upstream provenance and attribution for rhoella: the Fluent parser fixtures and fluent-rs behavior fixtures (Apache-2.0), the Unicode CLDR data (Unicode License V3), the punctuation profile provenance tiers, and the site's tools and typefaces."
+  ogImage="/og/attribution.png"
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Attribution</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">Standing on <span class="text-current dark:text-current-dark">upstream shoulders</span>.</h1>
+    <p class="mt-5 max-w-3xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      rhoella is BSD-2-Clause, and its conformance suite and locale data
+      are imports from open upstream projects with their own licenses.
+      This page lists them and where the verbatim import notes live.
+    </p>
+
+    <h2 class="display text-2xl mt-14">Upstream data and fixtures</h2>
+    <div class="mt-6 space-y-5">
+      {imports.map((item) => (
+        <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h3 class="display text-lg">{item.name}</h3>
+            <span class="font-mono text-xs text-current dark:text-current-dark">{item.license}</span>
+          </div>
+          <p class="mt-2 font-mono text-xs text-graphite dark:text-graphite-dark">
+            <a href={item.href} class="hover:underline">{item.source}</a> · {item.commit}
+          </p>
+          <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{item.note}</p>
+        </section>
+      ))}
+    </div>
+    <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark">
+      The verbatim import notes:
+      <a href={`${EVIDENCE.testsuite}/blob/main/upstream/IMPORT.md`} class="text-current dark:text-current-dark hover:underline">upstream/IMPORT.md</a>,
+      <a href={`${EVIDENCE.testsuite}/blob/main/upstream/behavior/IMPORT.md`} class="text-current dark:text-current-dark hover:underline">upstream/behavior/IMPORT.md</a>,
+      and the <a href={`${EVIDENCE.testsuite}/blob/main/upstream/LICENSE`} class="text-current dark:text-current-dark hover:underline">upstream LICENSE/NOTICE</a> — all in the testsuite repository.
+    </p>
+
+    <h2 class="display text-2xl mt-14">Authored content</h2>
+    <div class="mt-4 max-w-3xl space-y-3 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      <p>
+        The <strong class="text-ink dark:text-ink-dark">punctuation profiles</strong> are authored config, not
+        glyphs: each profile records its provenance tier and cites the
+        named tradition it follows (ISO House Style, DIN 5008:2020,
+        JIS Z 8301:2019 and others). They ship inside the engine and
+        testsuite snapshot rather than the CLDR data package.
+      </p>
+      <p>
+        The <strong class="text-ink dark:text-ink-dark">number boundary</strong>: rhoella owns the CLDR number
+        config and the localized templates; the rendering itself lives in
+        <a href="https://rubygems.org/gems/plurimath" class="text-current dark:text-current-dark hover:underline">plurimath</a>.
+      </p>
+    </div>
+
+    <h2 class="display text-2xl mt-14">This site and its tooling</h2>
+    <div class="mt-6 grid gap-5 sm:grid-cols-2">
+      {tools.map((tool) => (
+        <div class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-5">
+          <p class="display text-lg">{tool.name}</p>
+          <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{tool.note}</p>
+          <p class="mt-3 text-xs"><a href={tool.href} class="font-mono text-current dark:text-current-dark hover:underline">{tool.href.replace(/^https:\/\//, '')} →</a></p>
+        </div>
+      ))}
+    </div>
+
+    <p class="mt-12 text-sm text-ink-soft dark:text-ink-soft-dark">
+      The fleet’s own code is BSD-2-Clause — see each repository’s LICENSE —
+      and this site’s content is CC BY 4.0.
+    </p>
+  </section>
+</Layout>

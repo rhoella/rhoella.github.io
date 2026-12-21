@@ -1,14 +1,20 @@
+import { ref } from 'vue'
 import { useCldrData } from './rhoella-engine'
 
 /*
  * The playground's CLDR demo subset: the sealed manifest plus the
- * artifacts the Locale API tab and the MF2 :number preset read
- * (plural rules and ranges, list patterns, number symbols, week data,
- * RBNF and date formats for en-US, de, fr, ja). Served from /cldr/ —
+ * artifacts the Locale API tab, the MF2 :number presets and the
+ * recipes page read (plural rules and ranges, list patterns, number
+ * symbols, week data, locale tags, language matching, and the units,
+ * display-names, currencies, date-fields, date-intervals, date-formats
+ * and RBNF tables for en-US, de, fr and ja). Served from /cldr/ —
  * exact copies of the rhoella-cldr package data — and attached to the
  * pure engine with useCldrData; every read is checksum-verified
  * against the manifest seal.
  */
+
+const LOCALES = ['en', 'de', 'fr', 'ja'] as const
+const LOCALE_FAMILIES = ['date-formats', 'date-fields', 'date-intervals', 'units', 'display-names', 'currencies'] as const
 
 const DEMO_FILES = [
   'manifest.json',
@@ -17,18 +23,25 @@ const DEMO_FILES = [
   'list-patterns.json',
   'number-symbols.json',
   'week-data.json',
+  'locale-aliases.json',
+  'likely-subtags.json',
+  'language-matching.json',
   'rbnf/en-US.json',
-  'rbnf/de.json',
-  'rbnf/fr.json',
-  'rbnf/ja.json',
-  'date-formats/en.json',
-  'date-formats/de.json',
-  'date-formats/fr.json',
-  'date-formats/ja.json',
+  ...LOCALES.flatMap((locale) => [
+    `rbnf/${locale}.json`,
+    ...LOCALE_FAMILIES.map((family) => `${family}/${locale}.json`),
+  ]),
+  // The manifest lists en-US as its own key for these families; the
+  // subtag ladder resolves "en-US" there before falling back to "en".
+  ...LOCALE_FAMILIES.map((family) => `${family}/en-US.json`),
 ]
 
 let pending: Promise<void> | null = null
 let attached = false
+
+/** Reactive mirror of the attached flag: computed results that read it
+ * re-evaluate when the demo data finishes attaching. */
+export const cldrDemoReady = ref(false)
 
 export function cldrDemoAttached(): boolean {
   return attached
@@ -52,6 +65,7 @@ export function loadDemoCldr(): Promise<void> {
       return text
     })
     attached = true
+    cldrDemoReady.value = true
   })()
   return pending
 }

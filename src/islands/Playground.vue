@@ -4,6 +4,7 @@ import { Bundle, FluentError } from '../lib/rhoella-engine'
 import type { Message } from '../lib/rhoella-engine'
 import { BENCH_PRESETS } from '../lib/bench-presets'
 import type { BenchPreset } from '../lib/bench-presets'
+import { cldrDemoReady } from '../lib/cldr-demo'
 
 /*
  * The bench holds four panels: the resource editor with a live
@@ -62,6 +63,7 @@ const probeAttribute = (m: Message): string | undefined =>
 const probe = computed<{ text?: string; error?: string; fallback?: boolean }>(() => {
   const b = bundle.value
   if (!b || !messageId.value) return {}
+  void cldrDemoReady.value
   const m = b.messages.get(messageId.value)
   if (!m) return {}
   try {
@@ -85,6 +87,7 @@ interface Row {
 const rows = computed<Row[]>(() => {
   const b = bundle.value
   if (!b) return []
+  void cldrDemoReady.value
   const out: Row[] = []
   for (const m of messages.value) {
     let text = ''

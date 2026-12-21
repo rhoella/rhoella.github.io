@@ -18,4 +18,14 @@ const blog = defineCollection({
   }),
 })
 
-export const collections = { blog }
+/*
+ * The spec documents rendered under /specs/<slug>/: synced copies of the
+ * normative contracts the rhoella gem ships under docs/ (the gem is the
+ * source of truth; the metadata — titles, word counts, issue links —
+ * lives in src/lib/specs.ts).
+ */
+const specs = defineCollection({
+  loader: glob({ pattern: ['*.md'], base: './src/content/specs' }),
+})
+
+export const collections = { blog, specs }

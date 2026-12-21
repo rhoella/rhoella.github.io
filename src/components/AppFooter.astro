@@ -7,10 +7,20 @@ const fleet = [
   { label: 'rhoella-rs', href: 'https://github.com/rhoella/rhoella-rs', note: 'Rust' },
   { label: 'rhoella-ts', href: 'https://github.com/rhoella/rhoella-ts', note: 'TypeScript, wasm-ready' },
 ]
+
+const resources = [
+  { label: 'Get started', href: '/start/' },
+  { label: 'Recipes', href: '/recipes/' },
+  { label: 'MessageFormat 2', href: '/mf2/' },
+  { label: 'FAQ', href: '/faq/' },
+  { label: 'Comparison', href: '/compare/' },
+  { label: 'Attribution', href: '/attribution/' },
+  { label: 'RSS feed', href: '/rss.xml' },
+]
 ---
 
 <footer class="border-t border-rule dark:border-rule-dark mt-24">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid gap-8 sm:grid-cols-[1fr_auto]">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid gap-8 sm:grid-cols-[1fr_auto_auto]">
     <div class="space-y-2">
       <p class="display text-base">Rhoella</p>
       <p class="text-sm text-ink-soft dark:text-ink-soft-dark max-w-md">
@@ -26,6 +36,15 @@ const fleet = [
           href={repo.href}
           class="block text-sm text-ink-soft dark:text-ink-soft-dark hover:text-current dark:hover:text-current-dark transition-colors"
         >{repo.label}<span class="text-graphite dark:text-graphite-dark"> — {repo.note}</span></a>
+      ))}
+    </div>
+    <div class="space-y-1.5">
+      <p class="text-xs font-mono uppercase tracking-widest text-graphite dark:text-graphite-dark">Resources</p>
+      {resources.map((r) => (
+        <a
+          href={r.href}
+          class="block text-sm text-ink-soft dark:text-ink-soft-dark hover:text-current dark:hover:text-current-dark transition-colors"
+        >{r.label}</a>
       ))}
     </div>
   </div>

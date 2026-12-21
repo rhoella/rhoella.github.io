@@ -9,6 +9,7 @@ interface Props {
   description?: string
   noindex?: boolean
   ogType?: string
+  ogImage?: string
   jsonLd?: Record<string, unknown> | null
 }
 
@@ -18,10 +19,12 @@ const {
     'Rhoella — from the Greek ῥοία, the flow — is a minimal Fluent (FTL) localization engine: one semantic, four runtimes, and a vendored conformance suite that every runtime must reproduce exactly.',
   noindex = false,
   ogType = 'website',
+  ogImage = '/og.png',
   jsonLd: jsonLdOverride = null,
 } = Astro.props
 
 const canonical = new URL(Astro.url.pathname, Astro.site)
+const ogImageUrl = new URL(ogImage, Astro.site)
 const defaultJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
@@ -52,16 +55,18 @@ const jsonLd = jsonLdOverride ?? defaultJsonLd
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
   <meta property="og:type" content={ogType} />
-  <meta property="og:image" content={new URL('/og.png', Astro.site)} />
+  <meta property="og:image" content={ogImageUrl} />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />
-  <meta name="twitter:image" content={new URL('/og.png', Astro.site)} />
+  <meta name="twitter:image" content={ogImageUrl} />
   <meta name="theme-color" content="#f6f5ef" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#111c1e" media="(prefers-color-scheme: dark)" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
   <link rel="sitemap" href="/sitemap-index.xml" />
   <script is:inline>
     // Dark mode before first paint: stored choice, else the system.
