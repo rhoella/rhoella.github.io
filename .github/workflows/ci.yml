@@ -20,6 +20,8 @@ jobs:
       # presets, run through the released engine.
       - run: npm run check:presets
       - run: npm run build
+      # Weight budgets: JS chunks, CSS, the wasm core, total dist.
+      - run: npm run check:budget
       - run: npm run check:conformance
       # Registry and documentation links must not rot.
       - run: npm run check:links

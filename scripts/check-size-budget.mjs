@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+/*
+ * check-size-budget.mjs — a weight budget for the built site: the JS
+ * chunks, the CSS, the WebAssembly core and the total dist. Fails CI
+ * when a budget is exceeded, so a regression is noticed in the PR that
+ * caused it rather than by a visitor.
+ *
+ * Budgets sit just above the current build (run `npm run build` first).
+ * Usage: node scripts/check-size-budget.mjs [--site-dir dist]
+ */
+import { readdirSync, statSync } from 'node:fs'
+import { join, relative, resolve, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { parseArgs } from 'node:util'
+
+const opts = parseArgs({ options: { 'site-dir': { type: 'string', default: 'dist' } } }).values
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const siteDir = resolve(root, opts['site-dir'])
+
+const KiB = 1024
+const MiB = 1024 * 1024
+
+function walk(dir) {
+  const out = []
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name)
+    if (statSync(full).isDirectory()) out.push(...walk(full))
+    else out.push(full)
+  }
+  return out
+}
+
+const files = walk(siteDir).map((path) => ({
+  path,
+  rel: relative(siteDir, path),
+  size: statSync(path).size,
+}))
+
+const fmt = (bytes) => `${(bytes / 1024).toFixed(1)} KiB`
+
+const BUDGETS = [
+  {
+    name: 'largest JS chunk',
+    pick: (f) => f.rel.endsWith('.js'),
+    agg: 'max',
+    limit: 160 * KiB,
+  },
+  {
+    name: 'all JS',
+    pick: (f) => f.rel.endsWith('.js'),
+    agg: 'sum',
+    limit: 300 * KiB,
+  },
+  {
+    name: 'CSS',
+    pick: (f) => f.rel.endsWith('.css'),
+    agg: 'sum',
+    limit: 64 * KiB,
+  },
+  {
+    name: 'wasm core',
+    pick: (f) => f.rel.endsWith('.wasm'),
+    agg: 'sum',
+    limit: 400 * KiB,
+  },
+  {
+    name: 'total dist',
+    pick: () => true,
+    agg: 'sum',
+    limit: 8 * MiB,
+  },
+]
+
+let failed = 0
+console.log('size budget:')
+for (const budget of BUDGETS) {
+  const picked = files.filter(budget.pick)
+  const worst = picked.reduce((a, b) => (b.size > a.size ? b : a), { rel: '', size: 0 })
+  const value = budget.agg === 'max' ? worst.size : picked.reduce((sum, f) => sum + f.size, 0)
+  const ok = value <= budget.limit
+  if (!ok) failed += 1
+  const detail = budget.agg === 'max' ? ` (${worst.rel})` : ''
+  console.log(
+    `  ${ok ? 'ok  ' : 'OVER'} ${budget.name.padEnd(18)} ${fmt(value).padStart(10)} / ${fmt(budget.limit).padStart(10)}${detail}`,
+  )
+}
+
+if (failed > 0) {
+  console.error(`\nsize budget: ${failed} budget(s) exceeded`)
+  process.exit(1)
+}
+console.log('\nsize budget: all within budget')

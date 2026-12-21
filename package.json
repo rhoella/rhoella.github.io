@@ -11,6 +11,7 @@
     "check:conformance": "node scripts/site-conformance-check.mjs",
     "check:presets": "node --experimental-strip-types scripts/check-playground-presets.mjs",
     "check:links": "node scripts/check-external-links.mjs",
+    "check:budget": "node scripts/check-size-budget.mjs",
     "og": "node scripts/make-og.mjs",
     "icons": "node scripts/make-icons.mjs",
     "emit": "node scripts/emit-newsml.mjs"
