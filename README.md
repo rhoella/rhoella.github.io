@@ -26,11 +26,14 @@ npm run dev
 npm run check             # astro check (types + diagnostics)
 npm run check:presets     # every playground preset + quickstart through the engine
 npm run check:state       # the Copy-link URL-fragment state codec
-npm run build             # build + the NewsML-G2 feed
+npm run build             # build + the NewsML-G2 feed + the search index
 npm run check:budget      # weight budgets: JS chunks, CSS, wasm, total dist
 npm run check:conformance # routes, home-page chrome, internal link integrity
 npm run check:links       # external link checker (registry and doc links)
 npm audit --omit=dev --audit-level=high
+npm run preview -- --port 4321   # then, in another shell:
+npm run check:e2e         # Chromium smoke: every sitemap page + the playground benches + search
+npm run check:a11y        # axe-core WCAG 2.0/2.1 A + AA over the key pages
 ```
 
 ## Content conventions
@@ -59,8 +62,24 @@ npm audit --omit=dev --audit-level=high
   survives a reload; *Reset* clears the draft and returns to the default
   preset. The wasm bench attaches the same `/cldr/` demo subset through
   `set_cldr_manifest` / `add_cldr_artifact` and takes its message inventory
-  from the pure `Bundle` (`src/lib/highlight.ts` and `editor.ts` are shared
-  between the pure and wasm FTL editors).
+  and attribute names from the bundle's own `message_ids()` /
+  `message_attributes()` (rhoella 0.3.60); `src/lib/highlight.ts` and
+  `editor.ts` are shared between the pure and wasm FTL editors.
+- **Search**: `scripts/build-search-index.mjs` runs after `astro build` and
+  writes `dist/search-index.json` (every page's title, description and h2/h3
+  headings with their anchor ids); the `/search` page's `SiteSearch.vue`
+  island filters it in the browser and keeps the query in `?q=`. The `/specs`
+  page keeps its scoped `SpecSearch`.
+- **FTL editor**: `src/components/FtlEditor.vue` is shared by the pure and
+  wasm benches — highlight overlay, line-number gutter (scrolled with the
+  text), sandbar marks on junk / error lines (`markedLines` from
+  `src/lib/ftl-diagnostics.ts`), Tab-indent with ⌘/Ctrl+Tab as the escape,
+  and ⌘/Ctrl+Enter emitting `run` (the benches copy the probe output).
+- **Accessibility**: `check:a11y` runs axe-core (WCAG 2.0/2.1 A + AA) on the
+  key pages; Shiki renders dual themes (`github-light-high-contrast` /
+  `github-dark-high-contrast`, switched by the `--shiki-dark` vars in
+  `global.css`); `.spec-body table` gets `tabindex="0"` from the Layout
+  script so the horizontal scroll is keyboard-reachable.
 - **CSP**: `security.csp` in `astro.config.mjs` emits a hashed
   `content-security-policy` meta tag (scripts hash-locked; `'wasm-unsafe-eval'`
   lets the WebAssembly bench instantiate the wasm core; styles allow inline

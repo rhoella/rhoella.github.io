@@ -41,6 +41,7 @@ const PAGES = [
   { slug: 'faq', kicker: 'FAQ', title: 'Questions, answered plainly', description: 'The Fluent subset, the sealed CLDR package, the number boundary, the four runtimes.' },
   { slug: 'compare', kicker: 'Comparison', title: 'Where rhoella fits', description: 'Fluent implementations, ICU MessageFormat and MessageFormat 2, CLDR libraries.' },
   { slug: 'attribution', kicker: 'Attribution', title: 'Standing on upstream shoulders', description: 'Upstream fixtures, Unicode CLDR, and the site’s tools and typefaces.' },
+  { slug: 'search', kicker: 'Search', title: 'Find a page, a heading, a term', description: 'The whole site — pages, specs, recipes and blog sections — indexed in the browser.' },
 ]
 
 const xml = (s) =>
