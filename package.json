@@ -5,12 +5,14 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/emit-newsml.mjs",
+    "build": "astro build && node scripts/emit-newsml.mjs && node scripts/build-search-index.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "check:conformance": "node scripts/site-conformance-check.mjs",
     "check:presets": "node --experimental-strip-types scripts/check-playground-presets.mjs",
     "check:state": "node --experimental-strip-types scripts/check-bench-state.mjs",
+    "check:e2e": "node scripts/check-e2e.mjs",
+    "check:a11y": "node scripts/check-a11y.mjs",
     "check:links": "node scripts/check-external-links.mjs",
     "check:budget": "node scripts/check-size-budget.mjs",
     "og": "node scripts/make-og.mjs",
@@ -31,9 +33,11 @@
     "vue": "^3.5.47"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "js-yaml": "^5.5.1",
     "marked": "^18.4.0",
     "newsmlg2": "^0.2.0",
+    "playwright": "^1.66.1",
     "sharp": "^0.35.6",
     "typescript": "^5.6.3"
   },

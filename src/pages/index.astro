@@ -348,20 +348,24 @@ const specimen = [
       <h2 class="display text-2xl sm:text-3xl">One semantic, four runtimes</h2>
       <div class="mt-10 grid gap-5 sm:grid-cols-2">
         {fleet.map((repo) => (
-          <a
-            href={repo.href}
-            class="group block rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6 hover:border-current dark:hover:border-current-dark transition-colors"
-          >
+          <div class="group rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6 hover:border-current dark:hover:border-current-dark transition-colors">
             <div class="flex items-baseline justify-between gap-4">
-              <p class="display text-xl group-hover:text-current dark:group-hover:text-current-dark transition-colors">{repo.name}</p>
+              <a href={repo.href} class="display text-xl group-hover:text-current dark:group-hover:text-current-dark transition-colors">{repo.name}</a>
               <span class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">{repo.lang}</span>
             </div>
             <p class="mt-1 font-mono text-xs text-current dark:text-current-dark">{repo.role}</p>
             <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{repo.note}</p>
-            <p class="mt-4 text-sm font-mono text-graphite dark:text-graphite-dark group-hover:text-current dark:group-hover:text-current-dark transition-colors">
-              {repo.registry.label} →
-            </p>
-          </a>
+            <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-mono">
+              <a
+                href={repo.registry.href}
+                class="text-graphite dark:text-graphite-dark hover:text-current dark:hover:text-current-dark transition-colors"
+              >{repo.registry.label} →</a>
+              <a
+                href={repo.href}
+                class="text-graphite dark:text-graphite-dark hover:text-current dark:hover:text-current-dark transition-colors"
+              >★ Star {repo.name} on GitHub</a>
+            </div>
+          </div>
         ))}
       </div>
     </div>

@@ -1,0 +1,24 @@
+---
+import Layout from '../layouts/Layout.astro'
+import SiteSearch from '../islands/SiteSearch.vue'
+---
+
+<Layout
+  title="Search — Rhoella"
+  description="Search the Rhoella site: the guide, the recipes, MessageFormat 2, the specifications, the blog and the versions — indexed in the browser, no tracking."
+  ogImage="/og/search.png"
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Search</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">Find a page, a heading, a term.</h1>
+    <p class="mt-5 text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      Every page, specification section, recipe heading and blog section
+      is indexed into one file at build time and searched in the
+      browser — no server, no tracking. The query lives in the address
+      bar, so a search is a link you can share.
+    </p>
+    <div class="mt-8">
+      <SiteSearch client:load />
+    </div>
+  </section>
+</Layout>

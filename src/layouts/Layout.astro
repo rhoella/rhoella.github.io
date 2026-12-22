@@ -117,7 +117,17 @@ const jsonLd = jsonLdOverride ?? defaultJsonLd
         pre.appendChild(button)
       })
     }
-    document.addEventListener('astro:page-load', addCopyButtons)
+    // Spec tables scroll horizontally; give them a tab stop so keyboard
+    // users can scroll them too (axe scrollable-region-focusable).
+    function markScrollableTables() {
+      document.querySelectorAll<HTMLTableElement>('.spec-body table').forEach((table) => {
+        if (!table.hasAttribute('tabindex')) table.setAttribute('tabindex', '0')
+      })
+    }
+    document.addEventListener('astro:page-load', () => {
+      addCopyButtons()
+      markScrollableTables()
+    })
   </script>
 </body>
 </html>

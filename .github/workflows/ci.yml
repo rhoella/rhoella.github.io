@@ -29,3 +29,14 @@ jobs:
       - run: npm run check:links
       # Fail on high/critical advisories in the production dependency tree.
       - run: npm audit --omit=dev --audit-level=high
+      # The browser smoke and the axe accessibility rules over the built
+      # site, served by astro preview (daemon) on port 4321.
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Browser smoke + accessibility
+        run: |
+          npm run preview -- --port 4321
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:4321/ && break; sleep 1; done
+          npm run check:e2e
+          npm run check:a11y
+          npx astro preview stop || true

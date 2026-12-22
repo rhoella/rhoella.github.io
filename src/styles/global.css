@@ -207,11 +207,21 @@ code, pre, .font-mono { font-family: var(--font-mono); }
   background: var(--color-chalk);
   color: var(--color-graphite);
   cursor: pointer;
-  opacity: 0.85;
 }
 .code-copy:hover { color: var(--color-current); border-color: var(--color-current); }
 .dark .code-copy { background: var(--color-chalk-dark); border-color: var(--color-rule-dark); color: var(--color-graphite-dark); }
 .dark .code-copy:hover { color: var(--color-current-dark); border-color: var(--color-current-dark); }
+
+/* Dual Shiki themes: the light tokens are the inline defaults; under
+   html.dark the --shiki-dark variables emitted beside them take over. */
+.dark .astro-code,
+.dark .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+  text-decoration: var(--shiki-dark-text-decoration) !important;
+}
 
 /* Visible focus ring for keyboard navigation. */
 :where(a, button, select, input, textarea, summary):focus-visible {

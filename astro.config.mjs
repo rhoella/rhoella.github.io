@@ -7,6 +7,13 @@ export default defineConfig({
   site: 'https://www.rhoella.org',
   integrations: [vue(), sitemap()],
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
+  markdown: {
+    // Dual Shiki themes: light tokens in the light scheme, dark tokens
+    // under html.dark (switched in global.css via the --shiki-* vars).
+    shikiConfig: {
+      themes: { light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' },
+    },
+  },
   security: {
     csp: {
       // Scripts stay hash-locked ('self' + Astro's inline-script hashes);

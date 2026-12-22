@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
+import FtlEditor from '../components/FtlEditor.vue'
 import { Bundle } from '../lib/rhoella-engine'
 import type { Message } from '../lib/rhoella-engine'
 import { BENCH_PRESETS } from '../lib/bench-presets'
@@ -7,8 +8,9 @@ import type { BenchPreset } from '../lib/bench-presets'
 import { MF2_PRESETS } from '../lib/mf2-presets'
 import type { Mf2Preset } from '../lib/mf2-presets'
 import { demoCldrFiles } from '../lib/cldr-demo'
-import { FALLBACK_RE, highlightFtl } from '../lib/highlight'
-import { handleEditorTab, syncEditorScroll } from '../lib/editor'
+import { FALLBACK_RE } from '../lib/highlight'
+import { downloadText } from '../lib/editor'
+import { declaredEntries as scanDeclaredEntries } from '../lib/ftl-diagnostics'
 import { clearDraft, readDraft, readHashState, setHashState, writeDraft } from '../lib/share-state'
 
 /*
@@ -154,7 +156,23 @@ const argsKeys = computed(() => {
   return map ? new Set(Object.keys(map)) : null
 })
 
-const highlightHtml = computed(() => highlightFtl(fluentSource.value, catalog.value, argsKeys.value))
+/** Gutter marks: declared entries the pure catalog does not carry (junk)
+ * and rows whose resolution raised. */
+const markedLines = computed(() => {
+  const marks = new Set<number>()
+  const declared = scanDeclaredEntries(fluentSource.value)
+  for (const d of declared) {
+    if (pureBundle.value && !pureBundle.value.messages.has(d.id)) marks.add(d.line)
+  }
+  const lineOf = new Map(declared.map((d) => [d.id, d.line]))
+  for (const r of fluentState.value.rows) {
+    if (r.error !== null) {
+      const line = lineOf.get(r.id)
+      if (line !== undefined) marks.add(line)
+    }
+  }
+  return marks
+})
 
 // ------------------------------------------------------------- wasm engine
 
@@ -236,17 +254,20 @@ const mf2State = computed<{ text: string | null; error: string | null }>(() => {
 
 // -------------------------------------------------------------- editing
 
-const hlPane = ref<HTMLPreElement | null>(null)
-const taPane = ref<HTMLTextAreaElement | null>(null)
+const fileInput = ref<HTMLInputElement | null>(null)
 
-function syncScroll(): void {
-  syncEditorScroll(hlPane.value, taPane.value)
+function openFile(): void {
+  fileInput.value?.click()
 }
 
-function onEditorKeydown(e: KeyboardEvent): void {
-  handleEditorTab(e, (next) => {
-    fluentSource.value = next
-  })
+async function onFileChosen(event: Event): Promise<void> {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+  fluentSource.value = await file.text()
+  fluentPresetId.value = ''
+  attribute.value = ''
 }
 
 function selectRow(id: string, attr?: string): void {
@@ -388,6 +409,11 @@ async function copyOutput(): Promise<void> {
   }
 }
 
+function downloadOutput(): void {
+  if (!outputText.value) return
+  downloadText('rhoella-wasm-output.txt', outputText.value)
+}
+
 function resetBench(): void {
   clearDraft(DRAFT_KEY)
   format.value = 'fluent'
@@ -476,8 +502,11 @@ function newBlank(): void {
         <div class="flex flex-wrap items-center gap-2" data-testid="bench-actions">
           <button type="button" class="bench-action" data-testid="copy-link" @click="copyLink">{{ copyFlash === 'link' ? 'Link copied' : 'Copy link' }}</button>
           <button type="button" class="bench-action" data-testid="copy-output" :disabled="!outputText" @click="copyOutput">{{ copyFlash === 'output' ? 'Copied' : 'Copy output' }}</button>
+          <button type="button" class="bench-action" data-testid="download-output" :disabled="!outputText" @click="downloadOutput">Download output</button>
           <button type="button" class="bench-action" data-testid="reset" @click="resetBench">Reset</button>
           <button type="button" class="bench-action" data-testid="new-blank" @click="newBlank">New blank</button>
+          <button type="button" class="bench-action" data-testid="open-file" @click="openFile">Open file…</button>
+          <input ref="fileInput" type="file" accept=".ftl,.txt,text/plain" class="hidden" data-testid="file-input" @change="onFileChosen" />
         </div>
       </div>
       <p v-if="activePresetDescription" class="mt-2 text-sm text-graphite dark:text-graphite-dark leading-relaxed">
@@ -490,29 +519,18 @@ function newBlank(): void {
             <span class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">
               {{ format === 'fluent' ? 'FTL resource' : 'MF2 message' }}
             </span>
-            <div
+            <FtlEditor
               v-if="format === 'fluent'"
-              class="relative ftl mt-2 h-[18rem] overflow-hidden"
-              data-testid="wasm-editor"
-            >
-              <pre
-                ref="hlPane"
-                aria-hidden="true"
-                class="absolute inset-0 p-4 overflow-hidden whitespace-pre pointer-events-none text-[0.8125rem] leading-[1.7] [tab-size:2]"
-                v-html="highlightHtml"
-              ></pre>
-              <textarea
-                ref="taPane"
-                v-model="fluentSource"
-                spellcheck="false"
-                wrap="off"
-                aria-label="FTL resource source"
-                class="absolute inset-0 p-4 overflow-auto whitespace-pre bg-transparent text-transparent caret-current dark:caret-current-dark outline-none resize-none text-[0.8125rem] leading-[1.7] [tab-size:2]"
-                data-testid="wasm-fluent-source"
-                @scroll="syncScroll"
-                @keydown="onEditorKeydown"
-              ></textarea>
-            </div>
+              v-model="fluentSource"
+              :catalog="catalog"
+              :keys="argsKeys"
+              label="FTL resource source"
+              testid="wasm-fluent-source"
+              editor-testid="wasm-editor"
+              height="h-[18rem]"
+              :marked-lines="markedLines"
+              @run="copyOutput"
+            />
             <textarea
               v-else
               v-model="mf2Source"

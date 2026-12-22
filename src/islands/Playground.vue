@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
+import FtlEditor from '../components/FtlEditor.vue'
 import { Bundle, FluentError } from '../lib/rhoella-engine'
 import type { Message } from '../lib/rhoella-engine'
 import { BENCH_PRESETS } from '../lib/bench-presets'
 import type { BenchPreset } from '../lib/bench-presets'
 import { cldrDemoReady } from '../lib/cldr-demo'
-import { FALLBACK_RE, highlightFtl } from '../lib/highlight'
-import { handleEditorTab, syncEditorScroll } from '../lib/editor'
+import { FALLBACK_RE } from '../lib/highlight'
+import { downloadText } from '../lib/editor'
+import { declaredEntries as scanDeclaredEntries } from '../lib/ftl-diagnostics'
 import { clearDraft, readDraft, readHashState, setHashState, writeDraft } from '../lib/share-state'
 
 /*
@@ -153,28 +155,28 @@ function selectRow(id: string, attr?: string): void {
 
 // ---------------------------------------------------------- diagnostics
 
-/** The engine's own entry-line shape; the parser applies it to every line. */
-const ID_LINE = /^(-?[A-Za-z][A-Za-z0-9_-]*)[ \t]*=[ \t]?(.*)$/
-
-const declaredEntries = computed(() => {
-  const out: { id: string; line: number; text: string }[] = []
-  const seen = new Set<string>()
-  const lines = source.value.split('\n')
-  for (let i = 0; i < lines.length; i++) {
-    const m = ID_LINE.exec(lines[i] ?? '')
-    if (m && !seen.has(m[1]!)) {
-      seen.add(m[1]!)
-      out.push({ id: m[1]!, line: i + 1, text: (lines[i] ?? '').trim() })
-    }
-  }
-  return out
-})
+const declaredEntries = computed(() => scanDeclaredEntries(source.value))
 
 /** Entries the parser dropped as Junk: declared, but absent from the catalog. */
 const junkEntries = computed(() => {
   const b = bundle.value
   if (!b) return []
   return declaredEntries.value.filter((d) => !b.messages.has(d.id))
+})
+
+/** Gutter marks: the lines whose declared entry was dropped as junk, and
+ * the lines whose message resolution raised. */
+const markedLines = computed(() => {
+  const marks = new Set<number>()
+  for (const j of junkEntries.value) marks.add(j.line)
+  const lineOf = new Map(declaredEntries.value.map((d) => [d.id, d.line]))
+  for (const r of rows.value) {
+    if (r.error !== null) {
+      const line = lineOf.get(r.id)
+      if (line !== undefined) marks.add(line)
+    }
+  }
+  return marks
 })
 
 // ---------------------------------------------------------- highlighter
@@ -189,21 +191,22 @@ const argsKeys = computed(() => (args.value ? new Set(Object.keys(args.value)) :
 
 const TRUNCATE = 300
 
-const highlightHtml = computed(() => highlightFtl(source.value, catalog.value, argsKeys.value))
-
 // -------------------------------------------------------------- editing
 
-const hlPane = ref<HTMLPreElement | null>(null)
-const taPane = ref<HTMLTextAreaElement | null>(null)
+const fileInput = ref<HTMLInputElement | null>(null)
 
-function syncScroll(): void {
-  syncEditorScroll(hlPane.value, taPane.value)
+function openFile(): void {
+  fileInput.value?.click()
 }
 
-function onEditorKeydown(e: KeyboardEvent): void {
-  handleEditorTab(e, (next) => {
-    source.value = next
-  })
+async function onFileChosen(event: Event): Promise<void> {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+  source.value = await file.text()
+  presetId.value = ''
+  attribute.value = ''
 }
 
 // ---------------------------------------------------- state, drafts, links
@@ -310,6 +313,11 @@ async function copyOutput(): Promise<void> {
   }
 }
 
+function downloadOutput(): void {
+  if (!outputText.value) return
+  downloadText('rhoella-output.txt', outputText.value)
+}
+
 function loadPreset(p: BenchPreset): void {
   presetId.value = p.id
   source.value = typeof p.source === 'function' ? p.source() : p.source
@@ -352,8 +360,11 @@ function newBlank(): void {
       <div class="flex flex-wrap items-center gap-2" data-testid="bench-actions">
         <button type="button" class="bench-action" data-testid="copy-link" @click="copyLink">{{ copyFlash === 'link' ? 'Link copied' : 'Copy link' }}</button>
         <button type="button" class="bench-action" data-testid="copy-output" :disabled="!outputText" @click="copyOutput">{{ copyFlash === 'output' ? 'Copied' : 'Copy output' }}</button>
+        <button type="button" class="bench-action" data-testid="download-output" :disabled="!outputText" @click="downloadOutput">Download output</button>
         <button type="button" class="bench-action" data-testid="reset" @click="resetBench">Reset</button>
         <button type="button" class="bench-action" data-testid="new-blank" @click="newBlank">New blank</button>
+        <button type="button" class="bench-action" data-testid="open-file" @click="openFile">Open file…</button>
+        <input ref="fileInput" type="file" accept=".ftl,.txt,text/plain" class="hidden" data-testid="file-input" @change="onFileChosen" />
       </div>
     </div>
     <p v-if="activePreset" class="mt-2 text-sm text-graphite dark:text-graphite-dark leading-relaxed">
@@ -366,24 +377,15 @@ function newBlank(): void {
         <div>
           <label class="block">
             <span class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">FTL resource</span>
-            <div class="relative ftl mt-2 h-[26rem] overflow-hidden" data-testid="editor">
-              <pre
-                ref="hlPane"
-                aria-hidden="true"
-                class="absolute inset-0 p-4 overflow-hidden whitespace-pre pointer-events-none text-[0.8125rem] leading-[1.7] [tab-size:2]"
-                v-html="highlightHtml"
-              ></pre>
-              <textarea
-                ref="taPane"
-                v-model="source"
-                spellcheck="false"
-                wrap="off"
-                aria-label="FTL resource source"
-                class="absolute inset-0 p-4 overflow-auto whitespace-pre bg-transparent text-transparent caret-current dark:caret-current-dark outline-none resize-none text-[0.8125rem] leading-[1.7] [tab-size:2]"
-                @scroll="syncScroll"
-                @keydown="onEditorKeydown"
-              ></textarea>
-            </div>
+            <FtlEditor
+              v-model="source"
+              :catalog="catalog"
+              :keys="argsKeys"
+              label="FTL resource source"
+              editor-testid="editor"
+              :marked-lines="markedLines"
+              @run="copyOutput"
+            />
           </label>
           <p class="mt-2 text-xs text-graphite dark:text-graphite-dark leading-relaxed">
             The parser is total, which means it never raises on a
@@ -392,8 +394,10 @@ function newBlank(): void {
             the diagnostics panel reports which declared entries the
             parser dropped. In the highlight view the current carries a
             resolving placeable, the sandbar marks a construct the engine
-            will fall back on, and graphite carries comments.
-            Tab inserts two spaces — ⌘/Ctrl+Tab moves focus out.
+            will fall back on, and graphite carries comments; the gutter
+            marks in sandbar the lines whose entry was dropped or whose
+            resolution raised. Tab inserts two spaces — ⌘/Ctrl+Tab moves
+            focus out, and ⌘/Ctrl+Enter copies the probe output.
           </p>
         </div>
 
