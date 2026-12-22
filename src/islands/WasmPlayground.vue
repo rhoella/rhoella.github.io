@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import FtlEditor from '../components/FtlEditor.vue'
-import { Bundle } from '../lib/rhoella-engine'
-import type { Message } from '../lib/rhoella-engine'
 import { BENCH_PRESETS } from '../lib/bench-presets'
 import type { BenchPreset } from '../lib/bench-presets'
 import { MF2_PRESETS } from '../lib/mf2-presets'
@@ -20,14 +18,16 @@ import { clearDraft, readDraft, readHashState, setHashState, writeDraft } from '
  * mount; the source is the same engine the native bindings call. The sealed
  * CLDR demo subset is attached through set_cldr_manifest / add_cldr_artifact,
  * so numeric plural selects and MF2 :number format against the same data the
- * pure benches use. Message ids and attributes come from the pure Bundle
- * (rhoella/browser), never a regex scrape.
+ * pure benches use. The message inventory — ids and attribute names — is the
+ * bundle's own (WasmBundle.message_ids() / message_attributes()).
  */
 
 interface WasmBundle {
   add_resource(source: string): void
   format(id: string, attribute?: string | null, vars?: Record<string, string> | null): string | undefined
   has_message(id: string): boolean
+  message_ids(): string[]
+  message_attributes(id: string): string[]
   errors(): Array<{ type?: string; desc?: string }>
   free(): void
 }
@@ -114,67 +114,17 @@ const varsParse = computed<{ map: Record<string, string> | null; error: string |
   }
 })
 
-// ------------------------------------------- message inventory (pure core)
-
-/** The pure engine supplies the catalog inventory — ids and attributes —
- * for the pickers and the highlighter; the wasm bundle does the formatting. */
-const pureBundle = computed<Bundle | null>(() => {
-  try {
-    return new Bundle().addResource(fluentSource.value)
-  } catch {
-    return null
-  }
-})
-
-const pureMessages = computed<Message[]>(() =>
-  pureBundle.value ? [...pureBundle.value.messages.values()] : [])
-
-const messageOptions = computed(() => ({
-  messages: pureMessages.value.filter((m) => !m.id.startsWith('-')),
-  terms: pureMessages.value.filter((m) => m.id.startsWith('-')),
-}))
-
-const attributeOptions = computed(() => {
-  const m = pureBundle.value?.messages.get(messageId.value)
-  return m ? Object.keys(m.attributes) : []
-})
-
-watch(pureMessages, (list) => {
-  const ids = list.map((m) => m.id)
-  if (!ids.includes(messageId.value)) messageId.value = ids[0] ?? ''
-  if (!attributeOptions.value.includes(attribute.value)) attribute.value = ''
-})
-
-const catalog = computed(() => {
-  const map = new Map<string, Set<string>>()
-  for (const m of pureMessages.value) map.set(m.id, new Set(Object.keys(m.attributes)))
-  return map
-})
-
 const argsKeys = computed(() => {
   const map = varsParse.value.map
   return map ? new Set(Object.keys(map)) : null
 })
 
-/** Gutter marks: declared entries the pure catalog does not carry (junk)
- * and rows whose resolution raised. */
-const markedLines = computed(() => {
-  const marks = new Set<number>()
-  const declared = scanDeclaredEntries(fluentSource.value)
-  for (const d of declared) {
-    if (pureBundle.value && !pureBundle.value.messages.has(d.id)) marks.add(d.line)
-  }
-  const lineOf = new Map(declared.map((d) => [d.id, d.line]))
-  for (const r of fluentState.value.rows) {
-    if (r.error !== null) {
-      const line = lineOf.get(r.id)
-      if (line !== undefined) marks.add(line)
-    }
-  }
-  return marks
-})
-
 // ------------------------------------------------------------- wasm engine
+
+interface FluentMessage {
+  id: string
+  attributes: string[]
+}
 
 interface FluentRow {
   id: string
@@ -190,6 +140,7 @@ interface ProbeState {
 }
 
 interface FluentState {
+  messages: FluentMessage[]
   rows: FluentRow[]
   diagnostics: Array<{ type: string; desc: string }>
   probe: ProbeState
@@ -199,33 +150,36 @@ interface FluentState {
 const fluentState = computed<FluentState>(() => {
   const mod = wasm.value
   const vars = varsParse.value.map
-  if (!mod || vars === null) return { rows: [], diagnostics: [], probe: {}, fatal: null }
+  if (!mod || vars === null) return { messages: [], rows: [], diagnostics: [], probe: {}, fatal: null }
 
   let bundle: WasmBundle
   try {
     bundle = new mod.WasmBundle(locale.value || undefined)
     bundle.add_resource(fluentSource.value)
   } catch (e) {
-    return { rows: [], diagnostics: [], probe: {}, fatal: e instanceof Error ? e.message : String(e) }
+    return { messages: [], rows: [], diagnostics: [], probe: {}, fatal: e instanceof Error ? e.message : String(e) }
   }
   try {
+    const messages: FluentMessage[] = bundle.message_ids().map((id) => ({
+      id: String(id),
+      attributes: bundle.message_attributes(String(id)).map((a) => String(a)),
+    }))
     const diagnostics = bundle
       .errors()
       .map((r) => ({ type: String(r.type ?? ''), desc: String(r.desc ?? '') }))
-    const rows: FluentRow[] = pureMessages.value
-      .filter((m) => bundle.has_message(m.id))
+    const rows: FluentRow[] = messages
+      .filter((m) => !m.id.startsWith('-') && bundle.has_message(m.id))
       .map((m) => {
-        const attrs = Object.keys(m.attributes)
         try {
-          return { id: m.id, attrs, text: bundle.format(m.id, null, vars) ?? null, error: null }
+          return { id: m.id, attrs: m.attributes, text: bundle.format(m.id, null, vars) ?? null, error: null }
         } catch (e) {
-          return { id: m.id, attrs, text: null, error: e instanceof Error ? e.message : String(e) }
+          return { id: m.id, attrs: m.attributes, text: null, error: e instanceof Error ? e.message : String(e) }
         }
       })
     let probe: ProbeState = {}
     if (messageId.value) {
-      const m = pureBundle.value?.messages.get(messageId.value)
-      const attr = attribute.value && m?.attributes[attribute.value] ? attribute.value : null
+      const m = messages.find((x) => x.id === messageId.value)
+      const attr = attribute.value && m?.attributes.includes(attribute.value) ? attribute.value : null
       try {
         const text = bundle.format(messageId.value, attr, vars)
         probe = text === undefined || text === null
@@ -235,10 +189,57 @@ const fluentState = computed<FluentState>(() => {
         probe = { error: e instanceof Error ? e.message : String(e) }
       }
     }
-    return { rows, diagnostics, probe, fatal: null }
+    return { messages, rows, diagnostics, probe, fatal: null }
   } finally {
     bundle.free()
   }
+})
+
+// ------------------------------------------------------- catalog inventory
+
+/** The pickers, the highlighter and the gutter marks read the bundle's
+ * own inventory — WasmBundle.message_ids() / message_attributes(). */
+const fluentMessages = computed(() => fluentState.value.messages)
+
+const messageOptions = computed(() => ({
+  messages: fluentMessages.value.filter((m) => !m.id.startsWith('-')),
+  terms: fluentMessages.value.filter((m) => m.id.startsWith('-')),
+}))
+
+const attributeOptions = computed(() => {
+  const m = fluentMessages.value.find((x) => x.id === messageId.value)
+  return m ? m.attributes : []
+})
+
+watch(fluentMessages, (list) => {
+  const ids = list.map((m) => m.id)
+  if (!ids.includes(messageId.value)) messageId.value = ids[0] ?? ''
+  if (!attributeOptions.value.includes(attribute.value)) attribute.value = ''
+})
+
+const catalog = computed(() => {
+  const map = new Map<string, Set<string>>()
+  for (const m of fluentMessages.value) map.set(m.id, new Set(m.attributes))
+  return map
+})
+
+/** Gutter marks: declared entries the bundle's catalog does not carry
+ * (junk) and rows whose resolution raised. */
+const markedLines = computed(() => {
+  const marks = new Set<number>()
+  const declared = scanDeclaredEntries(fluentSource.value)
+  const known = new Set(fluentMessages.value.map((m) => m.id))
+  for (const d of declared) {
+    if (!known.has(d.id)) marks.add(d.line)
+  }
+  const lineOf = new Map(declared.map((d) => [d.id, d.line]))
+  for (const r of fluentState.value.rows) {
+    if (r.error !== null) {
+      const line = lineOf.get(r.id)
+      if (line !== undefined) marks.add(line)
+    }
+  }
+  return marks
 })
 
 const mf2State = computed<{ text: string | null; error: string | null }>(() => {

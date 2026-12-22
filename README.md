@@ -62,8 +62,9 @@ npm run check:a11y        # axe-core WCAG 2.0/2.1 A + AA over the key pages
   survives a reload; *Reset* clears the draft and returns to the default
   preset. The wasm bench attaches the same `/cldr/` demo subset through
   `set_cldr_manifest` / `add_cldr_artifact` and takes its message inventory
-  from the pure `Bundle` (`src/lib/highlight.ts` and `editor.ts` are shared
-  between the pure and wasm FTL editors).
+  and attribute names from the bundle's own `message_ids()` /
+  `message_attributes()` (rhoella 0.3.60); `src/lib/highlight.ts` and
+  `editor.ts` are shared between the pure and wasm FTL editors.
 - **Search**: `scripts/build-search-index.mjs` runs after `astro build` and
   writes `dist/search-index.json` (every page's title, description and h2/h3
   headings with their anchor ids); the `/search` page's `SiteSearch.vue`
