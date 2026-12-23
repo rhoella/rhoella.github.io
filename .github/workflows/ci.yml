@@ -16,6 +16,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      # The specs under /specs are synced copies of the rhoella gem's
+      # docs/*.md: drift fails here (rhoella.github.io#108).
+      - name: The specs match the rhoella gem docs
+        run: |
+          set -euo pipefail
+          for f in src/content/specs/*.md; do
+            curl -fsSL "https://raw.githubusercontent.com/rhoella/rhoella/main/docs/$(basename "$f")" | diff -u - "$f"
+          done
       # Every playground preset, the quickstart resource and the MF2
       # presets, run through the released engine.
       - run: npm run check:presets
