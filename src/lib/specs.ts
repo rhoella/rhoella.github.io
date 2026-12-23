@@ -1,5 +1,5 @@
 /*
- * The specification suite: the metadata for the nine normative
+ * The specification suite: the metadata for the eleven normative
  * contracts rendered under /specs/<slug>/ (synced from the rhoella
  * gem's docs/). Titles, word counts, the covers summary and the issue
  * that landed each contract live here; the markdown lives in
@@ -15,6 +15,22 @@ export interface SpecMeta {
 }
 
 export const SPECS: SpecMeta[] = [
+  {
+    slug: 'native-engine',
+    file: 'native-engine.md',
+    title: 'The native engine',
+    words: '896',
+    covers: 'the magnus extension: load order and the Native.available?/active?/engine fallback, the platform gems (lib/rhoella/<major.minor>/rhoella_native.*, RUBY_CC_VERSION and the 4.1 dock image, the 4.1 preview1 ABI caveat, the built-gem assertion), the stable-API compiled fallback, the data-directory seeding seam, and the Ractor contract.',
+    issue: null,
+  },
+  {
+    slug: 'cli',
+    file: 'cli.md',
+    title: 'The rhoella command line',
+    words: '269',
+    covers: 'the rhoella executable: lint, validate (--locale, --cldr), cldr verify and cldr locales, version and help; exit codes; package resolution.',
+    issue: 'rhoella#267',
+  },
   {
     slug: 'fluent-engine',
     file: 'fluent-engine.md',
