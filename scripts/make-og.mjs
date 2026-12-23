@@ -34,7 +34,7 @@ const PAGES = [
   { slug: 'mf2', kicker: 'Formats · MessageFormat 2', title: 'MessageFormat 2, in five minutes', description: 'Simple messages, literals and escapes, .input and .local, functions, fallbacks, errors.' },
   { slug: 'playground', kicker: 'Playground', title: 'The river, live', description: 'FTL, MessageFormat 2, the CST inspector, the CLDR locale API and the wasm core.' },
   { slug: 'recipes', kicker: 'Recipes', title: 'Short answers, run by the engine', description: 'Plurals, lists, dates, units, currencies, locale tags — each output computed at build time.' },
-  { slug: 'specs', kicker: 'Specifications', title: 'The contracts, rendered', description: 'Nine normative technical contracts, searchable and anchored.' },
+  { slug: 'specs', kicker: 'Specifications', title: 'The contracts, rendered', description: 'Eleven normative technical contracts, searchable and anchored.' },
   { slug: 'versions', kicker: 'Versions', title: 'The shipped fleet', description: 'Every leg’s current version, what it carries, and the release process.' },
   { slug: 'blog', kicker: 'Blog', title: 'Releases and notes from the rhoella fleet', description: 'Announcements, waves and the road behind the engine.' },
   { slug: 'about', kicker: 'About', title: 'ῥοία, rhoia — the flow', description: 'Where the name comes from, and how four runtimes keep one semantic.' },
@@ -171,6 +171,8 @@ const SPEC_CARDS = [
   { slug: 'spec-dates', title: 'Calendars, date patterns, relative dates', description: 'Calendar symbols, date patterns, intervals, relative dates and time zones.' },
   { slug: 'spec-locale-surfaces', title: 'Display names, lists, delimiters', description: 'Display names, list-pair composition and the delimiters family.' },
   { slug: 'spec-punctuation-profile', title: 'Punctuation profiles', description: 'The construct grammar, the role vocabulary and the provenance tiers.' },
+  { slug: 'spec-native-engine', title: 'The native engine', description: 'The magnus extension, the platform gems, the stable-API fallback and Ractors.' },
+  { slug: 'spec-cli', title: 'The rhoella command line', description: 'lint, validate, cldr verify and locales, version and help — exit codes and resolution.' },
 ]
 
 const cards = [
