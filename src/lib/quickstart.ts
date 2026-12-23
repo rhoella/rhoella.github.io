@@ -27,7 +27,7 @@ export const RUNTIMES: RuntimeQuickstart[] = [
     label: 'Ruby',
     install: 'gem install rhoella',
     cldrInstall: 'gem install rhoella-cldr',
-    note: 'The reference implementation and the arbiter that generates the conformance vectors.',
+    note: 'The reference implementation and the arbiter that generates the conformance vectors. Precompiled platform gems carry the native extension for Ruby 3.2–4.1 (the 4.1 binary is the 4.1.0-preview1 ABI; it loads on 4.1.0-preview1 and falls back to the reference engine on other 4.1 prereleases); the reference engine is always the fallback.',
     code: `require "rhoella"
 
 bundle = Rhoella::Bundle.new
