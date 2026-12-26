@@ -19,7 +19,7 @@ export const SPECS: SpecMeta[] = [
     slug: 'native-engine',
     file: 'native-engine.md',
     title: 'The native engine',
-    words: '1,485',
+    words: '1,489',
     covers: 'the magnus extension: load order and the Native.available?/active?/engine fallback, the platform gems (lib/rhoella/<major.minor>/rhoella_native.*, RUBY_CC_VERSION and the cross image built from docker/ — the official rake-compiler-dock 1.13.0 image (Ruby 4.1.0 final) plus the rb-sys Rust layer — the released-Ruby ABI-check note, the -linux-gnu / -linux-musl platform tagging, the built-gem assertion), the stable-API compiled fallback, the data-directory seeding seam, the Context architecture (Rhoella::Data shares the read-only artifacts by identity; Rhoella::Context owns the per-Ractor state; the no-setup worker contract, the eager-loaded worker constants (Ruby < 3.4), the main-only configuration guard, the explicit context: seam and the fresh-process 133-probe Ractor conformance spec) and the Ractor contract.',
     issue: null,
   },
