@@ -4,7 +4,7 @@ import { getCollection, render } from 'astro:content'
 
 /*
  * One post at /blog/<date>-<slug> — the canonical the NewsML-G2 feed
- * publishes (<base>/<postsPath>/<date>-<slug>), so this route's shape is
+ * publishes (<base>/<postsPath>/<date>-<slug>/), so this route's shape is
  * part of the feed contract, not only the site's.
  */
 export async function getStaticPaths() {
