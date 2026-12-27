@@ -220,9 +220,10 @@ pip install rhoella        # Python — pure core, native when built
 Add the optional sealed data package (`rhoella-cldr` on the same
 registries) and the locale surfaces resolve; without it, core Fluent
 resolution still works and the locale functions raise the named
-install hint. Current published versions are 0.3.10 on RubyGems, 0.3.8
+install hint. At publication the versions were 0.3.10 on RubyGems, 0.3.8
 on crates.io and npm, and 0.3.7 on PyPI, with rhoella-cldr at 0.2.7 —
-all BSD-2-Clause, all published platforms-first. The release
+all BSD-2-Clause, all published platforms-first; the [versions page](/versions/)
+carries the current matrix. The release
 discipline behind those numbers is part of the engine's contract with
 its embedders: a version that appears in a registry has its platform
 builds behind it, the publish path runs on trusted publishing, and a
@@ -236,6 +237,81 @@ clause-count = { NUMBER($n) ->
  *[other] Clauses { $n }
 }
 ```
+
+## A first catalog
+
+The shortest way to see the whole contract is a two-message catalog.
+This is the resource the site's [get-started page](/start/) runs — its
+outputs are computed by the engine at build time, not transcribed:
+
+```ftl
+hello = Hello, { $name }!
+welcome = Welcome to { -brand }.
+-brand = Rhoella
+  .tagline = the flow engine
+```
+
+Formatting `hello` with `name` set to `Ada` returns `Hello, Ada!` from
+the Ruby reference, and the same two calls return the same strings from
+`new Bundle()` in TypeScript, `Bundle()` in Python, and `Bundle::new` in
+Rust:
+
+```ruby
+require "rhoella"
+
+bundle = Rhoella::Bundle.new
+bundle.add_resource(<<~FTL)
+  hello = Hello, { $name }!
+  welcome = Welcome to { -brand }.
+  -brand = Rhoella
+    .tagline = the flow engine
+FTL
+
+bundle.format("hello", { "name" => "Ada" })   # => "Hello, Ada!"
+bundle.format("welcome")                       # => "Welcome to Rhoella."
+```
+
+Two things in that snippet are the engine's character in miniature. The
+second call takes no argument at all: `welcome` refers to the term
+`-brand`, and the term resolves inside the message, so a brand name is
+written once and every message that cites it agrees — the same
+discipline a standard's boilerplate needs. And in the first call
+`{ $name }` is a placeable, which the engine wraps in the isolation
+characters the Fluent specification prescribes: invisible in the
+output, load-bearing wherever a line mixes left-to-right and
+right-to-left script. The [guide](/guide) walks the syntax through
+seven lessons, each one a resource, a format call, and the output the
+call returns.
+
+## Status, honestly stated
+
+The engine is small on purpose, and its boundaries are part of the
+contract rather than a gap in it. Four of them matter to an adopter.
+
+**Numbers do not render here.** Rhoella owns the localization
+*configuration* for numbers — the CLDR symbols, patterns, and grouping
+sizes a locale declares — and hands them to a renderer; the arithmetic
+and the publication conventions live in
+[plurimath](https://rubygems.org/gems/plurimath). Wherever a sealed
+pattern carries `{0}` or `{1}`, filling the placeholder is the host's
+job.
+
+**Punctuation is configuration, not an algorithm.** A profile says which
+marks a written language uses for each construct and where the
+terminator goes; rhoella holds no punctuation algorithm and never
+rewrites an author's prose. The renderer realizes the text.
+
+**The locale data is optional, and its absence is loud.** Without
+`rhoella-cldr`, core Fluent resolution — messages, variables, `NUMBER`,
+exact-string selects — works untouched, and the first locale-surface
+call raises a named error that says what to install. A locale the
+package lacks answers `nil` through the subtag ladder; a broken package,
+a checksum mismatch, or an unknown variant raises. Nothing falls back to
+English.
+
+**A spellout rule the evaluator does not implement raises.** The RBNF
+subset renders the baked rule shapes and fails loudly on anything else,
+rather than approximating a number in a way no reader would notice.
 
 Source, issues, and the conformance vectors live in the
 [rhoella organization](https://github.com/rhoella); the shipped
