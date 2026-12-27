@@ -1,0 +1,85 @@
+---
+import Layout from '../layouts/Layout.astro'
+import { BENCHMARKS } from '../lib/benchmarks'
+---
+
+<Layout
+  title="Benchmarks — Rhoella"
+  description="Head-to-head benchmarks of the rhoella Rust core against fluent-rs, the reference Fluent implementation: parse into a bundle, format variables, plurals and terms, and cold start — the measured numbers, the method and the command to reproduce them."
+  ogImage="/og/compare.png"
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Benchmarks</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">Measured, <span class="text-current dark:text-current-dark">not claimed</span>.</h1>
+    <p class="mt-5 max-w-3xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      The same Fluent sources through the rhoella core and through
+      <a href="https://github.com/projectfluent/fluent-rs" class="text-current dark:text-current-dark hover:underline">fluent-rs</a>,
+      the reference implementation — the numbers below are what the harness
+      printed, including the one place rhoella loses. The harness is in the
+      repository and the command is on this page.
+    </p>
+
+    <div class="mt-12 grid gap-5 lg:grid-cols-3">
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6 lg:col-span-2">
+        <h2 class="display text-xl">rhoella vs fluent-rs</h2>
+        <p class="mt-1 font-mono text-xs text-graphite dark:text-graphite-dark">rhoella {BENCHMARKS.rhoella} · fluent-rs {BENCHMARKS.fluentRs} · {BENCHMARKS.measured}</p>
+        <table class="mt-4 w-full text-sm">
+          <thead>
+            <tr class="text-left font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">
+              <th class="py-2 pr-4 font-medium">bench</th>
+              <th class="py-2 pr-4 font-medium text-current dark:text-current-dark">rhoella</th>
+              <th class="py-2 font-medium">fluent-rs</th>
+            </tr>
+          </thead>
+          <tbody class="text-ink-soft dark:text-ink-soft-dark">
+            {BENCHMARKS.rows.map((row) => (
+              <tr class="border-t border-rule dark:border-rule-dark">
+                <td class="py-2 pr-4 leading-relaxed">
+                  <span class="font-mono text-xs text-graphite dark:text-graphite-dark">{row.group} · </span>{row.bench}
+                  {row.note && <span class="block font-mono text-xs text-graphite dark:text-graphite-dark">{row.note}</span>}
+                </td>
+                <td class="py-2 pr-4 font-mono text-ink dark:text-ink-dark whitespace-nowrap">{row.rhoella}</td>
+                <td class="py-2 font-mono whitespace-nowrap">{row.fluent}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          Median estimates; lower is better. Rhoella parses the file into a
+          bundle a little faster and resolves term references two to three
+          times faster; the engines are within about a tenth of each other on
+          plain variables; and the plural select is
+          <strong class="text-ink dark:text-ink-dark">twenty times slower</strong> — every plural decision walks the
+          sealed CLDR plural rules as data, where fluent-rs evaluates compiled
+          rules. That is the first perf target, tracked in
+          <a href="https://github.com/rhoella/rhoella-rs/issues/101" class="text-current dark:text-current-dark hover:underline">rhoella-rs#101</a>.
+        </p>
+      </section>
+
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+        <h2 class="display text-xl">Method</h2>
+        <ul class="mt-3 space-y-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>Message-level API on both sides: <code class="font-mono text-xs">rhoella::Bundle</code> and <code class="font-mono text-xs">FluentBundle</code>, en-US, isolation marks off, the same arguments.</li>
+          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>The harness refuses to measure unless both engines produce identical strings for every message of the corpus.</li>
+          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>Corpus: the bench message file (variables, a plural select, an attribute and a term) and the same shape at 200 messages (15.9 KB); the plural select reads the repository’s sealed CLDR fixture.</li>
+          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>criterion, 20 samples × 3 s after a 1 s warm-up; {BENCHMARKS.host}, rustc {BENCHMARKS.rustc}.</li>
+        </ul>
+        <p class="mt-4 font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">Reproduce</p>
+        <pre class="mt-2 rounded-gauge bg-chalk dark:bg-chalk-dark p-3 text-xs overflow-x-auto"><code>{BENCHMARKS.command}</code></pre>
+        <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          The harness is <a href={BENCHMARKS.harness} class="text-current dark:text-current-dark hover:underline">benches/head2head.rs</a>
+          in rhoella-rs and runs in the bench gate on every pull request.
+        </p>
+      </section>
+    </div>
+
+    <div class="mt-16 flex flex-wrap items-center gap-3">
+      <a href="/compare" class="inline-flex items-center gap-2 rounded-gauge border border-rule dark:border-rule-dark px-5 py-2.5 text-sm font-semibold hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark transition-colors">
+        How rhoella compares
+      </a>
+      <a href="/specs/native-engine/" class="inline-flex items-center gap-2 rounded-gauge border border-rule dark:border-rule-dark px-5 py-2.5 text-sm font-semibold hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark transition-colors">
+        The native engine specification
+      </a>
+    </div>
+  </section>
+</Layout>

@@ -2,7 +2,10 @@
  * The conformance numbers the site publishes — one source for every
  * page that quotes a count, each with the artifact it can be checked
  * against. Counts reflect rhoella-testsuite v0.1.17 and
- * `ruby tools/run_behavior.rb` at rhoella 0.3.64.
+ * `ruby tools/run_behavior.rb` at rhoella 0.3.64; the MessageFormat 2
+ * numbers are `ruby tools/mf2_conformance.rb` over the unicode-org suite
+ * at commit f7de92a0593b (docs/messageformat2-conformance.md, rhoella
+ * 0.3.89).
  */
 export const CONFORMANCE = {
   parserFixtures: 39,
@@ -16,6 +19,17 @@ export const CONFORMANCE = {
   punctuationLookups: 52,
   testLayers: 3,
   runtimes: 4,
+  // MessageFormat 2 — the official unicode-org/message-format-wg suite
+  // (test/tests/*.json, 16 files) at commit f7de92a0593b:
+  mf2SuiteCommit: 'f7de92a0593b',
+  mf2SuiteCases: 462,
+  mf2InScope: 84,
+  mf2InScopePass: 54,
+  mf2OutOfScope: 378,
+  mf2OutOfScopePass: 159,
+  mf2ErrorCases: 174,
+  mf2ErrorCasesPass: 153,
+  mf2NotEvaluated: 29,
 } as const
 
 export const EVIDENCE = {
@@ -28,6 +42,8 @@ export const EVIDENCE = {
   behaviorRunner: 'https://github.com/rhoella/rhoella/blob/main/tools/run_behavior.rb',
   conformanceRunner: 'https://github.com/rhoella/rhoella/blob/main/tools/run_conformance.rb',
   vectorGenerator: 'https://github.com/rhoella/rhoella/blob/main/tools/gen_vectors.rb',
+  mf2Conformance: 'https://github.com/rhoella/rhoella/blob/main/docs/messageformat2-conformance.md',
+  mf2ConformanceRunner: 'https://github.com/rhoella/rhoella/blob/main/tools/mf2_conformance.rb',
   ci: {
     ruby: 'https://github.com/rhoella/rhoella/blob/main/.github/workflows/ci.yml',
     rust: 'https://github.com/rhoella/rhoella-rs/blob/main/.github/workflows/ci.yml',
