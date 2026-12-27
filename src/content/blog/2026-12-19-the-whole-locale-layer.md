@@ -82,6 +82,17 @@ to that same oracle, comparing byte-identical strings and JSON. The
 shared fixture is copied into each repository, so no runtime keeps
 private expectations and no runtime can drift quietly.
 
+The order is the point: the reference decides, the core implements, and
+the bindings and pure readers prove they reproduce what the reference
+decided. A change that cannot reproduce the oracle is a change that does
+not land.
+
+The size of the layer is the reason it stays optional: 1,307 artifacts,
+about 84 MB of JSON. A host that only formats messages should not carry
+a locale database it never reads; a host that reads it pays once — the
+seal is verified as artifacts load, and a parsed artifact is cached for
+the life of the process.
+
 The error law held throughout: a miss through the subtag ladder is
 `nil` (or `None`/`null`), while a missing or corrupted data package is a
 named `CldrError`. No surface falls back to English.
@@ -94,6 +105,34 @@ the CLDR config and the localized vocabulary. Wherever a pattern carries
 `{0}` or `{1}`, the placeholder stays the host's to fill. The layer
 remains optional: core Fluent resolution never touches it, and the
 sealed package verifies every artifact against its digest on read.
+
+## How a consumer reads it
+
+The layer is a package a pipeline installs, not a service it calls. The
+loader resolves the data directory in one fixed order — an explicit path
+set with `Rhoella::Cldr.data_path=`, else the installed `rhoella-cldr`
+package, else the `RHOELLA_CLDR_DATA` environment variable — and the
+first candidate that exists wins. A path that exists but carries no
+`manifest.json` is refused loudly rather than quietly replaced; a path
+that does not exist falls through to the next source.
+
+Every artifact read verifies the seal: the file's bytes are hashed with
+SHA-256 and compared against the manifest's digest before the JSON is
+parsed, and parsed artifacts are memoized and deep-frozen, so a consumer
+cannot mutate the shared cache into a lie. A tampered byte fails the
+first read of that artifact — there is no trust on first use.
+
+Two laws complete the contract. A locale the package lacks — through
+the subtag ladder, `en-AU` → `en`, `zh-Hant-TW` → `zh-Hant` → `zh` —
+resolves to `nil`: locateness is quiet. A vocabulary the package does
+not define — an unknown calendar, form, width or variant — raises a
+named `CldrError` that names the input and the valid set: vocabulary is
+loud. Nothing falls back to another locale's conventions.
+
+Installing it is one line beside the engine: `gem "rhoella-cldr"`,
+`npm install rhoella-cldr`, `pip install rhoella-cldr`, or
+`cargo add rhoella-cldr`. Without it the Fluent engine is unaffected;
+with it the locale surfaces answer.
 
 The full contracts live in the
 [specifications](/specs/) (`locale-data-package.md`, `number-format.md`,
