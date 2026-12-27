@@ -5,7 +5,9 @@
  * `ruby tools/run_behavior.rb` at rhoella 0.3.64; the MessageFormat 2
  * numbers are `ruby tools/mf2_conformance.rb` over the unicode-org suite
  * at commit f7de92a0593b (docs/messageformat2-conformance.md, rhoella
- * 0.3.91 — the full specification, 462/462).
+ * 0.3.91 — the full specification, 462/462; since rhoella#411 every leg
+ * runs the suite itself: rhoella-rs 0.3.66, rhoella-ts 0.3.65,
+ * rhoella-py 0.3.63).
  */
 export const CONFORMANCE = {
   parserFixtures: 39,
@@ -28,6 +30,10 @@ export const CONFORMANCE = {
   mf2StringCases: 259,
   mf2PartsCases: 20,
   mf2ErrorCases: 462,
+  // Every runtime leg runs the official suite itself (rhoella#411): the
+  // Ruby reference, the Rust core, TypeScript and Python — 462/462 each.
+  mf2SuiteLegs: 4,
+  mf2OracleCases: 182,
 } as const
 
 export const EVIDENCE = {
@@ -42,6 +48,13 @@ export const EVIDENCE = {
   vectorGenerator: 'https://github.com/rhoella/rhoella/blob/main/tools/gen_vectors.rb',
   mf2Conformance: 'https://github.com/rhoella/rhoella/blob/main/docs/messageformat2-conformance.md',
   mf2ConformanceRunner: 'https://github.com/rhoella/rhoella/blob/main/tools/mf2_conformance.rb',
+  mf2SuiteLegs: {
+    ruby: 'https://github.com/rhoella/rhoella/blob/main/tools/mf2_conformance.rb',
+    rust: 'https://github.com/rhoella/rhoella-rs/blob/main/tests/mf2_suite.rs',
+    typescript: 'https://github.com/rhoella/rhoella-ts/blob/main/test_mf2_suite.ts',
+    python: 'https://github.com/rhoella/rhoella-py/blob/main/test_mf2_suite.py',
+  },
+  mf2SuiteVendored: 'https://github.com/rhoella/rhoella/tree/main/testsuite/mf2',
   ci: {
     ruby: 'https://github.com/rhoella/rhoella/blob/main/.github/workflows/ci.yml',
     rust: 'https://github.com/rhoella/rhoella-rs/blob/main/.github/workflows/ci.yml',

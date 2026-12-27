@@ -51,8 +51,8 @@ export const SPECS: SpecMeta[] = [
     slug: 'messageformat2',
     file: 'messageformat2.md',
     title: 'MessageFormat 2 — the full specification',
-    words: '1,464',
-    covers: 'the whole Unicode MessageFormat 2 specification (.input/.local/.match, the full ABNF grammar with unquoted literals and the Unicode name classes, markup and attributes, the data-model validations, the default function registry :string :number :integer :percent :offset :currency :date :time :datetime :spellout :ordinal with intl-NumberFormat options over the sealed CLDR data, u:dir/u:id, the Default Bidi Strategy, the fallback shapes and the recoverable error list, the parts API), the official unicode-org conformance suite at f7de92a0593b at 462/462 (docs/messageformat2-conformance.md), and the 182-case version-2 oracle replayed by all four legs.',
+    words: '1,516',
+    covers: 'the whole Unicode MessageFormat 2 specification (.input/.local/.match, the full ABNF grammar with unquoted literals and the Unicode name classes, markup and attributes, the data-model validations, the default function registry :string :number :integer :percent :offset :currency :date :time :datetime :spellout :ordinal with intl-NumberFormat options over the sealed CLDR data, u:dir/u:id, the Default Bidi Strategy, the fallback shapes and the recoverable error list, the parts API), the official unicode-org conformance suite at f7de92a0593b — vendored at testsuite/mf2/ and run by every runtime leg (462/462 in all four: the Ruby reference, the Rust core with its host-function registry, TypeScript with the value-returning host-handler contract, Python), the upstream watch (report-only), and the 182-case version-2 oracle as the byte-identical cross-leg check.',
     issue: 'rhoella#405',
   },
   {
