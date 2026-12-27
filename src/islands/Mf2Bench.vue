@@ -7,7 +7,7 @@ import { clearDraft, readDraft, readHashState, setHashState, writeDraft } from '
 /*
  * The MessageFormat 2 bench: one message, its arguments and locale,
  * formatted through the pure rhoella engine (mf2Format). The presets
- * come from the 67-case MF2 oracle. Number formatting (:number) uses
+ * come from the 182-case MF2 oracle. Number formatting (:number) uses
  * the sealed CLDR data once the Locale API tab has attached it.
  */
 
@@ -235,12 +235,13 @@ function newBlank(): void {
           </div>
         </div>
         <p class="text-xs text-graphite dark:text-graphite-dark leading-relaxed">
-          The v1 core subset: simple and complex messages, <code>.input</code> / <code>.local</code>
-          declarations, placeholders (<code>{ $var }</code>, <code>{ |quoted| }</code>, number literals,
-          <code>{ $var :fn opt=val }</code>) and the mapped registry. No <code>.match</code> selection,
-          no <code>:currency</code>/<code>:date</code>/<code>:time</code>.
-          <code>:number</code> formats through the sealed CLDR data once the
-          <em>Locale API</em> tab has attached it; without it the placeholder source falls back.
+          The full specification: simple and complex messages, <code>.input</code> / <code>.local</code>
+          declarations, <code>.match</code> selection, placeholders (<code>{ $var }</code>, <code>{ |quoted| }</code>,
+          number literals, <code>{ $var :fn opt=val }</code>), markup and the default registry
+          (<code>:string</code>, <code>:number</code>, <code>:integer</code>, <code>:percent</code>, <code>:currency</code>,
+          <code>:date</code>, <code>:spellout</code>, <code>:ordinal</code>, …), with the Default Bidi Strategy’s
+          isolates around string results. <code>:number</code> formats through the sealed CLDR data once the
+          <em>Locale API</em> tab has attached it; without it the engine’s built-in number defaults apply.
           <a href="https://github.com/rhoella/rhoella/blob/main/docs/messageformat2.md" class="text-current dark:text-current-dark hover:underline">Spec</a>.
         </p>
       </div>

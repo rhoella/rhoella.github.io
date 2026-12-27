@@ -17,7 +17,7 @@ const faqs = [
   },
   {
     q: 'Fluent or MessageFormat 2?',
-    a: 'Both. Fluent (FTL) is the primary engine; MessageFormat 2 sits beside it as a v1 core subset with separate entry points (mf2Format in TypeScript, Rhoella.mf2_format in Ruby, mf2_format in Rust and Python). MF2 v1 covers simple and complex messages, .input and .local declarations, placeholders and the mapped :number, :string, :spellout and :ordinal registry — no .match, no ICU functions, no bidi isolation. The formats page compares the two.',
+    a: 'Both. Fluent (FTL) is the primary engine; MessageFormat 2 sits beside it with separate entry points (mf2Format in TypeScript, Rhoella.mf2_format in Ruby, mf2_format in Rust and Python). Rhoella implements the whole MF2 specification — simple and complex messages, .input and .local declarations, .match selection, the default function registry (:string, :number, :integer, :percent, :offset, :currency, :date, :time, :datetime, plus :spellout and :ordinal), markup, u:dir/u:id, the Default Bidi Strategy, the error lists and the parts API — and passes the official Unicode conformance suite 462/462. The formats page compares the two.',
   },
   {
     q: 'Which runtimes are supported?',
@@ -45,7 +45,7 @@ const faqs = [
   },
   {
     q: 'What does rhoella deliberately not do?',
-    a: 'It does not render numbers (plurimath does), it does not render glyphs from the punctuation profiles (they are config), and its MessageFormat 2 support is the v1 core subset. The full boundary is on the formats page and in the specifications.',
+    a: 'It does not render numbers (plurimath does), it does not render glyphs from the punctuation profiles (they are config), and its MessageFormat 2 support is the full specification. The full boundary is on the formats page and in the specifications.',
   },
 ]
 

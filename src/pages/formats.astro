@@ -20,12 +20,12 @@ const rows = [
   {
     dimension: 'Selection',
     fluent: 'Select expressions for plural / gender arms in the language',
-    mf2: '“.match” selectors — outside rhoella’s v1 core subset today',
+    mf2: '“.match” selectors — annotated variables, exact / plural / ordinal keys and a catch-all',
   },
   {
     dimension: 'Expressions',
     fluent: '{ $var }, { id }, { id.attr }, { -term }, { FN(...) }, string and number literals',
-    mf2: '{ $var }, { |quoted literal| }, { 42 }, { $var :fn opt=val }, ns:name functions',
+    mf2: '{ $var }, { |quoted literal| }, { unquoted }, { 42 }, { $var :fn opt=val }, markup {#tag}, ns:name functions',
   },
   {
     dimension: 'Function model',
@@ -40,7 +40,7 @@ const rows = [
   {
     dimension: 'Rhoella support',
     fluent: 'Complete: parser, resolver, conformance vectors, CST and streaming parser — four byte-identical runtimes',
-    mf2: 'The v1 core subset: simple and complex messages, .input / .local, placeholders, and the mapped :number / :string / :spellout / :ordinal registry. No .match, no :currency / :date / :time, no bidi isolation, no error lists',
+    mf2: 'The full specification: the grammar, the data model, .match selection, the default function registry, bidi isolation, the error lists and the parts API — 462/462 on the official suite, four byte-identical runtimes',
   },
 ]
 
@@ -59,7 +59,7 @@ const pluralSample = '{ $count -> … }'
       <p>
         Rhoella speaks two message languages: <strong>Fluent (FTL)</strong>,
         the core engine, and Unicode <strong>MessageFormat 2 (MF2)</strong>,
-        the v1 core subset that sits beside it. They are not rivals — they
+        the second engine that sits beside it. They are not rivals — they
         are different generations solving a shared problem — and this page
         is the comparison to read before choosing.
       </p>
@@ -111,7 +111,7 @@ const pluralSample = '{ $count -> … }'
         <ul class="mt-4 space-y-2 text-ink-soft dark:text-ink-soft-dark leading-relaxed list-disc pl-5">
           <li>Interoperability with the Unicode MF2 ecosystem matters more than breadth of features.</li>
           <li>You want the function-registry model (annotations such as <code>:number</code>) as the extension point for host-supplied formatting.</li>
-          <li>You are starting fresh and want to build on the standard-in-the-making — with the v1 core subset as the present scope.</li>
+          <li>You are starting fresh and want to build on the standard-in-the-making — with the whole specification implemented and scored against the official suite.</li>
         </ul>
       </section>
     </div>
@@ -127,13 +127,11 @@ const pluralSample = '{ $count -> … }'
         </p>
         <p>
           <strong>Do not migrate a Fluent codebase to MF2 wholesale today.</strong>
-          The v1 core subset has no <code>.match</code> selection or plural
-          arms, no terms or attributes and no <code>:currency</code> /
-          <code>:date</code> / <code>:time</code> — a migration would be a
-          capability and tooling downgrade. Revisit the question when the
-          standard is final, rhoella’s MF2 covers <code>.match</code> and
-          the full function registry with the official test suite vendored,
-          and the translation tooling supports MF2.
+          MF2 has no terms and no translator comments — a Fluent resource is a
+          catalog, an MF2 message is one message — and the translation tooling
+          around MF2 is still young. Rhoella’s MF2 is the full specification
+          (462/462 on the official suite), so the format is no longer the gap;
+          the ecosystem is. Revisit when your tooling supports MF2.
         </p>
         <p>
           Both engines are live below — edit a resource or an MF2 message

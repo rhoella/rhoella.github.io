@@ -26,7 +26,7 @@ const SYNTAXES: Array<{ id: SyntaxId; label: string; blurb: string }> = [
   {
     id: 'mf2',
     label: 'MessageFormat 2 (MF2)',
-    blurb: 'The MessageFormat 2 v1 core subset: one message, its arguments and locale, formatted live (presets from the 67-case oracle).',
+    blurb: 'The full MessageFormat 2: one message, its arguments and locale, formatted live (presets from the 182-case oracle).',
   },
   {
     id: 'cst',

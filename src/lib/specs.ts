@@ -19,7 +19,7 @@ export const SPECS: SpecMeta[] = [
     slug: 'native-engine',
     file: 'native-engine.md',
     title: 'The native engine',
-    words: '1,770',
+    words: '1,793',
     covers: 'the magnus extension: load order and the Native.available?/active?/engine fallback, the platform gems (lib/rhoella/<major.minor>/rhoella_native.*, RUBY_CC_VERSION and the cross image built from docker/ — the official rake-compiler-dock 1.13.0 image (Ruby 4.1.0 final) plus the rb-sys Rust layer — the released-Ruby ABI-check note, the -linux-gnu / -linux-musl platform tagging, the built-gem assertion, the platform smoke gate on a runner that executes every gem, the pinned Rust toolchain and Rhoella::Native.build_info), the stable-API compiled fallback, the data-directory seeding seam, the Context architecture (Rhoella::Data shares the read-only artifacts by identity; Rhoella::Context owns the per-Ractor state; the no-setup worker contract, the eager-loaded worker constants (Ruby < 3.4), the main-only configuration guard, the explicit context: seam and the fresh-process 133-probe Ractor conformance spec) and the Ractor contract.',
     issue: null,
   },
@@ -50,10 +50,10 @@ export const SPECS: SpecMeta[] = [
   {
     slug: 'messageformat2',
     file: 'messageformat2.md',
-    title: 'MessageFormat 2 — the v1 core subset',
-    words: '958',
-    covers: 'the scope decision (MF2 beside Fluent: separate entry points), the v1 grammar (simple patterns with the four escapes, placeholders, expressions, .input/.local declarations, the {{ pattern }} body), the mapped function registry (:number → NUMBER locale-aware, :string, :spellout, :ordinal), the fallback law, the named syntax errors, the out-of-scope v1 boundary (.match, the ICU functions, bidi isolation), the 67-case oracle across the four legs, and the official unicode-org suite score (in scope 54/84, error-behaviour 153/174 — docs/messageformat2-conformance.md).',
-    issue: 'rhoella#269',
+    title: 'MessageFormat 2 — the full specification',
+    words: '1,464',
+    covers: 'the whole Unicode MessageFormat 2 specification (.input/.local/.match, the full ABNF grammar with unquoted literals and the Unicode name classes, markup and attributes, the data-model validations, the default function registry :string :number :integer :percent :offset :currency :date :time :datetime :spellout :ordinal with intl-NumberFormat options over the sealed CLDR data, u:dir/u:id, the Default Bidi Strategy, the fallback shapes and the recoverable error list, the parts API), the official unicode-org conformance suite at f7de92a0593b at 462/462 (docs/messageformat2-conformance.md), and the 182-case version-2 oracle replayed by all four legs.',
+    issue: 'rhoella#405',
   },
   {
     slug: 'number-format',
