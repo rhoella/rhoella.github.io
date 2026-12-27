@@ -142,7 +142,9 @@ assert((await page.evaluate(() => localStorage.getItem('rhoella.playground.v1.ft
 // ----------------------------------------------------------------- MF2 bench
 await page.locator('#tab-mf2').click()
 await page.waitForSelector('[data-testid="mf2-presets"]')
-assert((await textOf(page.locator('[data-testid="mf2-output"]'))).includes('hello world'), 'mf2: default output')
+// The Default Bidi Strategy: a string result carries FSI…PDI in an LTR
+// message (rhoella 0.3.63 / the full MessageFormat 2 specification).
+assert((await textOf(page.locator('[data-testid="mf2-output"]'))) === 'hello \u2068world\u2069', 'mf2: default output under the Default Bidi Strategy')
 await page.locator('[data-testid="mf2-presets"] button', { hasText: '.input + :number' }).click()
 await sleep(400)
 assert((await textOf(page.locator('[data-testid="mf2-output"]'))) === 'Total: 1,234.5', 'mf2: :number formats via the CLDR demo subset')

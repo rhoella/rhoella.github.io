@@ -6,6 +6,12 @@
  * caused it rather than by a visitor.
  *
  * Budgets sit just above the current build (run `npm run build` first).
+ *
+ * Raised 2026-12-27 with MessageFormat 2 as the full specification
+ * (rhoella 0.3.63 on npm): the pure-TS MF2 module grew the Workbench
+ * chunk and the JS total, and the wasm core went from 360 to 652 KiB —
+ * the Rust MF2 implementation links the Unicode normalization tables,
+ * which the Fluent-only core had dead-code-eliminated.
  * Usage: node scripts/check-size-budget.mjs [--site-dir dist]
  */
 import { readdirSync, statSync } from 'node:fs'
@@ -43,13 +49,13 @@ const BUDGETS = [
     name: 'largest JS chunk',
     pick: (f) => f.rel.endsWith('.js'),
     agg: 'max',
-    limit: 160 * KiB,
+    limit: 192 * KiB,
   },
   {
     name: 'all JS',
     pick: (f) => f.rel.endsWith('.js'),
     agg: 'sum',
-    limit: 300 * KiB,
+    limit: 320 * KiB,
   },
   {
     name: 'CSS',
@@ -61,7 +67,7 @@ const BUDGETS = [
     name: 'wasm core',
     pick: (f) => f.rel.endsWith('.wasm'),
     agg: 'sum',
-    limit: 400 * KiB,
+    limit: 672 * KiB,
   },
   {
     name: 'total dist',

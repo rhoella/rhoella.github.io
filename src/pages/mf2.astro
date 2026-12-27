@@ -1,34 +1,72 @@
 ---
 import Layout from '../layouts/Layout.astro'
 import FtlExample from '../components/FtlExample.astro'
-import { mf2Format, Mf2SyntaxError } from '../lib/rhoella-engine'
+import { mf2Format, mf2FormatParts, Mf2SyntaxError, Mf2DataModelError } from '../lib/rhoella-engine'
+import type { Mf2Issue, Mf2Part } from '../lib/rhoella-engine'
 import { useDemoCldrAtBuild } from '../lib/cldr-demo-server'
 import { CONFORMANCE, EVIDENCE } from '../lib/conformance'
 
 /*
- * MessageFormat 2 in five minutes: the v1 core subset taught the same
- * way as the FTL guide — a source, a call, the engine's output. Every
- * output on this page is computed here, by the same released engine the
- * playground runs (with the demo CLDR subset attached for :number and
- * the RBNF functions).
+ * MessageFormat 2 in five minutes: the whole specification, taught the
+ * same way as the FTL guide — a source, a call, the engine's output.
+ * Every output on this page is computed here, by the same released
+ * engine the playground runs (with the demo CLDR subset attached for
+ * the number, currency, date and RBNF functions). The examples opt out
+ * of the Default Bidi Strategy for readability (`bidiIsolation: 'none'`);
+ * section 09 shows what the default emits.
  */
 useDemoCldrAtBuild()
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-const outcome = (source: string, params: Record<string, string> = {}, locale = 'en-US') => {
+type Params = Record<string, string | number>
+type Isolation = 'none' | 'default'
+
+const outcome = (source: string, params: Params = {}, locale = 'en-US', bidiIsolation: Isolation = 'none') => {
+  const errors: Mf2Issue[] = []
   try {
-    return { text: mf2Format(source, params, locale), error: null as string | null }
+    const text = mf2Format(source, params, locale, { bidiIsolation, errors })
+    return { text, errors, error: null as string | null }
   } catch (e) {
-    if (e instanceof Mf2SyntaxError) return { text: null, error: e.message }
-    return { text: null, error: e instanceof Error ? `${e.name}: ${e.message}` : String(e) }
+    if (e instanceof Mf2SyntaxError) return { text: null, errors, error: e.message }
+    return { text: null, errors, error: e instanceof Error ? `${e.name}: ${e.message}` : String(e) }
   }
 }
 
-const ok = (source: string, params: Record<string, string> = {}, locale = 'en-US') => {
+const ok = (source: string, params: Params = {}, locale = 'en-US') => {
   const result = outcome(source, params, locale)
   return result.text ?? `ERROR: ${result.error}`
 }
+
+// The bidi isolates rendered as visible tokens so the reader can see
+// what the Default Bidi Strategy emits.
+const vis = (s: string) =>
+  esc(s)
+    .replace(/\u2066/g, '<span class="tok-current">LRI</span>')
+    .replace(/\u2067/g, '<span class="tok-current">RLI</span>')
+    .replace(/\u2068/g, '<span class="tok-current">FSI</span>')
+    .replace(/\u2069/g, '<span class="tok-current">PDI</span>')
+
+const call = (source: string, params: Params = {}, locale = 'en-US', options = '') =>
+  `mf2Format(${JSON.stringify(source)}, ${JSON.stringify(params)}${locale === 'en-US' && !options ? '' : `, ${JSON.stringify(locale)}${options}`})`
+
+const run = (source: string, params: Params = {}, locale = 'en-US') => ({
+  call: call(source, params, locale),
+  html: esc(ok(source, params, locale)),
+})
+
+const partsOf = (source: string, params: Params = {}) =>
+  mf2FormatParts(source, params, 'en-US', { bidiIsolation: 'none' }) as Mf2Part[]
+
+const partsText = (parts: Mf2Part[]) =>
+  parts
+    .map((p) => {
+      const type = String(p.type)
+      if (Array.isArray(p.value)) return `${type} ${JSON.stringify(p.value)}`
+      if (p.value === undefined) return type
+      return `${type} ${JSON.stringify(String(p.value)).replace(/[\u2066-\u2069]/g, (c) => `\\u${c.charCodeAt(0).toString(16)}`)}`
+    })
+    .join(' · ')
 
 // ---- 01 — a simple message ------------------------------------------------
 const helloSource = 'hello {$place}'
@@ -36,6 +74,7 @@ const pairSource = '{$a} and {$b}'
 
 // ---- 02 — literals and escapes --------------------------------------------
 const literalSource = 'hello {|world|}'
+const unquotedSource = 'hello {bonjour}'
 const escapeSource = 'hello {|a\\|b \\\\ c|}'
 const patternEscapeSource = 'a \\{b\\} and \\\\ and \\|'
 const numberLiteralSource = '{42}'
@@ -46,36 +85,91 @@ const inputSource = '.input {$n :number} {{Total: {$n}}}'
 const localChainSource = '.input {$n :number} .local $total = {$n} {{Total: {$total}}}'
 
 // ---- 04 — functions and options -------------------------------------------
+const numberOptsSource = '{1234.567 :number minimumFractionDigits=2 maximumFractionDigits=2}'
+const numberDeSource = '{1234.5 :number}'
+const integerSource = '{1234.5 :integer}'
+const percentSource = '{0.42 :percent}'
+const currencySource = '{1234.5 :currency currency=USD}'
+const dateSource = '{|2026-12-27| :date year=numeric month=short day=numeric}'
 const spelloutSource = '{42 :spellout}'
 const ordinalSource = '{3 :ordinal}'
-const numberOptsSource = '{1234.5 :number minimumFractionDigits=2}'
-const numberDeSource = '{1234.5 :number}'
 
-// ---- 05 — the fallback law ------------------------------------------------
+// ---- 05 — selection -------------------------------------------------------
+const pluralMatchSource = '.input {$n :number} .match $n one {{1 item}} * {{{$n} items}}'
+const exactMatchSource = '.input {$n :integer} .match $n 0 {{none}} 1 {{one}} 2 {{a pair}} * {{{$n}}}'
+const ordinalMatchSource = '.input {$n :number select=ordinal} .match $n one {{first place}} two {{second place}} * {{another place}}'
+const stringMatchSource = '.input {$who :string} .match $who disc {{Discipline}} struct {{Structure}} * {{Everyone}}'
+
+// ---- 06 — markup ----------------------------------------------------------
+const markupSource = '{#b}bold{/b} and {#em}emphasis{/em}'
+const markupAttrSource = '{#span title=|a tooltip|}the text{/span}'
+const markupNames = (source: string) =>
+  partsOf(source)
+    .filter((p) => p.type === 'markup')
+    .map((p) => `${String(p.kind)} #${String(p.name)}`)
+    .join(' · ')
+
+// ---- 07 — the fallback law and the error list ----------------------------
 const missingVarSource = 'hello {$name}'
 const unknownFnSource = '{42 :nope}'
-const argErrorSource = '{|abc| :number}'
+const badOperandSource = '{|abc| :number}'
+const errorListSource = '{$count} {$count :nope} {|abc| :number}'
 
-// ---- 06 — syntax errors ---------------------------------------------------
-const errorCases = [
+// ---- 08 — syntax and data-model errors -----------------------------------
+const syntaxCases = [
   { source: 'hello {', result: outcome('hello {') },
   { source: 'hello {}', result: outcome('hello {}') },
   { source: 'hello \\x', result: outcome('hello \\x') },
   { source: 'hello {|abc}', result: outcome('hello {|abc}') },
 ]
+const dataModelCases = [
+  { source: '.local $x = {1} .local $x = {2} {{$x}}', type: 'duplicate-declaration' },
+  { source: '.input {$n :number} .match $n 1 {{one}} 1 {{again}} * {{other}}', type: 'duplicate-variant' },
+  { source: '.input {$n :number} .match $n 1 {{one}} 2 {{two}}', type: 'missing-fallback-variant' },
+  { source: '.input {$n} .match $n * {{other}}', type: 'missing-selector-annotation' },
+  { source: '.input {$n :number} .match $n 1 {{one}} one {{word}} * {{other}}', type: 'variant-key-mismatch' },
+].map((c) => {
+  let actual = '(no error)'
+  let message = ''
+  try {
+    mf2Format(c.source, {}, 'en-US', { bidiIsolation: 'none' })
+  } catch (e) {
+    actual = e instanceof Mf2DataModelError ? e.type : '(not a data-model error)'
+    message = e instanceof Error ? e.message : String(e)
+  }
+  return { ...c, actual, message }
+})
 
-const boundary = [
-  ['simple messages: text, escapes, placeholders', '.match selection and plural arms'],
-  ['expressions: { $var }, { |quoted literal| }, { 42 }, { $var :fn opt=val }, ns:name functions', ':currency / :date / :time and the other ICU functions'],
-  ['complex messages: .input / .local declarations and the {{ pattern }} body', 'bidi isolation (bidiIsolation)'],
-  ['the mapped function registry (:number, :string, :spellout, :ordinal)', 'host-callable MF2 functions'],
-  ['named syntax errors (Mf2SyntaxError)', 'MF2 error lists (expErrors) and fallback part annotations'],
+// ---- 09 — the Default Bidi Strategy --------------------------------------
+const bidiSource = 'hello {$place}'
+const bidiDefault = outcome(bidiSource, { place: 'world' }, 'en-US', 'default')
+const bidiNone = outcome(bidiSource, { place: 'world' }, 'en-US', 'none')
+const bidiRtlSource = 'مرحبا {$place}'
+const bidiRtl = outcome(bidiRtlSource, { place: 'world' }, 'ar', 'default')
+const bidiNumberSource = 'المجموع {1234.5 :number}'
+const bidiNumber = outcome(bidiNumberSource, {}, 'ar', 'default')
+const bidiDirSource = 'hello {$place :string u:dir=ltr}'
+const bidiDir = outcome(bidiDirSource, { place: 'world' }, 'en-US', 'default')
+const bidiParts = mf2FormatParts(bidiSource, { place: 'world' }, 'en-US', { bidiIsolation: 'default' }) as Mf2Part[]
+const defaultCall = (source: string, params: Params, locale = 'en-US') =>
+  `mf2Format(${JSON.stringify(source)}, ${JSON.stringify(params)}, ${JSON.stringify(locale)}, { bidiIsolation: 'default' })`
+
+
+const registry = [
+  [':string', 'identity for strings; numbers and dates as text'],
+  [':number', 'the intl-NumberFormat options (digits, grouping, sign, rounding) over the sealed CLDR number symbols and patterns; selectable — plural categories or select=exact/ordinal'],
+  [':integer', ':number with maximumFractionDigits=0'],
+  [':percent', 'the CLDR percent pattern, the value ×100'],
+  [':offset', 'a signed offset from a number'],
+  [':currency', 'the CLDR currency pattern and fraction digits — currency=USD, display=code|symbol|narrowSymbol|name'],
+  [':date :time :datetime', 'ISO-8601 literals through the CLDR date skeletons and calendar symbols'],
+  [':spellout :ordinal', 'rhoella’s RBNF rule sets over the sealed CLDR data'],
 ]
 ---
 
 <Layout
   title="MessageFormat 2 in five minutes — Rhoella"
-  description="A five-minute lesson in MessageFormat 2 (MF2) through rhoella's v1 core subset: simple messages, literals and escapes, .input and .local declarations, the mapped function registry (:number, :string, :spellout, :ordinal), the fallback law, the syntax errors and the v1 boundary."
+  description="A five-minute lesson in MessageFormat 2 (MF2) through rhoella's implementation of the whole Unicode specification: patterns, literals and escapes, .input and .local declarations, the default function registry (:string :number :integer :percent :offset :currency :date :time :datetime :spellout :ordinal), .match selection, markup, the fallback law, syntax and data-model errors, the Default Bidi Strategy, the parts API — and the official conformance suite at 462/462."
   ogImage="/og/mf2.png"
 >
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
@@ -85,17 +179,20 @@ const boundary = [
       <p>
         Unicode MessageFormat 2 (MF2) sits beside the Fluent engine in
         rhoella: separate entry points, its own parse and evaluate path.
-        Every runtime exposes <code class="font-mono text-xs">mf2Format(source, params, locale)</code>
+        Rhoella implements the <a href="https://github.com/unicode-org/message-format-wg" class="text-current dark:text-current-dark hover:underline">whole specification</a> —
+        the grammar, the data model, the default function registry, pattern
+        selection, bidi isolation, the error behaviour — and passes the
+        official conformance suite. Every runtime exposes{' '}
+        <code class="font-mono text-xs">mf2Format(source, params, locale, options)</code>{' '}
         — and every example below is computed by that engine at build
         time.
       </p>
       <p>
-        This lesson covers rhoella’s v1 core subset. The
-        <a href="/formats" class="text-current dark:text-current-dark hover:underline">formats page</a>
-        compares MF2 with Fluent; the
+        The <a href="/formats" class="text-current dark:text-current-dark hover:underline">formats page</a>{' '}
+        compares MF2 with Fluent; the{' '}
         <a href="/specs/messageformat2/" class="text-current dark:text-current-dark hover:underline">specification</a>
-        carries the full grammar and the 67-case oracle. Edit any of
-        these live in the
+        {' '}carries the full contract and the 182-case oracle. Edit any of
+        these live in the{' '}
         <a href="/playground#mf2" class="text-current dark:text-current-dark hover:underline">MF2 bench</a>.
       </p>
     </div>
@@ -106,23 +203,19 @@ const boundary = [
         <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">01</span>A message is a pattern</h2>
         <p class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
           A simple message is a pattern: text and placeholders in braces,
-          evaluated left to right. A placeholder names a parameter —
+          evaluated left to right. A placeholder names a parameter —{' '}
           <code class="font-mono text-xs">{'{ $place }'}</code> — and the params map supplies its value.
           Whitespace is content in a simple message: a leading or trailing
-          space is kept. An undeclared parameter is an implicit input, so
+          space is kept. An undeclared parameter is an implicit input, so{' '}
           <code class="font-mono text-xs">{'{ $place }'}</code> needs no declaration.
         </p>
         <FtlExample
           ftl={esc(helloSource)}
-          runs={[
-            { call: `mf2Format(${JSON.stringify(helloSource)}, { place: "world" })`, html: esc(ok(helloSource, { place: 'world' })) },
-          ]}
+          runs={[run(helloSource, { place: 'world' })]}
         />
         <FtlExample
           ftl={esc(pairSource)}
-          runs={[
-            { call: `mf2Format(${JSON.stringify(pairSource)}, { a: "ISO", b: "IEC" })`, html: esc(ok(pairSource, { a: 'ISO', b: 'IEC' })) },
-          ]}
+          runs={[run(pairSource, { a: 'ISO', b: 'IEC' })]}
         />
       </section>
 
@@ -130,36 +223,18 @@ const boundary = [
       <section id="literals" class="scroll-mt-20">
         <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">02</span>Literals and escapes</h2>
         <p class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
-          A placeholder can carry a literal instead of a variable:
-          <code class="font-mono text-xs">{'{|quoted|}'}</code> is a quoted string and <code class="font-mono text-xs">{'{ 42 }'}</code> a number. The
+          A placeholder can carry a literal instead of a variable:{' '}
+          <code class="font-mono text-xs">{'{|quoted|}'}</code> is a quoted string, <code class="font-mono text-xs">{'{world}'}</code> an
+          unquoted one (name characters only) and <code class="font-mono text-xs">{'{ 42 }'}</code> a number. The
           four escapes are <code class="font-mono text-xs">{'\\\\'}</code>, <code class="font-mono text-xs">{'\\{'}</code>, <code class="font-mono text-xs">{'\\|'}</code> and <code class="font-mono text-xs">{'\\}'}</code>, in
           pattern text and inside quoted literals alike; any other
           backslash sequence is a syntax error.
         </p>
-        <FtlExample
-          ftl={esc(literalSource)}
-          runs={[
-            { call: `mf2Format(${JSON.stringify(literalSource)})`, html: esc(ok(literalSource)) },
-          ]}
-        />
-        <FtlExample
-          ftl={esc(escapeSource)}
-          runs={[
-            { call: `mf2Format(${JSON.stringify(escapeSource)})`, html: esc(ok(escapeSource)) },
-          ]}
-        />
-        <FtlExample
-          ftl={esc(patternEscapeSource)}
-          runs={[
-            { call: `mf2Format(${JSON.stringify(patternEscapeSource)})`, html: esc(ok(patternEscapeSource)) },
-          ]}
-        />
-        <FtlExample
-          ftl={esc(numberLiteralSource)}
-          runs={[
-            { call: `mf2Format(${JSON.stringify(numberLiteralSource)})`, html: esc(ok(numberLiteralSource)) },
-          ]}
-        />
+        <FtlExample ftl={esc(literalSource)} runs={[run(literalSource)]} />
+        <FtlExample ftl={esc(unquotedSource)} runs={[run(unquotedSource)]} />
+        <FtlExample ftl={esc(escapeSource)} runs={[run(escapeSource)]} />
+        <FtlExample ftl={esc(patternEscapeSource)} runs={[run(patternEscapeSource)]} />
+        <FtlExample ftl={esc(numberLiteralSource)} runs={[run(numberLiteralSource)]} />
       </section>
 
       <!-- 03 -->
@@ -169,118 +244,161 @@ const boundary = [
           A complex message declares its inputs and locals before a
           double-braced body: <code class="font-mono text-xs">.local $name = {'{ expr }'}</code> binds a local from an
           expression, and <code class="font-mono text-xs">.input {'{ $n :number }'}</code> declares an input and
-          annotates it with a function. Declarations evaluate in order,
-          and a local shadows a parameter of the same name.
+          annotates it with a function. Declarations evaluate in order
+          and on demand; a local shadows a parameter of the same name,
+          and a declaration may refer to the declarations before it.
         </p>
-        <FtlExample
-          ftl={esc(localSource)}
-          runs={[
-            { call: `mf2Format(${JSON.stringify(localSource)})`, html: esc(ok(localSource)) },
-          ]}
-        />
-        <FtlExample
-          ftl={esc(inputSource)}
-          runs={[
-            { call: `mf2Format(${JSON.stringify(inputSource)}, { n: "1234.5" })`, html: esc(ok(inputSource, { n: '1234.5' })) },
-          ]}
-        />
-        <FtlExample
-          ftl={esc(localChainSource)}
-          runs={[
-            { call: `mf2Format(${JSON.stringify(localChainSource)}, { n: "1234.5" })`, html: esc(ok(localChainSource, { n: '1234.5' })) },
-          ]}
-        />
+        <FtlExample ftl={esc(localSource)} runs={[run(localSource)]} />
+        <FtlExample ftl={esc(inputSource)} runs={[run(inputSource, { n: 1234.5 })]} />
+        <FtlExample ftl={esc(localChainSource)} runs={[run(localChainSource, { n: 1234.5 })]} />
       </section>
 
       <!-- 04 -->
       <section id="functions" class="scroll-mt-20">
         <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">04</span>Functions and options</h2>
         <p class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
-          An annotation calls a registry function:
-          <code class="font-mono text-xs">{'{ $n :number minimumFractionDigits=2 }'}</code>. The default registry
-          maps the lower-case names onto the engine’s builtins —
-          <code class="font-mono text-xs">:number</code> → NUMBER (locale-aware via the sealed CLDR number
-          symbols), <code class="font-mono text-xs">:string</code> → identity, <code class="font-mono text-xs">:spellout</code> → SPELLOUT,
-          <code class="font-mono text-xs">:ordinal</code> → ORDINAL. Options are named literals or
-          <code class="font-mono text-xs">$variables</code>; the locale is always supplied to the function.
+          An annotation calls a registry function:{' '}
+          <code class="font-mono text-xs">{'{ $n :number minimumFractionDigits=2 }'}</code>. Options are named
+          literals or <code class="font-mono text-xs">$variables</code>; the locale is always supplied to
+          the function. The default registry is the specification’s, fed by
+          the sealed CLDR data — never ICU:
         </p>
-        <FtlExample
-          ftl={esc(spelloutSource)}
-          runs={[
-            { call: `mf2Format(${JSON.stringify(spelloutSource)})`, html: esc(ok(spelloutSource)) },
-          ]}
-        />
-        <FtlExample
-          ftl={esc(ordinalSource)}
-          runs={[
-            { call: `mf2Format(${JSON.stringify(ordinalSource)})`, html: esc(ok(ordinalSource)) },
-          ]}
-        />
-        <FtlExample
-          ftl={esc(numberOptsSource)}
-          runs={[
-            { call: `mf2Format(${JSON.stringify(numberOptsSource)})`, html: esc(ok(numberOptsSource)) },
-          ]}
-        />
-        <FtlExample
-          ftl={esc(numberDeSource)}
-          runs={[
-            { call: `mf2Format(${JSON.stringify(numberDeSource)}, {}, "de")`, html: esc(ok(numberDeSource, {}, 'de')) },
-          ]}
-        />
+        <div class="mt-6 rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark overflow-hidden">
+          <table class="w-full text-sm border-collapse">
+            <tbody>
+              {registry.map(([name, what]) => (
+                <tr class="border-b border-rule/60 dark:border-rule-dark/60 last:border-0">
+                  <td class="py-2 px-3 font-mono text-xs whitespace-nowrap align-top">{name}</td>
+                  <td class="py-2 px-3 text-ink-soft dark:text-ink-soft-dark leading-relaxed">{what}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <FtlExample ftl={esc(numberOptsSource)} runs={[run(numberOptsSource)]} />
+        <FtlExample ftl={esc(numberDeSource)} runs={[run(numberDeSource, {}, 'de')]} />
+        <FtlExample ftl={esc(integerSource)} runs={[run(integerSource)]} />
+        <FtlExample ftl={esc(percentSource)} runs={[run(percentSource)]} />
+        <FtlExample ftl={esc(currencySource)} runs={[run(currencySource)]} />
+        <FtlExample ftl={esc(dateSource)} runs={[run(dateSource)]} />
+        <FtlExample ftl={esc(spelloutSource)} runs={[run(spelloutSource)]} />
+        <FtlExample ftl={esc(ordinalSource)} runs={[run(ordinalSource)]} />
       </section>
 
       <!-- 05 -->
-      <section id="fallbacks" class="scroll-mt-20">
-        <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">05</span>The fallback law</h2>
+      <section id="selection" class="scroll-mt-20">
+        <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">05</span>Selection: .match</h2>
         <p class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
-          An unresolved variable renders the placeholder’s canonical form
-          — <code class="font-mono text-xs">{'{$name}'}</code>, annotations dropped. An unknown function
-          renders the placeholder source unchanged, and so does a function
-          argument error. The river goes around the stone; resolution
-          continues.
+          A complex message ends in a matcher: <code class="font-mono text-xs">.match</code> names one or more
+          declared variables as selectors, and each variant pairs a key per
+          selector with a pattern. The selector’s annotation decides what
+          matches: <code class="font-mono text-xs">:number</code> matches an exact key first, then the
+          CLDR plural category, then the catch-all <code class="font-mono text-xs">*</code>;{' '}
+          <code class="font-mono text-xs">select=ordinal</code> uses ordinal categories;{' '}
+          <code class="font-mono text-xs">:string</code> matches the text. A selector without an
+          annotation is a data-model error.
         </p>
         <FtlExample
-          ftl={esc(missingVarSource)}
-          runs={[
-            { call: `mf2Format(${JSON.stringify(missingVarSource)}, {})`, html: esc(ok(missingVarSource)) },
-          ]}
+          ftl={esc(pluralMatchSource)}
+          runs={[run(pluralMatchSource, { n: 1 }), run(pluralMatchSource, { n: 3 })]}
         />
         <FtlExample
-          ftl={esc(unknownFnSource)}
-          runs={[
-            { call: `mf2Format(${JSON.stringify(unknownFnSource)})`, html: esc(ok(unknownFnSource)) },
-          ]}
+          ftl={esc(exactMatchSource)}
+          runs={[run(exactMatchSource, { n: 1 }), run(exactMatchSource, { n: 1.0 }), run(exactMatchSource, { n: 7 })]}
         />
         <FtlExample
-          ftl={esc(argErrorSource)}
-          runs={[
-            { call: `mf2Format(${JSON.stringify(argErrorSource)})`, html: esc(ok(argErrorSource)) },
-          ]}
+          ftl={esc(ordinalMatchSource)}
+          runs={[run(ordinalMatchSource, { n: 1 }), run(ordinalMatchSource, { n: 3 })]}
+        />
+        <FtlExample
+          ftl={esc(stringMatchSource)}
+          runs={[run(stringMatchSource, { who: 'struct' }), run(stringMatchSource, { who: 'others' })]}
         />
       </section>
 
       <!-- 06 -->
-      <section id="errors" class="scroll-mt-20">
-        <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">06</span>Syntax errors</h2>
+      <section id="markup" class="scroll-mt-20">
+        <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">06</span>Markup</h2>
         <p class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
-          A malformed message raises the runtime’s named syntax error —
-          <code class="font-mono text-xs">Mf2SyntaxError</code> in TypeScript,
-          <code class="font-mono text-xs">Rhoella::MF2::SyntaxError</code> in Ruby,
-          <code class="font-mono text-xs">Mf2SyntaxError</code> in Python, <code class="font-mono text-xs">FluentError::Parse</code> in
-          Rust — rather than returning a fallback. These are the engine’s
-          actual messages, computed at build time.
+          A placeholder starting with <code class="font-mono text-xs">#</code> is markup — an open tag{' '}
+          <code class="font-mono text-xs">{'{#b}'}</code>, a close tag <code class="font-mono text-xs">{'{/b}'}</code> or a standalone{' '}
+          <code class="font-mono text-xs">{'{#br/}'}</code> — carrying options and{' '}
+          <code class="font-mono text-xs">@attributes</code>. Markup never resolves to text: it
+          formats to nothing in a string and becomes a part for the host to
+          render, so a message can carry structure without a function
+          registry entry.
+        </p>
+        <FtlExample
+          ftl={esc(markupSource)}
+          runs={[
+            { call: call(markupSource), html: esc(ok(markupSource)) },
+            { call: 'mf2FormatParts(...).filter((p) => p.type === "markup")', html: esc(markupNames(markupSource)) },
+          ]}
+        />
+        <FtlExample
+          ftl={esc(markupAttrSource)}
+          runs={[
+            { call: call(markupAttrSource), html: esc(ok(markupAttrSource)) },
+            { call: 'mf2FormatParts(...).filter((p) => p.type === "markup")', html: esc(markupNames(markupAttrSource)) },
+          ]}
+        />
+      </section>
+
+      <!-- 07 -->
+      <section id="fallbacks" class="scroll-mt-20">
+        <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">07</span>The fallback law and the error list</h2>
+        <p class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          Resolution never stops at a damaged placeholder; each one is a
+          recoverable error with the specification’s name, appended in order
+          to <code class="font-mono text-xs">options.errors</code>, and the rest of the message still
+          formats. An unresolved variable renders its canonical form{' '}
+          <code class="font-mono text-xs">{'{$name}'}</code>, annotations dropped. A failing function
+          renders the operand’s fallback shape — <code class="font-mono text-xs">{'{|42|}'}</code> for a
+          literal, <code class="font-mono text-xs">$name</code> for a variable,{' '}
+          <code class="font-mono text-xs">:fn</code> when there is no operand — whether the function is
+          unknown or rejects its operand. The river goes around the stone.
+        </p>
+        <FtlExample ftl={esc(missingVarSource)} runs={[run(missingVarSource)]} />
+        <FtlExample ftl={esc(unknownFnSource)} runs={[run(unknownFnSource)]} />
+        <FtlExample ftl={esc(badOperandSource)} runs={[run(badOperandSource)]} />
+        <FtlExample
+          ftl={esc(errorListSource)}
+          runs={[
+            { call: call(errorListSource), html: esc(ok(errorListSource)) },
+            {
+              call: 'options.errors.map((e) => e.type)',
+              html: esc(outcome(errorListSource).errors.map((e) => e.type).join(' · ')),
+            },
+          ]}
+        />
+      </section>
+
+      <!-- 08 -->
+      <section id="errors" class="scroll-mt-20">
+        <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">08</span>Syntax errors and data-model errors</h2>
+        <p class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          Two error classes are raised before any formatting. A malformed
+          message — text the grammar does not accept — raises the runtime’s
+          named syntax error (<code class="font-mono text-xs">Mf2SyntaxError</code> in TypeScript and Python,{' '}
+          <code class="font-mono text-xs">Rhoella::MF2::SyntaxError</code> in Ruby,{' '}
+          <code class="font-mono text-xs">FluentError::Parse</code> in Rust). A well-formed message that
+          violates the data model — a duplicate declaration, two variants
+          with the same keys, a matcher without a catch-all, an unannotated
+          selector, mixed key types — raises the data-model error with the
+          specification’s type (<code class="font-mono text-xs">Mf2DataModelError</code>,{' '}
+          <code class="font-mono text-xs">Rhoella::MF2::DataModelError</code>, <code class="font-mono text-xs">FluentError::DataModel</code>).
+          These are the engine’s actual messages, computed at build time.
         </p>
         <div class="mt-6 rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark overflow-hidden">
           <table class="w-full text-sm border-collapse">
             <thead>
               <tr class="text-left border-b border-rule dark:border-rule-dark">
                 <th class="py-2 px-3 font-display">Source</th>
-                <th class="py-2 px-3 font-display">Mf2SyntaxError message</th>
+                <th class="py-2 px-3 font-display">Mf2SyntaxError</th>
               </tr>
             </thead>
             <tbody>
-              {errorCases.map((c) => (
+              {syntaxCases.map((c) => (
                 <tr class="border-b border-rule/60 dark:border-rule-dark/60 last:border-0">
                   <td class="py-2 px-3 font-mono text-xs">{c.source}</td>
                   <td class="py-2 px-3 font-mono text-xs text-sandbar dark:text-sandbar-dark">{c.result.error ?? '(no error)'}</td>
@@ -289,69 +407,109 @@ const boundary = [
             </tbody>
           </table>
         </div>
-      </section>
-
-      <!-- 07 -->
-      <section id="boundary" class="scroll-mt-20">
-        <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">07</span>The v1 boundary</h2>
-        <p class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
-          The subset is a deliberate boundary, not a guess: a strict v1
-          slice of the MF2 syntax with its own oracle. Number rendering
-          stays with <code class="font-mono text-xs">plurimath</code> — <code class="font-mono text-xs">:number</code> reuses the
-          engine’s NUMBER semantics over the sealed CLDR number symbols,
-          never ICU.
-        </p>
-        <div class="mt-6 grid gap-px bg-rule dark:bg-rule-dark border border-rule dark:border-rule-dark rounded-gauge overflow-hidden md:grid-cols-2">
-          <div class="bg-paper dark:bg-paper-dark p-4">
-            <p class="font-mono text-xs uppercase tracking-widest text-current dark:text-current-dark">Covered in v1</p>
-            <ul class="mt-3 space-y-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
-              {boundary.map(([covered]) => <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>{covered}</li>)}
-            </ul>
-          </div>
-          <div class="bg-paper dark:bg-paper-dark p-4">
-            <p class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">Out of scope in v1</p>
-            <ul class="mt-3 space-y-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
-              {boundary.map(([, excluded]) => <li class="pl-4 relative"><span class="absolute left-0 text-graphite dark:text-graphite-dark">·</span>{excluded}</li>)}
-            </ul>
-          </div>
+        <div class="mt-6 rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark overflow-hidden">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="text-left border-b border-rule dark:border-rule-dark">
+                <th class="py-2 px-3 font-display">Source</th>
+                <th class="py-2 px-3 font-display">Mf2DataModelError.type</th>
+                <th class="py-2 px-3 font-display">message</th>
+              </tr>
+            </thead>
+            <tbody>
+              {dataModelCases.map((c) => (
+                <tr class="border-b border-rule/60 dark:border-rule-dark/60 last:border-0">
+                  <td class="py-2 px-3 font-mono text-xs">{c.source}</td>
+                  <td class="py-2 px-3 font-mono text-xs text-sandbar dark:text-sandbar-dark whitespace-nowrap">{c.actual}</td>
+                  <td class="py-2 px-3 font-mono text-xs text-graphite dark:text-graphite-dark">{c.message}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
 
-      <!-- 08 -->
-      <section id="score" class="scroll-mt-20">
-        <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">08</span>The official suite, scored</h2>
+      <!-- 09 -->
+      <section id="bidi" class="scroll-mt-20">
+        <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">09</span>The Default Bidi Strategy</h2>
         <p class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
-          The subset is measured against the standard, not only against its own
-          oracle: the Unicode MessageFormat 2 conformance suite
-          (<a href="https://github.com/unicode-org/message-format-wg" class="text-current dark:text-current-dark hover:underline">unicode-org/message-format-wg</a>,
-          <code class="font-mono text-xs">test/tests/*.json</code>) at commit
-          <code class="font-mono text-xs">{CONFORMANCE.mf2SuiteCommit}</code> is run through
-          <code class="font-mono text-xs">Rhoella.mf2_format</code> — {CONFORMANCE.mf2SuiteCases} cases, each classified by the
-          subset’s scope rather than dropped.
+          A formatted value can run in either direction — a Hebrew name
+          inside an English sentence — so by default rhoella isolates every
+          expression whose direction it cannot know: a string or a
+          fallback is wrapped in an FSI…PDI pair inside an LTR message
+          (numbers are LTR and stay bare), and the message’s own direction
+          comes from the locale’s CLDR layout. Pass{' '}
+          <code class="font-mono text-xs">bidiIsolation: 'none'</code> to switch it off — the sections above
+          do, for readability.{' '}
+          <code class="font-mono text-xs">u:dir</code> on a placeholder declares its direction:{' '}
+          <code class="font-mono text-xs">ltr</code> and <code class="font-mono text-xs">rtl</code> isolate with the
+          matching LRI/RLI, <code class="font-mono text-xs">auto</code> and{' '}
+          <code class="font-mono text-xs">inherit</code> leave it unknown and use FSI.
         </p>
-        <div class="mt-6 grid gap-px bg-rule dark:bg-rule-dark border border-rule dark:border-rule-dark rounded-gauge overflow-hidden sm:grid-cols-3">
+        <FtlExample
+          ftl={esc(bidiSource)}
+          runs={[
+            { call: defaultCall(bidiSource, { place: 'world' }), html: vis(bidiDefault.text ?? '') },
+            { call: call(bidiSource, { place: 'world' }, 'en-US', ", { bidiIsolation: 'none' }"), html: esc(bidiNone.text ?? '') },
+            { call: "mf2FormatParts(source, params, 'en-US', { bidiIsolation: 'default' })", html: vis(partsText(bidiParts)) },
+          ]}
+        />
+        <FtlExample
+          ftl={esc(bidiRtlSource)}
+          runs={[{ call: defaultCall(bidiRtlSource, { place: 'world' }, 'ar'), html: vis(bidiRtl.text ?? '') }]}
+        />
+        <FtlExample
+          ftl={esc(bidiNumberSource)}
+          runs={[{ call: defaultCall(bidiNumberSource, {}, 'ar'), html: vis(bidiNumber.text ?? '') }]}
+        />
+        <FtlExample
+          ftl={esc(bidiDirSource)}
+          runs={[{ call: defaultCall(bidiDirSource, { place: 'world' }), html: vis(bidiDir.text ?? '') }]}
+        />
+      </section>
+
+      <!-- 10 -->
+      <section id="score" class="scroll-mt-20">
+        <h2 class="display text-2xl waterline inline-block"><span class="font-mono text-xs text-graphite dark:text-graphite-dark mr-2">10</span>The official suite, scored</h2>
+        <p class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          The implementation is measured against the standard, not only
+          against its own oracle: the Unicode MessageFormat 2 conformance
+          suite (<a href="https://github.com/unicode-org/message-format-wg" class="text-current dark:text-current-dark hover:underline">unicode-org/message-format-wg</a>,{' '}
+          <code class="font-mono text-xs">test/tests/*.json</code>, {CONFORMANCE.mf2SuiteFiles} files) at commit{' '}
+          <code class="font-mono text-xs">{CONFORMANCE.mf2SuiteCommit}</code> is run through{' '}
+          <code class="font-mono text-xs">Rhoella.mf2_format</code> and <code class="font-mono text-xs">Rhoella.mf2_format_parts</code> — every
+          case with the suite’s own assertions: the formatted string, the
+          structured parts, and the emitted errors in order.
+        </p>
+        <div class="mt-6 grid gap-px bg-rule dark:bg-rule-dark border border-rule dark:border-rule-dark rounded-gauge overflow-hidden sm:grid-cols-2 lg:grid-cols-4">
           <div class="bg-paper dark:bg-paper-dark p-4">
-            <p class="font-mono text-xs uppercase tracking-widest text-current dark:text-current-dark">In scope for v1</p>
-            <p class="mt-2 display text-2xl">{CONFORMANCE.mf2InScopePass}<span class="text-base text-graphite dark:text-graphite-dark"> / {CONFORMANCE.mf2InScope}</span></p>
-            <p class="mt-1 text-xs text-graphite dark:text-graphite-dark">cases of the subset’s own contract</p>
+            <p class="font-mono text-xs uppercase tracking-widest text-current dark:text-current-dark">Suite cases</p>
+            <p class="mt-2 display text-2xl">{CONFORMANCE.mf2CasesPass}<span class="text-base text-graphite dark:text-graphite-dark"> / {CONFORMANCE.mf2SuiteCases}</span></p>
+            <p class="mt-1 text-xs text-graphite dark:text-graphite-dark">every case, every assertion</p>
           </div>
           <div class="bg-paper dark:bg-paper-dark p-4">
-            <p class="font-mono text-xs uppercase tracking-widest text-current dark:text-current-dark">Error behaviour</p>
-            <p class="mt-2 display text-2xl">{CONFORMANCE.mf2ErrorCasesPass}<span class="text-base text-graphite dark:text-graphite-dark"> / {CONFORMANCE.mf2ErrorCases}</span></p>
-            <p class="mt-1 text-xs text-graphite dark:text-graphite-dark">cases that must raise, and do</p>
+            <p class="font-mono text-xs uppercase tracking-widest text-current dark:text-current-dark">String assertions</p>
+            <p class="mt-2 display text-2xl">{CONFORMANCE.mf2StringCases}</p>
+            <p class="mt-1 text-xs text-graphite dark:text-graphite-dark">formatted output matches <code class="font-mono text-xs">exp</code></p>
           </div>
           <div class="bg-paper dark:bg-paper-dark p-4">
-            <p class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">Outside v1</p>
-            <p class="mt-2 display text-2xl">{CONFORMANCE.mf2OutOfScope}<span class="text-base text-graphite dark:text-graphite-dark"> ({CONFORMANCE.mf2OutOfScopePass} pass anyway)</span></p>
-            <p class="mt-1 text-xs text-graphite dark:text-graphite-dark">bidi, unquoted literals, unmapped functions, .match …</p>
+            <p class="font-mono text-xs uppercase tracking-widest text-current dark:text-current-dark">Parts assertions</p>
+            <p class="mt-2 display text-2xl">{CONFORMANCE.mf2PartsCases}</p>
+            <p class="mt-1 text-xs text-graphite dark:text-graphite-dark">structured parts match <code class="font-mono text-xs">expParts</code></p>
+          </div>
+          <div class="bg-paper dark:bg-paper-dark p-4">
+            <p class="font-mono text-xs uppercase tracking-widest text-current dark:text-current-dark">Error assertions</p>
+            <p class="mt-2 display text-2xl">{CONFORMANCE.mf2ErrorCases}</p>
+            <p class="mt-1 text-xs text-graphite dark:text-graphite-dark"><code class="font-mono text-xs">expErrors</code> in order — and none when none are expected</p>
           </div>
         </div>
         <p class="mt-4 max-w-3xl text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
-          The in-scope misses are real gaps the score keeps visible — number-literal
-          exponents, <code class="font-mono text-xs">:number</code> options, Unicode identifiers, some data-model
-          validations. The report is
+          The four runtimes — the Ruby reference, the Rust core, TypeScript
+          and Python — replay the same 182-case oracle
+          (<code class="font-mono text-xs">testsuite/fuzz/mf2-oracle.json</code>, version 2) with
+          byte-identical strings, error lists and parts. The report is{' '}
           <a href={EVIDENCE.mf2Conformance} class="text-current dark:text-current-dark hover:underline">docs/messageformat2-conformance.md</a>
-          (generated by <a href={EVIDENCE.mf2ConformanceRunner} class="text-current dark:text-current-dark hover:underline">tools/mf2_conformance.rb</a>).
+          {' '}(generated by <a href={EVIDENCE.mf2ConformanceRunner} class="text-current dark:text-current-dark hover:underline">tools/mf2_conformance.rb</a>).
         </p>
       </section>
     </div>

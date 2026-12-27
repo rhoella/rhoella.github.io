@@ -339,7 +339,7 @@ n = { NUMBER($n) }`)
       {
         id: 'mf2-number',
         title: 'MF2 :number',
-        description: 'The MessageFormat 2 v1 subset’s mapped :number function is locale-aware through the sealed number symbols.',
+        description: 'The MessageFormat 2 :number function renders through the sealed CLDR number symbols and patterns.',
         code: `mf2Format("{1234.5 :number}", {}, "de")
 mf2Format("{1234.5 :number minimumFractionDigits=2}", {}, "en-US")`,
         run: () =>

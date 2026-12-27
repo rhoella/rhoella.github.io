@@ -5,7 +5,7 @@
  * `ruby tools/run_behavior.rb` at rhoella 0.3.64; the MessageFormat 2
  * numbers are `ruby tools/mf2_conformance.rb` over the unicode-org suite
  * at commit f7de92a0593b (docs/messageformat2-conformance.md, rhoella
- * 0.3.89).
+ * 0.3.91 — the full specification, 462/462).
  */
 export const CONFORMANCE = {
   parserFixtures: 39,
@@ -22,14 +22,12 @@ export const CONFORMANCE = {
   // MessageFormat 2 — the official unicode-org/message-format-wg suite
   // (test/tests/*.json, 16 files) at commit f7de92a0593b:
   mf2SuiteCommit: 'f7de92a0593b',
+  mf2SuiteFiles: 16,
   mf2SuiteCases: 462,
-  mf2InScope: 84,
-  mf2InScopePass: 54,
-  mf2OutOfScope: 378,
-  mf2OutOfScopePass: 159,
-  mf2ErrorCases: 174,
-  mf2ErrorCasesPass: 153,
-  mf2NotEvaluated: 29,
+  mf2CasesPass: 462,
+  mf2StringCases: 259,
+  mf2PartsCases: 20,
+  mf2ErrorCases: 462,
 } as const
 
 export const EVIDENCE = {

@@ -14,7 +14,7 @@ import { clearDraft, readDraft, readHashState, setHashState, writeDraft } from '
 /*
  * The wasm bench: the compiled Rust core (rhoella/wasm, rhoella/rhoella#266)
  * running in the page — Fluent bundles through WasmBundle and MessageFormat 2
- * (the v1 core subset) through mf2_format. The module is loaded lazily on
+ * (the full specification) through mf2_format. The module is loaded lazily on
  * mount; the source is the same engine the native bindings call. The sealed
  * CLDR demo subset is attached through set_cldr_manifest / add_cldr_artifact,
  * so numeric plural selects and MF2 :number format against the same data the
@@ -676,10 +676,12 @@ function newBlank(): void {
               </div>
             </div>
             <p class="text-xs text-graphite dark:text-graphite-dark leading-relaxed">
-              The v1 core subset: simple and complex messages, <code>.input</code> / <code>.local</code>
-              declarations, placeholders (<code>{ $var }</code>, <code>{ |quoted| }</code>, number literals,
-              <code>{ $var :fn opt=val }</code>) and the mapped registry. No <code>.match</code> selection,
-              no <code>:currency</code>/<code>:date</code>/<code>:time</code>.
+              The full specification: simple and complex messages, <code>.input</code> / <code>.local</code>
+              declarations, <code>.match</code> selection, placeholders (<code>{ $var }</code>, <code>{ |quoted| }</code>,
+              number literals, <code>{ $var :fn opt=val }</code>), markup and the default registry
+              (<code>:string</code>, <code>:number</code>, <code>:integer</code>, <code>:percent</code>, <code>:currency</code>,
+              <code>:date</code>, <code>:spellout</code>, <code>:ordinal</code>, …), with the Default Bidi Strategy’s
+              isolates around string results.
               The bench attaches the sealed CLDR demo subset through <code>set_cldr_manifest</code> /
               <code>add_cldr_artifact</code>, so <code>:number</code>, <code>:spellout</code> and
               <code>:ordinal</code> format against the data in wasm too.

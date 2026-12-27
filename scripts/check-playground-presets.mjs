@@ -60,14 +60,20 @@ for (const preset of BENCH_PRESETS) {
 }
 
 // ---- MF2 presets ----------------------------------------------------------
+// The Default Bidi Strategy: a string result carries FSI…PDI in an LTR
+// message; numbers are LTR and stay bare.
 const MF2_EXPECTED = {
-  hello: 'hello world',
-  quoted: 'hello world',
-  escapes: 'hello a|b \\ c',
-  local: 'Hello, Ada!',
+  hello: 'hello \u2068world\u2069',
+  quoted: 'hello \u2068world\u2069',
+  escapes: 'hello \u2068a|b \\ c\u2069',
+  local: 'Hello, \u2068Ada\u2069!',
   'input-number': 'Total: 1,234.5',
   'number-options': '1,234.50',
-  spellout: 'forty-two',
+  spellout: '\u2068forty-two\u2069',
+  'match-plural': '3 items',
+  currency: '$1,234.50',
+  date: '\u2068Dec 27, 2026\u2069',
+  markup: 'Hello, \u2068Ada\u2069!',
 }
 
 for (const preset of MF2_PRESETS) {

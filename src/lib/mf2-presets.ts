@@ -1,6 +1,6 @@
 /*
  * MessageFormat 2 presets for the playground. The sources are cases from
- * rhoella's 67-case MF2 oracle (rhoella/rhoella
+ * rhoella's 182-case MF2 oracle (rhoella/rhoella
  * testsuite/fuzz/mf2-oracle.json) — the same shapes the four runtimes
  * replay in CI.
  */
@@ -62,5 +62,33 @@ export const MF2_PRESETS: Mf2Preset[] = [
     description: 'The mapped :spellout registry function.',
     source: '{42 :spellout}',
     args: '{}',
+  },
+  {
+    id: 'match-plural',
+    label: '.match selection',
+    description: 'An annotated input selected by exact number, then CLDR plural category, then the catch-all. Try n = 1.',
+    source: '.input {$n :number} .match $n 1 {{just one}} one {{one item}} * {{{$n} items}}',
+    args: '{\n  "n": 3\n}',
+  },
+  {
+    id: 'currency',
+    label: ':currency function',
+    description: 'The CLDR currency pattern and fraction digits (currency=USD).',
+    source: '{1234.5 :currency currency=USD}',
+    args: '{}',
+  },
+  {
+    id: 'date',
+    label: ':date function',
+    description: 'An ISO-8601 literal through the CLDR date skeleton (year, short month, day).',
+    source: '{|2026-12-27| :date year=numeric month=short day=numeric}',
+    args: '{}',
+  },
+  {
+    id: 'markup',
+    label: 'Markup',
+    description: 'Markup placeholders ({#b}…{/b}) carry structure: nothing in the string, a part for the host.',
+    source: '{#b}Hello{/b}, {$name}!',
+    args: '{\n  "name": "Ada"\n}',
   },
 ]
