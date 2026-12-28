@@ -16,6 +16,9 @@
  * Lowered 2026-12-28 with rhoella 0.3.65 on npm (rhoella-ts#95): the
  * wasm core is built opt-level=z + LTO + strip and wasm-opt -Oz, and
  * went from 652 to 485 KiB; the budget follows it down.
+ *
+ * Lowered again with rhoella 0.3.66 on npm (rhoella-ts#97): the core
+ * dropped unicode-normalization for its own NFD tables, 485 → 413 KiB.
  * Usage: node scripts/check-size-budget.mjs [--site-dir dist]
  */
 import { readdirSync, statSync } from 'node:fs'
@@ -71,7 +74,7 @@ const BUDGETS = [
     name: 'wasm core',
     pick: (f) => f.rel.endsWith('.wasm'),
     agg: 'sum',
-    limit: 512 * KiB,
+    limit: 432 * KiB,
   },
   {
     name: 'total dist',

@@ -15,7 +15,7 @@ import { BENCHMARKS } from '../lib/benchmarks'
       The same Fluent sources through the rhoella core and through
       <a href="https://github.com/projectfluent/fluent-rs" class="text-current dark:text-current-dark hover:underline">fluent-rs</a>,
       the reference implementation — the numbers below are what the harness
-      printed, including the one place rhoella loses. The harness is in the
+      printed, including the rows where rhoella loses. The harness is in the
       repository and the command is on this page.
     </p>
 
@@ -45,14 +45,17 @@ import { BENCHMARKS } from '../lib/benchmarks'
           </tbody>
         </table>
         <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
-          Median estimates; lower is better. Rhoella parses the file into a
-          bundle a little faster and resolves term references two to three
-          times faster; the engines are within about a tenth of each other on
-          plain variables; and the plural select is
-          <strong class="text-ink dark:text-ink-dark">twenty times slower</strong> — every plural decision walks the
-          sealed CLDR plural rules as data, where fluent-rs evaluates compiled
-          rules. That is the first perf target, tracked in
-          <a href="https://github.com/rhoella/rhoella-rs/issues/101" class="text-current dark:text-current-dark hover:underline">rhoella-rs#101</a>.
+          Median estimates; lower is better. Rhoella resolves the plural
+          select about 1.7× faster than fluent-rs — the CLDR rules compile
+          once into a condition tree in the context layer
+          (<a href="https://github.com/rhoella/rhoella-rs/issues/101" class="text-current dark:text-current-dark hover:underline">rhoella-rs#101</a>) —
+          and the term references and the 200-message parse are faster too.
+          Plain variables are within about a fifth of fluent-rs; the two rows
+          where fluent-rs leads are the small-file parse and the cold start:
+          rhoella's spans index into an owned copy of the source, and the
+          first format on a fresh bundle scans the spans and materializes
+          only the reference closure it touches
+          (<a href="https://github.com/rhoella/rhoella-rs/issues/103" class="text-current dark:text-current-dark hover:underline">rhoella-rs#103</a>).
         </p>
       </section>
 
@@ -62,7 +65,7 @@ import { BENCHMARKS } from '../lib/benchmarks'
           <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>Message-level API on both sides: <code class="font-mono text-xs">rhoella::Bundle</code> and <code class="font-mono text-xs">FluentBundle</code>, en-US, isolation marks off, the same arguments.</li>
           <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>The harness refuses to measure unless both engines produce identical strings for every message of the corpus.</li>
           <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>Corpus: the bench message file (variables, a plural select, an attribute and a term) and the same shape at 200 messages (15.9 KB); the plural select reads the repository’s sealed CLDR fixture.</li>
-          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>criterion, 20 samples × 3 s after a 1 s warm-up; {BENCHMARKS.host}, rustc {BENCHMARKS.rustc}.</li>
+          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>criterion defaults (100 samples × 5 s after a 3 s warm-up), the bench gate’s run; {BENCHMARKS.host}, rustc {BENCHMARKS.rustc}. The cold-start breakdown bench is <code class="font-mono text-xs">benches/cold.rs</code>.</li>
         </ul>
         <p class="mt-4 font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">Reproduce</p>
         <pre class="mt-2 rounded-gauge bg-chalk dark:bg-chalk-dark p-3 text-xs overflow-x-auto"><code>{BENCHMARKS.command}</code></pre>
