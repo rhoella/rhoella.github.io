@@ -1,0 +1,83 @@
+---
+import Layout from '../../layouts/Layout.astro'
+
+const snippet = `import init, * as wasm from "rhoella/wasm";
+import { WasmCldrLoader } from "rhoella/wasm-cldr";
+
+await init();
+// Fetch only the artifacts these locales and families read;
+// each one is WebCrypto-checked against the manifest seal.
+const loader = await WasmCldrLoader.create({ wasm, baseUrl: "/cldr/" });
+await loader.load(["en-US", "ja"], ["plural", "list", "number"]);
+
+wasm.plural_category("1", "en-US"); // "one"`
+---
+
+<Layout
+  title="Browser and edge — Rhoella use cases"
+  description="rhoella in the browser and at the edge: the Rust core compiled to WebAssembly inside the npm package, a verified on-demand CLDR loader that fetches only what a locale needs, and a subset builder for demo and static assets."
+  ogImage="/og/use-cases.png"
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Use case · Browser and edge</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">Localization in the browser — <span class="text-current dark:text-current-dark">without the whole data package</span>.</h1>
+    <p class="mt-5 max-w-3xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      The npm package ships the Rust core compiled to WebAssembly
+      (<code class="font-mono text-xs">rhoella/wasm</code>) beside the pure
+      TypeScript engine, and a verified browser loader
+      (<code class="font-mono text-xs">rhoella/wasm-cldr</code>) that fetches
+      only the CLDR artifacts the page actually needs. The full sealed
+      package is about 170 MB; a page that formats plurals in two locales
+      fetches a handful of small JSON files instead.
+    </p>
+
+    <div class="mt-10 grid gap-5 lg:grid-cols-2">
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+        <h2 class="display text-xl">What the wasm core carries</h2>
+        <ul class="mt-3 space-y-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>Fluent bundles (<code class="font-mono text-xs">WasmBundle</code>) and MessageFormat 2 (<code class="font-mono text-xs">mf2_format</code>, <code class="font-mono text-xs">mf2_format_with</code>, <code class="font-mono text-xs">mf2_format_parts</code>).</li>
+          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>The CLDR locale surface over the in-memory data seam — plural, list, display names, number, dates, time zones, units, currency, collation, RBNF and the rest of the core’s functions, with results identical to the pure-TypeScript reader.</li>
+          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>The pure TypeScript engine stays as the no-wasm fallback; the same resource and the same calls work on both lanes.</li>
+        </ul>
+        <p class="mt-4 text-sm">
+          <a href="/wasm/" class="text-current dark:text-current-dark hover:underline">The WebAssembly page →</a>
+          {' · '}
+          <a href="https://github.com/rhoella/rhoella-ts/blob/main/crates/wasm/README.md" class="text-current dark:text-current-dark hover:underline">crates/wasm README</a>
+        </p>
+      </section>
+
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+        <h2 class="display text-xl">Verified lazy loading</h2>
+        <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          <code class="font-mono text-xs">rhoella/wasm-cldr</code> fetches
+          the manifest once, then only the artifacts the named locales
+          and families read. Every artifact is checked against the
+          manifest seal — SHA-256 and byte length, through WebCrypto —
+          <em>before</em> it is handed to the core; a mismatch throws
+          <code class="font-mono text-xs">CldrSealError</code>. The same
+          package ships the Node loader and a subset builder
+          (<code class="font-mono text-xs">scripts/build-cldr-subset.mjs</code>)
+          that writes the small sealed subset a demo or a static site
+          needs.
+        </p>
+        <pre class="mt-4 rounded-gauge bg-chalk dark:bg-chalk-dark p-4 text-xs overflow-x-auto"><code>{snippet}</code></pre>
+      </section>
+    </div>
+
+    <section class="mt-10 rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+      <h2 class="display text-xl">See it running</h2>
+      <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed max-w-3xl">
+        This site is the demo: the <a href="/playground/" class="text-current dark:text-current-dark hover:underline">playground</a>
+        runs the engines in the browser, and the <a href="/wasm/" class="text-current dark:text-current-dark hover:underline">wasm page</a>
+        loads the CLDR demo subset through the verified loader. The site’s
+        build enforces a WebAssembly size budget, so the binary cannot
+        grow silently.
+      </p>
+      <p class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+        <a href="/start/browser/" class="text-current dark:text-current-dark hover:underline font-semibold">Browser quickstart →</a>
+        <a href="/data/" class="text-current dark:text-current-dark hover:underline">The data package and its loaders →</a>
+        <a href="/specs/locale-data-package/" class="text-current dark:text-current-dark hover:underline">Locale data package specification →</a>
+      </p>
+    </section>
+  </section>
+</Layout>

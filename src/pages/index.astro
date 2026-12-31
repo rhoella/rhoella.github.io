@@ -1,6 +1,104 @@
 ---
 import Layout from '../layouts/Layout.astro'
 import { CONFORMANCE, EVIDENCE } from '../lib/conformance'
+import { BENCHMARKS, FOURWAY } from '../lib/benchmarks'
+
+/*
+ * The home page — customer-first IA (2026-12-31): the USP and three
+ * proof numbers above the fold (all interpolated from the single
+ * sources: conformance.ts, benchmarks.ts, board.ts), then the path
+ * chooser (per-language quickstarts) and the use cases, then the
+ * deeper sections (locale layer, conformance gauges, performance,
+ * install, the fleet).
+ */
+
+const proof = [
+  {
+    value: `${CONFORMANCE.mf2CasesPass} / ${CONFORMANCE.mf2SuiteCases}`,
+    label: 'official MessageFormat 2 suite',
+    note: `in all ${CONFORMANCE.mf2SuiteLegs} runtimes — Ruby, Rust, TypeScript, Python.`,
+    href: '/conformance/',
+  },
+  {
+    value: `${CONFORMANCE.runtimes} runtimes · byte-identical`,
+    label: 'one semantic',
+    note: `${CONFORMANCE.surfaces} public surfaces and ${CONFORMANCE.oracleCases.toLocaleString('en-US')} CLDR family oracle cases (${CONFORMANCE.oracleFamilies} families) replayed by every leg.`,
+    href: '/conformance/',
+  },
+  {
+    value: '0 undocumented differences',
+    label: 'verified against ICU and ICU4X',
+    note: 'ICU gates (Node Intl, Segmenter, uconv) and the ICU4X harness — every difference is ruled or fixed.',
+    href: '/conformance/',
+  },
+]
+
+const paths = [
+  {
+    id: 'ruby',
+    lang: 'Ruby',
+    install: 'gem install rhoella',
+    note: 'The reference and the arbiter; precompiled platform gems carry the native core.',
+  },
+  {
+    id: 'rust',
+    lang: 'Rust',
+    install: 'cargo add rhoella',
+    note: 'The core crate every runtime binds, with the CLI and language server.',
+  },
+  {
+    id: 'node',
+    lang: 'Node / TypeScript',
+    install: 'npm install rhoella',
+    note: 'Pure TypeScript core, the napi addon distribution and the wasm core in one package.',
+  },
+  {
+    id: 'browser',
+    lang: 'Browser (wasm)',
+    install: 'rhoella/wasm + rhoella/wasm-cldr',
+    note: 'The Rust core in WebAssembly with a verified on-demand CLDR loader.',
+  },
+  {
+    id: 'python',
+    lang: 'Python',
+    install: 'pip install rhoella',
+    note: 'Pure Python plus the PyO3 mirror; wheels up to free-threaded builds.',
+  },
+  {
+    id: 'cli',
+    lang: 'CLI & editors',
+    install: 'cargo install rhoella',
+    note: 'rhoella lint / validate / fmt / extract, rhoella-lsp, the VS Code extension.',
+  },
+]
+
+const useCases = [
+  {
+    href: '/use-cases/polyglot/',
+    name: 'Polyglot application teams',
+    note: 'The same message, byte for byte, in Ruby, Rust, TypeScript and Python — one semantic, one data layer, no per-language drift.',
+  },
+  {
+    href: '/use-cases/browser-edge/',
+    name: 'Browser and edge',
+    note: 'The Rust core in WebAssembly with a verified lazy CLDR loader — fetch only the artifacts a locale needs, not the whole package.',
+  },
+  {
+    href: '/use-cases/publishing/',
+    name: 'Standards and normative publishing',
+    note: 'Deterministic labels, UAX #29/#14 line breaking, exact unit conversion and sealed CLDR data behind every rendered term — the Metanorma lineage.',
+  },
+  {
+    href: '/use-cases/editors-agents/',
+    name: 'Editors, tooling and agents',
+    note: 'A language server for Fluent and MessageFormat 2, tree-sitter grammars, a canonical formatter and a CLI an editor or agent can call.',
+  },
+  {
+    href: '/use-cases/offline-verifiable/',
+    name: 'Offline and supply-chain-sensitive',
+    note: 'No ICU at runtime, SHA-256 sealed data verified on every read, a subset builder for small bundles and verified on-demand loaders.',
+  },
+]
 
 const gauge = [
   {
@@ -40,21 +138,6 @@ const installs = [
   { lang: 'Python', cmd: 'pip install rhoella' },
 ]
 
-const useCases = [
-  {
-    name: 'Metanorma label catalogs',
-    note: 'The LADL (MN 112) label catalogs behind Metanorma documents resolve through rhoella: one Fluent resource per language, the same text in every runtime, and a total parser that drops a malformed entry rather than the document.',
-  },
-  {
-    name: 'Standards-document locale rendering',
-    note: 'Normative documents rendered in the document’s language — plural categories, date and time patterns, units, currencies and display names from the sealed rhoella-cldr package, checksum-verified on every read.',
-  },
-  {
-    name: 'Apps matching a normative text',
-    note: 'Any interface whose wording is pinned to a standard or a publication convention: the same Fluent and MessageFormat 2 semantics in Ruby, Python, Rust and TypeScript, byte for byte.',
-  },
-]
-
 const localeLayer = [
   {
     name: 'number_format',
@@ -81,6 +164,10 @@ const localeLayer = [
     note: 'date_pattern / date_skeleton, the relative-date vocabulary (date_field_name, relative_date, relative_time_pattern), the date interval formats (the skeleton greatest-difference maps with the locale’s own fallback composing “Jan 6 – 9, 2026”), the day-period rules (day_period, day_period_rules), week_data, calendar_preference / time_data, and all seventeen CLDR calendar symbol tables.',
   },
   {
+    name: 'segmentations · transforms · unit conversion',
+    note: 'grapheme_boundaries, word_boundaries, sentence_boundaries and line_break_opportunities (UAX #29/#14 over the sealed CLDR 49.1 rules and UCD 18.0.0 properties), transforms / transliterate (265 of the 380 CLDR transforms) and convert_unit / convert_unit_to_preferred (the CLDR conversion tables with territory unit preferences).',
+  },
+  {
     name: 'locales · tags',
     note: 'Locale-alias canonicalization (canonical_locale), likely-subtags maximize_locale / minimize_locale, parent-locale overrides (parent_locale, collation_parent), TR35 language-matching distances (language_match_distance), the BCP 47 keyword registry (bcp47_keyword) and the -u- extension parser (locale_keywords) — all through the subtag ladder.',
   },
@@ -105,7 +192,7 @@ const localeLayer = [
 const fleet = [
   {
     name: 'rhoella', lang: 'Ruby', role: 'The reference and the SSOT',
-    note: 'The arbiter that generates the conformance vectors, published as the rhoella gem.',
+    note: 'The arbiter that generates the conformance vectors, published as the rhoella gem — a runtime over the Rust core when the native extension is installed.',
     href: 'https://github.com/rhoella/rhoella',
     registry: { label: 'RubyGems', href: 'https://rubygems.org/gems/rhoella' },
   },
@@ -116,14 +203,14 @@ const fleet = [
     registry: { label: 'PyPI', href: 'https://pypi.org/project/rhoella/' },
   },
   {
-    name: 'rhoella-rs', lang: 'Rust', role: 'The Rust port',
-    note: 'The same line machine and resolution semantics, cargo-tested against the same vectors.',
+    name: 'rhoella-rs', lang: 'Rust', role: 'The Rust core',
+    note: 'The engine every runtime binds — the library, the rhoella CLI and formatter, the rhoella-lsp language server, the editor support.',
     href: 'https://github.com/rhoella/rhoella-rs',
     registry: { label: 'crates.io', href: 'https://crates.io/crates/rhoella' },
   },
   {
     name: 'rhoella-ts', lang: 'TypeScript', role: 'The TypeScript port',
-    note: 'A pure, platform-free core — the engine that powers this site’s playground — and the Rust core in the browser: rhoella/wasm (WebAssembly) ships inside the same npm package.',
+    note: 'A pure, platform-free core — the engine that powers this site’s playground — with the Rust core in WebAssembly (rhoella/wasm) and the verified browser CLDR loader (rhoella/wasm-cldr) in the same npm package.',
     href: 'https://github.com/rhoella/rhoella-ts',
     registry: { label: 'npm', href: 'https://www.npmjs.com/package/rhoella' },
   },
@@ -151,42 +238,68 @@ const specimen = [
 ].join('\n')
 ---
 
-<Layout>
-  <!-- Hero: the flow, and where the name comes from. -->
+<Layout
+  title="Rhoella — one localization semantic, everywhere"
+  description="rhoella renders the same Fluent and MessageFormat 2 message byte-identically in Ruby, Rust, TypeScript and Python over one sealed, checksum-verified CLDR 49.1 data layer that needs no ICU — 462/462 on the official MessageFormat 2 suite in every runtime, verified against ICU and ICU4X with zero undocumented differences."
+  ogImage="/og.png"
+>
+  <!-- Hero: the USP, the proof numbers, the two calls to action. -->
   <section class="border-b border-rule dark:border-rule-dark overflow-hidden">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-14">
       <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">
-        ῥοία · rhoia · the flow
+        Localization engine · Ruby · Rust · TypeScript · Python
       </p>
-      <h1 class="display-tight text-5xl sm:text-7xl mt-4 max-w-3xl text-balance">
-        Rhoella carries your labels <span class="text-current dark:text-current-dark">like water</span>.
+      <h1 class="display-tight text-5xl sm:text-7xl mt-4 max-w-4xl text-balance">
+        One localization semantic, <span class="text-current dark:text-current-dark">everywhere</span>.
       </h1>
-      <p class="mt-6 max-w-2xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
-        A minimal Fluent (FTL) localization engine — built in normative
-        publishing, at home anywhere labels flow. One
-        semantic, four runtimes, and a vendored conformance suite that
-        every runtime must reproduce exactly — parse classification,
-        upstream resolution fixtures, and byte-exact parity vectors.
+      <p class="mt-6 max-w-3xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+        rhoella renders the same message <strong class="text-ink dark:text-ink-dark">byte-identically</strong>
+        in Ruby, Rust, TypeScript (Node and browser WebAssembly) and Python —
+        over one sealed, checksum-verified CLDR 49.1 data layer that needs no
+        ICU. Full MessageFormat 2
+        ({CONFORMANCE.mf2CasesPass}/{CONFORMANCE.mf2SuiteCases} on the official
+        Unicode suite in every runtime), verified against ICU and ICU4X with
+        zero undocumented differences, and faster than fluent-rs on every
+        head-to-head row.
       </p>
       <div class="mt-8 flex flex-wrap items-center gap-3">
-        <a href="/playground" class="inline-flex items-center gap-2 rounded-gauge bg-current dark:bg-current-dark px-5 py-2.5 text-sm font-semibold text-chalk dark:text-chalk-dark hover:opacity-90 transition-opacity">
-          Format a pattern live
+        <a href="/start/" class="inline-flex items-center gap-2 rounded-gauge bg-current dark:bg-current-dark px-5 py-2.5 text-sm font-semibold text-chalk dark:text-chalk-dark hover:opacity-90 transition-opacity">
+          Get started
           <span aria-hidden="true">→</span>
         </a>
-        <a href="/playground#mf2" class="inline-flex items-center gap-2 rounded-gauge border border-rule dark:border-rule-dark px-5 py-2.5 text-sm font-semibold hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark transition-colors">
-          Try MessageFormat 2
+        <a href="/conformance/" class="inline-flex items-center gap-2 rounded-gauge border border-rule dark:border-rule-dark px-5 py-2.5 text-sm font-semibold hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark transition-colors">
+          See the conformance board
         </a>
-        <a href="/syntax" class="inline-flex items-center gap-2 rounded-gauge border border-rule dark:border-rule-dark px-5 py-2.5 text-sm font-semibold hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark transition-colors">
-          Read the subset
-        </a>
-        <a href="/guide" class="inline-flex items-center gap-2 px-3 py-2.5 text-sm font-semibold text-current dark:text-current-dark hover:underline">
-          Start with the guide
+        <a href="/playground/" class="inline-flex items-center gap-2 px-3 py-2.5 text-sm font-semibold text-current dark:text-current-dark hover:underline">
+          Format a pattern live
           <span aria-hidden="true">→</span>
         </a>
       </div>
 
-      <!-- The hero specimen: a real FTL resource, annotated. -->
-      <div class="mt-14 grid gap-6 lg:grid-cols-[1.2fr_1fr] items-start">
+      <!-- The three proof numbers, interpolated from the single sources. -->
+      <div class="mt-12 grid gap-px bg-rule dark:bg-rule-dark border border-rule dark:border-rule-dark rounded-gauge overflow-hidden sm:grid-cols-3">
+        {proof.map((p) => (
+          <a href={p.href} class="group block bg-paper dark:bg-paper-dark p-6 hover:bg-chalk dark:hover:bg-chalk-dark transition-colors">
+            <p class="display-tight text-3xl text-current dark:text-current-dark">{p.value}</p>
+            <p class="mt-1 font-mono text-xs uppercase tracking-widest text-ink dark:text-ink-dark">{p.label}</p>
+            <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{p.note}</p>
+          </a>
+        ))}
+      </div>
+      <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark">
+        Faster than fluent-rs on every head-to-head row in the paired CI gate
+        (rhoella {BENCHMARKS.rhoella} vs fluent-rs {BENCHMARKS.fluentRs}); the
+        four-way board adds ICU4X, fluent.js and intl-messageformat over
+        {' '}{FOURWAY.rows.length} rows — and prints the rows where ICU4X is faster.
+        {' '}<a href="/benchmarks/" class="text-current dark:text-current-dark hover:underline">See the benchmarks →</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- The hero specimen: a real FTL resource, annotated. -->
+  <section class="border-t border-rule dark:border-rule-dark">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+      <div class="grid gap-6 lg:grid-cols-[1.2fr_1fr] items-start">
         <div class="ftl p-5 overflow-x-auto">
 <pre set:html={specimen}></pre>
         </div>
@@ -207,109 +320,52 @@ const specimen = [
           </p>
           <p>
             Every fallback shape here is pinned by the upstream
-            fluent-rs behavior fixtures, not by taste.
+            fluent-rs behavior fixtures, not by taste. The same resource
+            renders the same bytes in Ruby, Rust, TypeScript and Python.
           </p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Who it's for: the normative-publishing story, concretely. -->
+  <!-- Start where you are: the six per-language quickstarts. -->
   <section class="border-t border-rule dark:border-rule-dark">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
-      <h2 class="display text-2xl sm:text-3xl">Who it’s for</h2>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-14">
+      <h2 class="display text-2xl sm:text-3xl">Start where you are</h2>
       <p class="mt-2 text-ink-soft dark:text-ink-soft-dark max-w-2xl">
-        Rhoella exists where labels have to be exact — where the
-        vocabulary a document renders is the vocabulary the standard
-        defines.
+        Install, write a Fluent resource, format its messages — one quickstart per runtime, each with the data install and a verify step.
       </p>
-      <div class="mt-8 grid gap-5 sm:grid-cols-3">
+      <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {paths.map((p) => (
+          <a
+            href={`/start/${p.id}/`}
+            class="group block rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-5 hover:border-current dark:hover:border-current-dark transition-colors"
+          >
+            <p class="display text-lg group-hover:text-current dark:group-hover:text-current-dark transition-colors">{p.lang}</p>
+            <p class="mt-1 font-mono text-xs text-current dark:text-current-dark">{p.install}</p>
+            <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{p.note}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Use cases: who it's for. -->
+  <section class="border-t border-rule dark:border-rule-dark">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-14">
+      <h2 class="display text-2xl sm:text-3xl">Where rhoella is used</h2>
+      <p class="mt-2 text-ink-soft dark:text-ink-soft-dark max-w-2xl">
+        Rhoella exists where labels have to be exact — and agree everywhere.
+      </p>
+      <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {useCases.map((item) => (
-          <div class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
-            <p class="display text-lg">{item.name}</p>
+          <a href={item.href} class="group block rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6 hover:border-current dark:hover:border-current-dark transition-colors">
+            <p class="display text-lg group-hover:text-current dark:group-hover:text-current-dark transition-colors">{item.name}</p>
             <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{item.note}</p>
-          </div>
+            <p class="mt-3 font-mono text-xs text-current dark:text-current-dark">Read the use case →</p>
+          </a>
         ))}
       </div>
-    </div>
-  </section>
-
-  <!-- Install: the bare package on every registry. -->
-  <section class="border-t border-rule dark:border-rule-dark">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
-      <h2 class="display text-2xl sm:text-3xl">Install</h2>
-      <p class="mt-2 text-ink-soft dark:text-ink-soft-dark max-w-2xl">
-        Four runtimes, one semantic — the bare <code class="font-mono text-xs">rhoella</code>
-        package on each registry. Built in normative publishing — standards documents and
-        their labels — and at home anywhere localized labels flow. The optional
-        <code class="font-mono text-xs">rhoella-cldr</code> package carries the sealed locale
-        data; <code class="font-mono text-xs">rhoella/wasm</code> ships inside the npm
-        package for browsers.
-      </p>
-      <div class="mt-6 grid gap-px bg-rule dark:bg-rule-dark border border-rule dark:border-rule-dark rounded-gauge overflow-hidden sm:grid-cols-2">
-        {installs.map((item) => (
-          <div class="bg-paper dark:bg-paper-dark p-4 flex items-baseline gap-3">
-            <span class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark w-24 shrink-0">{item.lang}</span>
-            <code class="font-mono text-sm text-current dark:text-current-dark">{item.cmd}</code>
-          </div>
-        ))}
-      </div>
-      <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark">
-        Three steps per runtime — install, the catalog, the format call:
-        <a href="/start" class="text-current dark:text-current-dark hover:underline font-semibold">Get started →</a>
-      </p>
-    </div>
-  </section>
-
-  <!-- The gauges: conformance, measured rather than claimed. -->
-  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
-    <h2 class="display text-2xl sm:text-3xl">Conformance, measured</h2>
-    <p class="mt-2 text-ink-soft dark:text-ink-soft-dark max-w-2xl">
-      The testsuite is vendored into every runtime at a pinned ref of
-      the reference repository. CI re-verifies the snapshot against the
-      SSOT before running anything, so drift fails loudly. Each number
-      links to the artifact that pins it.
-    </p>
-    <div class="mt-10 grid gap-px bg-rule dark:bg-rule-dark border border-rule dark:border-rule-dark rounded-gauge overflow-hidden sm:grid-cols-4">
-      {gauge.map((g) => (
-        <a
-          href={g.href}
-          class="group block bg-paper dark:bg-paper-dark p-6 hover:bg-chalk dark:hover:bg-chalk-dark transition-colors"
-        >
-          <p class="display-tight text-4xl text-current dark:text-current-dark">{g.value}</p>
-          <p class="mt-1 font-mono text-xs uppercase tracking-widest text-ink dark:text-ink-dark">{g.label}</p>
-          <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{g.note}</p>
-          <p class="mt-3 font-mono text-[0.65rem] text-graphite dark:text-graphite-dark group-hover:text-current dark:group-hover:text-current-dark transition-colors">{g.source} →</p>
-        </a>
-      ))}
-    </div>
-    <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark">
-      The evidence in full: the
-      <a href={EVIDENCE.manifest} class="text-current dark:text-current-dark hover:underline">conformance manifest</a>,
-      the <a href={EVIDENCE.vectors} class="text-current dark:text-current-dark hover:underline">semantics vectors</a>,
-      the <a href={EVIDENCE.conformanceRunner} class="text-current dark:text-current-dark hover:underline">reference runner</a>,
-      and the four CI workflows
-      (<a href={EVIDENCE.ci.ruby} class="text-current dark:text-current-dark hover:underline">Ruby</a>,
-      <a href={EVIDENCE.ci.rust} class="text-current dark:text-current-dark hover:underline">Rust</a>,
-      <a href={EVIDENCE.ci.typescript} class="text-current dark:text-current-dark hover:underline">TypeScript</a>,
-      <a href={EVIDENCE.ci.python} class="text-current dark:text-current-dark hover:underline">Python</a>).
-    </p>
-  </section>
-
-  <!-- Performance, measured: the numbers from the Rust core's benches. -->
-  <section class="border-t border-rule dark:border-rule-dark">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
-      <h2 class="display text-2xl sm:text-3xl">Performance, measured</h2>
-      <p class="mt-2 text-ink-soft dark:text-ink-soft-dark max-w-2xl">
-        Criterion benches run on every pull request with a +25% regression gate. The
-        Rust core parses a 16.4 KB resource in ~98 µs — about 1.5× fluent-rs 0.16’s
-        64 µs — and the CLDR lookups borrow the seal-verified artifacts: plural
-        category ~19 µs, unit name ~37 µs, number format ~25 µs.
-      </p>
-      <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark">
-        Numbers and methodology:
-        <a href="https://github.com/rhoella/rhoella-rs#performance" class="text-current dark:text-current-dark hover:underline">rhoella-rs README</a>.
-      </p>
     </div>
   </section>
 
@@ -319,8 +375,8 @@ const specimen = [
       <h2 class="display text-2xl sm:text-3xl">The locale layer, sealed</h2>
       <p class="mt-2 text-ink-soft dark:text-ink-soft-dark max-w-2xl">
         The engine ships code; the locale data is the optional
-        <a href="https://rubygems.org/gems/rhoella-cldr" class="text-current dark:text-current-dark hover:underline">rhoella-cldr</a>
-        package — 1,318 CLDR 49.1 artifacts (plus 727 sealed binary forms), checksum-sealed, byte-identical on
+        <a href="/data/" class="text-current dark:text-current-dark hover:underline">rhoella-cldr</a>
+        package — 1,322 CLDR 49.1 artifacts (plus 727 sealed binary forms), checksum-sealed, byte-identical on
         every runtime. Numbers <em>render</em> in plurimath; rhoella owns
         the CLDR config and the localized vocabulary that tell it what the locale says.
       </p>
@@ -338,6 +394,92 @@ const specimen = [
         Publication conventions (ISO 80000-1, ISO 2533, ITU, SI Brochure)
         and all number rendering live in
         <a href="https://rubygems.org/gems/plurimath" class="text-current dark:text-current-dark hover:underline">plurimath</a>.
+        {' '}<a href="/data/" class="text-current dark:text-current-dark hover:underline">What is in the data package →</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- The gauges: conformance, measured rather than claimed. -->
+  <section class="border-t border-rule dark:border-rule-dark">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+      <h2 class="display text-2xl sm:text-3xl">Conformance, measured</h2>
+      <p class="mt-2 text-ink-soft dark:text-ink-soft-dark max-w-2xl">
+        The testsuite is vendored into every runtime at a pinned ref of
+        the reference repository. CI re-verifies the snapshot against the
+        SSOT before running anything, so drift fails loudly. Each number
+        links to the artifact that pins it.
+      </p>
+      <div class="mt-10 grid gap-px bg-rule dark:bg-rule-dark border border-rule dark:border-rule-dark rounded-gauge overflow-hidden sm:grid-cols-4">
+        {gauge.map((g) => (
+          <a
+            href={g.href}
+            class="group block bg-paper dark:bg-paper-dark p-6 hover:bg-chalk dark:hover:bg-chalk-dark transition-colors"
+          >
+            <p class="display-tight text-4xl text-current dark:text-current-dark">{g.value}</p>
+            <p class="mt-1 font-mono text-xs uppercase tracking-widest text-ink dark:text-ink-dark">{g.label}</p>
+            <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{g.note}</p>
+            <p class="mt-3 font-mono text-[0.65rem] text-graphite dark:text-graphite-dark group-hover:text-current dark:group-hover:text-current-dark transition-colors">{g.source} →</p>
+          </a>
+        ))}
+      </div>
+      <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark">
+        The evidence in full: the
+        <a href="/conformance/" class="text-current dark:text-current-dark hover:underline">conformance board</a>,
+        the <a href={EVIDENCE.manifest} class="text-current dark:text-current-dark hover:underline">conformance manifest</a>,
+        the <a href={EVIDENCE.vectors} class="text-current dark:text-current-dark hover:underline">semantics vectors</a>,
+        the <a href={EVIDENCE.conformanceRunner} class="text-current dark:text-current-dark hover:underline">reference runner</a>,
+        and the four CI workflows
+        (<a href={EVIDENCE.ci.ruby} class="text-current dark:text-current-dark hover:underline">Ruby</a>,
+        <a href={EVIDENCE.ci.rust} class="text-current dark:text-current-dark hover:underline">Rust</a>,
+        <a href={EVIDENCE.ci.typescript} class="text-current dark:text-current-dark hover:underline">TypeScript</a>,
+        <a href={EVIDENCE.ci.python} class="text-current dark:text-current-dark hover:underline">Python</a>).
+      </p>
+    </div>
+  </section>
+
+  <!-- Performance, measured: the numbers from the CI gate. -->
+  <section class="border-t border-rule dark:border-rule-dark">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+      <h2 class="display text-2xl sm:text-3xl">Performance, measured</h2>
+      <p class="mt-2 text-ink-soft dark:text-ink-soft-dark max-w-3xl">
+        The bench gate runs on every pull request: a paired, interleaved
+        measurement of rhoella ({BENCHMARKS.rhoella}) against fluent-rs
+        ({BENCHMARKS.fluentRs}) on thread CPU time, and criterion rows with a
+        regression gate. rhoella is faster on all {BENCHMARKS.rows.length}
+        head-to-head rows; the four-way board adds ICU4X, fluent.js and
+        intl-messageformat — and prints the rows where ICU4X’s purpose-built
+        formatters are faster than rhoella’s raw CLDR primitives.
+      </p>
+      <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark">
+        <a href="/benchmarks/" class="text-current dark:text-current-dark hover:underline font-semibold">Numbers, the four-way board and the methodology →</a>
+        {' · '}
+        <a href="https://github.com/rhoella/rhoella-rs/blob/main/docs/benchmarks.md" class="text-current dark:text-current-dark hover:underline">docs/benchmarks.md</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- Install: the bare package on every registry. -->
+  <section class="border-t border-rule dark:border-rule-dark">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+      <h2 class="display text-2xl sm:text-3xl">Install</h2>
+      <p class="mt-2 text-ink-soft dark:text-ink-soft-dark max-w-2xl">
+        Four runtimes, one semantic — the bare <code class="font-mono text-xs">rhoella</code>
+        package on each registry. The optional
+        <code class="font-mono text-xs">rhoella-cldr</code> package carries the sealed locale
+        data; <code class="font-mono text-xs">rhoella/wasm</code> ships inside the npm
+        package for browsers.
+      </p>
+      <div class="mt-6 grid gap-px bg-rule dark:bg-rule-dark border border-rule dark:border-rule-dark rounded-gauge overflow-hidden sm:grid-cols-2">
+        {installs.map((item) => (
+          <div class="bg-paper dark:bg-paper-dark p-4 flex items-baseline gap-3">
+            <span class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark w-24 shrink-0">{item.lang}</span>
+            <code class="font-mono text-sm text-current dark:text-current-dark">{item.cmd}</code>
+          </div>
+        ))}
+      </div>
+      <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark">
+        Three steps per runtime — install, the catalog, the format call:
+        <a href="/start" class="text-current dark:text-current-dark hover:underline font-semibold">Get started →</a>
       </p>
     </div>
   </section>

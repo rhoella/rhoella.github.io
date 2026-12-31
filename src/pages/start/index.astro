@@ -1,19 +1,58 @@
 ---
-import Layout from '../layouts/Layout.astro'
-import QuickstartTabs from '../islands/QuickstartTabs.vue'
-import { Bundle } from '../lib/rhoella-engine'
-import { QUICKSTART_RESOURCE, QUICKSTART_VARS } from '../lib/quickstart'
+import Layout from '../../layouts/Layout.astro'
+import QuickstartTabs from '../../islands/QuickstartTabs.vue'
+import { Bundle } from '../../lib/rhoella-engine'
+import { QUICKSTART_RESOURCE, QUICKSTART_VARS } from '../../lib/quickstart'
 
 /*
- * The quickstart: one catalog, one format call, four runtimes. The
- * expected outputs are computed here, by the same engine the playground
- * runs — not transcribed.
+ * Get started — the hub: the quickstart (one catalog, one format call,
+ * four runtimes; outputs computed here by the engine the playground
+ * runs) plus the path chooser into the per-language quickstarts.
  */
 const bundle = new Bundle().addResource(QUICKSTART_RESOURCE)
 const outputs = {
   hello: bundle.format('hello', QUICKSTART_VARS) ?? '',
   welcome: bundle.format('welcome') ?? '',
 }
+
+const paths = [
+  {
+    href: '/start/ruby',
+    lang: 'Ruby',
+    install: 'gem install rhoella',
+    note: 'The Ruby reference and the arbiter that generates the conformance vectors; precompiled platform gems carry the native core for Ruby 3.2–4.1.',
+  },
+  {
+    href: '/start/rust',
+    lang: 'Rust',
+    install: 'cargo add rhoella',
+    note: 'The core crate every runtime binds — plus the rhoella CLI, the formatter and the language server.',
+  },
+  {
+    href: '/start/node',
+    lang: 'Node / TypeScript',
+    install: 'npm install rhoella',
+    note: 'Pure TypeScript core, with the native addon distributed per platform and the WebAssembly core in the same package.',
+  },
+  {
+    href: '/start/browser',
+    lang: 'Browser (wasm)',
+    install: 'npm install rhoella',
+    note: 'The Rust core in WebAssembly (rhoella/wasm) with a verified on-demand CLDR loader (rhoella/wasm-cldr).',
+  },
+  {
+    href: '/start/python',
+    lang: 'Python',
+    install: 'pip install rhoella',
+    note: 'Pure-Python engine plus the PyO3 mirror of the native core; wheels up to free-threaded builds.',
+  },
+  {
+    href: '/start/cli',
+    lang: 'CLI, LSP & editors',
+    install: 'cargo install rhoella  ·  release binaries',
+    note: 'rhoella lint / validate / fmt / extract / cldr verify, the rhoella-lsp language server, tree-sitter grammars and the VS Code extension.',
+  },
+]
 
 const nextSteps = [
   {
@@ -32,9 +71,9 @@ const nextSteps = [
     note: 'Short answers to common tasks: plurals, lists, dates, units, currencies, locale tags.',
   },
   {
-    href: '/formats',
-    title: 'Fluent and MessageFormat 2',
-    note: 'How the two message formats compare, and rhoella’s MessageFormat 2 — the full specification.',
+    href: '/data/',
+    title: 'The data package',
+    note: 'rhoella-cldr: what is inside, the subset builder and the verified loaders.',
   },
   {
     href: '/specs',
@@ -46,12 +85,12 @@ const nextSteps = [
 
 <Layout
   title="Get started — Rhoella"
-  description="Get started with rhoella in three steps: install the package for Ruby, TypeScript, Python or Rust, write a Fluent resource, and format its messages — with the optional sealed CLDR data package."
+  description="Get started with rhoella: install the package for Ruby, Rust, TypeScript (Node and browser WebAssembly) or Python, write a Fluent resource, and format its messages — with the optional sealed CLDR data package."
   ogImage="/og/start.png"
 >
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Get started</p>
-    <h1 class="display-tight text-4xl sm:text-5xl mt-3">Three steps, <span class="text-current dark:text-current-dark">four runtimes</span>.</h1>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">Start where <span class="text-current dark:text-current-dark">you are</span>.</h1>
     <div class="mt-5 max-w-3xl space-y-4 text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
       <p>
         Install the package for your runtime, write a Fluent resource, and
@@ -61,15 +100,29 @@ const nextSteps = [
       </p>
       <p>
         The engine ships code only. Locale data — plural categories,
-        spellout, ordinals, lists, dates, units, currencies, collation —
-        is the optional sealed
-        <code class="font-mono text-xs">rhoella-cldr</code> package. Core
-        Fluent resolution never reads it.
+        spellout, ordinals, lists, dates, units, currencies, collation,
+        segmentation, transforms, unit conversion — is the optional sealed
+        <a href="/data/" class="text-current dark:text-current-dark hover:underline font-semibold">rhoella-cldr</a>
+        package. Core Fluent resolution never reads it.
       </p>
     </div>
 
     <div class="mt-10">
       <QuickstartTabs client:load outputs={outputs} />
+    </div>
+
+    <h2 class="display text-2xl sm:text-3xl mt-16">The six paths</h2>
+    <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {paths.map((p) => (
+        <a
+          href={p.href}
+          class="group block rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-5 hover:border-current dark:hover:border-current-dark transition-colors"
+        >
+          <p class="display text-lg group-hover:text-current dark:group-hover:text-current-dark transition-colors">{p.lang}</p>
+          <p class="mt-1 font-mono text-xs text-current dark:text-current-dark">{p.install}</p>
+          <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{p.note}</p>
+        </a>
+      ))}
     </div>
 
     <h2 class="display text-2xl sm:text-3xl mt-16">What just happened</h2>
@@ -108,7 +161,10 @@ const nextSteps = [
     <p class="mt-10 text-sm text-ink-soft dark:text-ink-soft-dark">
       Prefer to read the reference first? The
       <a href="/syntax" class="text-current dark:text-current-dark hover:underline">syntax page</a>
-      covers the whole FTL subset, and the
+      covers the whole FTL subset, the
+      <a href="/formats" class="text-current dark:text-current-dark hover:underline">formats page</a>
+      and the <a href="/mf2" class="text-current dark:text-current-dark hover:underline">MF2 lesson</a>
+      cover MessageFormat 2, and the
       <a href="/playground" class="text-current dark:text-current-dark hover:underline">playground</a>
       runs every engine surface in the browser.
     </p>

@@ -39,7 +39,11 @@ const PAGES = [
   { slug: 'blog', kicker: 'Blog', title: 'Releases and notes from the rhoella fleet', description: 'Announcements, waves and the road behind the engine.' },
   { slug: 'about', kicker: 'About', title: 'ῥοία, rhoia — the flow', description: 'Where the name comes from, and how four runtimes keep one semantic.' },
   { slug: 'faq', kicker: 'FAQ', title: 'Questions, answered plainly', description: 'The Fluent subset, the sealed CLDR package, the number boundary, the four runtimes.' },
-  { slug: 'compare', kicker: 'Comparison', title: 'Where rhoella fits', description: 'Fluent implementations, ICU MessageFormat and MessageFormat 2, CLDR libraries.' },
+  { slug: 'why', kicker: 'Why rhoella', title: 'Same message. Same bytes. Every runtime.', description: 'One localization semantic across Ruby, Rust, TypeScript and Python, over a sealed CLDR data layer with no ICU.' },
+  { slug: 'conformance', kicker: 'Conformance', title: 'Evidence, row by row', description: 'MessageFormat 2, the Fluent behaviour suite, the CLDR family oracles, the ICU gates and the ICU4X harness.' },
+  { slug: 'benchmarks', kicker: 'Benchmarks', title: 'Measured, not claimed', description: 'rhoella against fluent-rs, ICU4X, fluent.js and intl-messageformat on the same sources.' },
+  { slug: 'data', kicker: 'Data', title: 'The locale layer, sealed', description: 'rhoella-cldr: the sealed CLDR 49.1 package, the subset builder and the verified loaders.' },
+  { slug: 'use-cases', kicker: 'Use cases', title: 'Where rhoella is used', description: 'Polyglot teams, browser and edge, normative publishing, editors and agents, offline and verifiable.' },
   { slug: 'attribution', kicker: 'Attribution', title: 'Standing on upstream shoulders', description: 'Upstream fixtures, Unicode CLDR, and the site’s tools and typefaces.' },
   { slug: 'search', kicker: 'Search', title: 'Find a page, a heading, a term', description: 'The whole site — pages, specs, recipes and blog sections — indexed in the browser.' },
 ]

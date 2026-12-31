@@ -1,0 +1,233 @@
+---
+import Layout from '../layouts/Layout.astro'
+import { CONFORMANCE } from '../lib/conformance'
+import { BENCHMARKS, FOURWAY } from '../lib/benchmarks'
+
+/*
+ * Why rhoella — the positioning page (was /compare; /compare redirects
+ * here). The USP pillars, a proof strip interpolated from the single
+ * sources, and the honest comparison with the tools a team evaluates.
+ */
+
+const proof = [
+  {
+    value: `${CONFORMANCE.mf2CasesPass} / ${CONFORMANCE.mf2SuiteCases}`,
+    label: 'MessageFormat 2 official suite',
+    note: `in all ${CONFORMANCE.mf2SuiteLegs} runtimes — the same cases, byte for byte.`,
+    href: '/conformance/',
+  },
+  {
+    value: `${CONFORMANCE.runtimes} runtimes · byte-identical`,
+    label: 'One semantic',
+    note: `Ruby, Rust, TypeScript and Python over ${CONFORMANCE.surfaces} surfaces and ${CONFORMANCE.oracleCases.toLocaleString('en-US')} CLDR oracle cases.`,
+    href: '/conformance/',
+  },
+  {
+    value: '0 undocumented differences',
+    label: 'Independent verification',
+    note: 'ICU gates (Node Intl, Segmenter, uconv) and the ICU4X harness — every difference is ruled or fixed.',
+    href: '/conformance/',
+  },
+  {
+    value: 'Faster on every head-to-head row',
+    label: 'Performance',
+    note: `rhoella ${BENCHMARKS.rhoella} vs fluent-rs ${BENCHMARKS.fluentRs} on the same sources — published from the CI gate.`,
+    href: '/benchmarks/',
+  },
+]
+
+const pillars = [
+  {
+    id: 'one-semantic',
+    title: 'One semantic, four runtimes',
+    text: `The same Fluent and MessageFormat 2 resolution in Ruby, Rust, TypeScript (Node and browser WebAssembly) and Python. The testsuite is vendored into every leg and CI re-verifies the snapshot before running anything: ${CONFORMANCE.parserFixtures} upstream parser fixtures, the fluent-rs behaviour suite (${CONFORMANCE.behaviorAsserts} asserts pass, ${CONFORMANCE.behaviorSkipped} skipped with documented rulings), the semantics vectors, and ${CONFORMANCE.oracleFamilies} CLDR family oracles (${CONFORMANCE.oracleCases.toLocaleString('en-US')} cases) replayed byte-identically.`,
+    links: [
+      { label: 'The conformance board', href: '/conformance/' },
+      { label: 'The Fluent engine specification', href: '/specs/fluent-engine/' },
+    ],
+  },
+  {
+    id: 'sealed-data',
+    title: 'A sealed, verifiable, optional CLDR layer',
+    text: 'The engine ships code only. Locale data is the optional rhoella-cldr package — 1,322 CLDR 49.1 artifacts plus 727 sealed binary forms, each SHA-256 verified against the manifest on every read, with a deterministic subset builder and verified on-demand HTTP loaders for the browser and the server. No ICU at runtime; one pinned CLDR release (49.1.0) and UCD 18.0.0 on every platform instead of whatever the host happens to carry.',
+    links: [
+      { label: 'The sealed data package', href: '/data/' },
+      { label: 'Locale data package specification', href: '/specs/locale-data-package/' },
+    ],
+  },
+  {
+    id: 'verified',
+    title: 'Verification as a product feature',
+    text: `The official unicode-org MessageFormat 2 suite passes ${CONFORMANCE.mf2CasesPass}/${CONFORMANCE.mf2SuiteCases} in every leg. Outside implementations are run as independent oracles — ICU through Node’s Intl, the Unicode break tests, ICU’s uconv for transliteration, ICU4X 2.4 for the overlapping CLDR surfaces (78,205 cases, 655 ruled by a documented taxonomy, 0 undocumented) — and every count on the board names the tool or artifact it can be checked against.`,
+    links: [
+      { label: 'Conformance board', href: '/conformance/' },
+      { label: 'MessageFormat 2 specification', href: '/specs/messageformat2/' },
+    ],
+  },
+  {
+    id: 'fast',
+    title: 'Fast, and honest about where it is not',
+    text: `On the same Fluent sources the Rust core beats fluent-rs ${BENCHMARKS.fluentRs} on every head-to-head row — parse → bundle (small and 200 messages), variables, plural select, term references and cold start — and the four-way board adds ICU4X, fluent.js and intl-messageformat over ${FOURWAY.rows.length} rows with an identical-output precheck. On raw single CLDR primitives ICU4X’s purpose-built formatters are faster than rhoella’s (plural category, number format, list format, collation compare); the board prints those rows too.`,
+    links: [
+      { label: 'Benchmarks and the four-way board', href: '/benchmarks/' },
+      { label: 'Benchmark methodology', href: 'https://github.com/rhoella/rhoella-rs/blob/main/docs/benchmarks.md' },
+    ],
+  },
+]
+
+const fit = [
+  {
+    title: 'Fluent implementations',
+    sub: 'fluent.js · fluent-rs · python-fluent',
+    body: 'Mozilla’s Project Fluent ships reference implementations per language — fluent.js for JavaScript and fluent-rs for Rust — and the Fluent spec is larger than rhoella’s subset. Each implementation is its own runtime and its own semantic.',
+    take: `rhoella is a minimal FTL subset held to the upstream fixtures — all ${CONFORMANCE.parserFixtures} parser fixtures and the fluent-rs behaviour suite — with the same resolution across four runtimes and an optional CLDR layer (plural categories, RBNF, collation, dates, units, currencies, segmentation, transforms, unit conversion) in one sealed package. Measured head to head with fluent-rs on the same sources, the benchmarks page publishes the numbers and the command that reproduces them.`,
+    links: [
+      { label: 'benchmarks', href: '/benchmarks/' },
+      { label: 'conformance board', href: '/conformance/' },
+    ],
+  },
+  {
+    title: 'ICU MessageFormat and MessageFormat 2',
+    sub: 'ICU MessageFormat (MF1) · FormatJS · message-format-wg',
+    body: 'ICU MessageFormat (MF1) is the long-standing plural/select syntax implemented by ICU and by libraries such as FormatJS’s intl-messageformat. Unicode’s MessageFormat 2 working group is standardizing the successor.',
+    take: `Fluent is the primary engine; MessageFormat 2 sits beside it — the whole specification: the grammar, the data model, .match selection, the default function registry (:number, :currency, :date, :string, plus rhoella’s :spellout and :ordinal), bidi isolation and the error lists — ${CONFORMANCE.mf2CasesPass}/${CONFORMANCE.mf2SuiteCases} on the official Unicode suite in every runtime.`,
+    links: [
+      { label: 'formats page', href: '/formats/' },
+      { label: 'MF2 lesson', href: '/mf2/' },
+    ],
+  },
+  {
+    title: 'CLDR formatting libraries',
+    sub: 'ICU4X · twitter_cldr · Babel · Intl',
+    body: 'Full CLDR libraries — the platform Intl APIs, ICU4X, Ruby’s twitter_cldr, Python’s Babel — pair locale data with formatting: they render numbers, dates and lists themselves.',
+    take: 'rhoella’s locale layer is a checksum-sealed data package and a vocabulary surface — plural categories, RBNF, collation tailorings, display names, units, currencies, calendars, segmentation, transforms, unit conversion and more. Number rendering stays with plurimath; the locale functions read the data and never call ICU.',
+    links: [
+      { label: 'plurimath', href: 'https://rubygems.org/gems/plurimath' },
+      { label: 'the data package', href: '/data/' },
+    ],
+  },
+  {
+    title: 'When to choose rhoella',
+    sub: 'the decision',
+    body: '',
+    bullets: [
+      'You render the same message in more than one language runtime — Rails and Node, a Rust service and a Python worker — and need the same output byte for byte.',
+      'You need MessageFormat 2 now, beside Fluent, in the same engine.',
+      'You want the locale vocabulary — plurals, RBNF, collation, segmentation, transforms, units, currencies, dates — from one sealed, verifiable package, with no ICU dependency.',
+      'You publish standards documents or label catalogs and need deterministic output.',
+    ],
+    aside: 'Choose the full Fluent reference implementations when you need the complete Fluent language in one language; choose a full CLDR library when you need rendering built in; choose ICU MessageFormat when your catalogs are already MF1. The FAQ answers the rest.',
+    links: [
+      { label: 'FAQ', href: '/faq/' },
+      { label: 'Use cases', href: '/use-cases/' },
+      { label: 'Get started', href: '/start/' },
+    ],
+  },
+]
+---
+
+<Layout
+  title="Why rhoella — Rhoella"
+  description="Why rhoella: one localization semantic across Ruby, Rust, TypeScript and Python — byte-identical output over a sealed, checksum-verified CLDR 49.1 data layer that needs no ICU, the full MessageFormat 2 specification, and verification against ICU and ICU4X with zero undocumented differences."
+  ogImage="/og/why.png"
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Why rhoella</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">Same message. Same bytes. <span class="text-current dark:text-current-dark">Every runtime.</span></h1>
+    <p class="mt-5 max-w-3xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      rhoella is the open localization engine that renders the same message
+      byte-identically in Ruby, Rust, TypeScript (Node and browser
+      WebAssembly) and Python — over one sealed, checksum-verified CLDR
+      49.1 data layer that needs no ICU. Full MessageFormat 2
+      ({CONFORMANCE.mf2CasesPass}/{CONFORMANCE.mf2SuiteCases} in every
+      runtime), verified against ICU and ICU4X with zero undocumented
+      differences, and faster than fluent-rs on every head-to-head row.
+    </p>
+
+    <div class="mt-10 grid gap-px bg-rule dark:bg-rule-dark border border-rule dark:border-rule-dark rounded-gauge overflow-hidden sm:grid-cols-2 lg:grid-cols-4">
+      {proof.map((item) => (
+        <a href={item.href} class="group block bg-paper dark:bg-paper-dark p-6 hover:bg-chalk dark:hover:bg-chalk-dark transition-colors">
+          <p class="display-tight text-2xl text-current dark:text-current-dark">{item.value}</p>
+          <p class="mt-1 font-mono text-xs uppercase tracking-widest text-ink dark:text-ink-dark">{item.label}</p>
+          <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{item.note}</p>
+        </a>
+      ))}
+    </div>
+
+    <div class="mt-12 grid gap-5 sm:grid-cols-2">
+      {pillars.map((pillar) => (
+        <section id={pillar.id} class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+          <h2 class="display text-xl">{pillar.title}</h2>
+          <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{pillar.text}</p>
+          <p class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+            {pillar.links.map((l) => (
+              <a href={l.href} class="text-current dark:text-current-dark hover:underline">{l.label} →</a>
+            ))}
+          </p>
+        </section>
+      ))}
+    </div>
+
+    <h2 class="display text-2xl sm:text-3xl mt-16">Where rhoella fits</h2>
+    <p class="mt-2 max-w-3xl text-ink-soft dark:text-ink-soft-dark">
+      Positioning, not marketing. rhoella is a deliberately narrow engine:
+      a minimal Fluent subset across four runtimes, a sealed optional CLDR
+      data package, and the full MessageFormat 2 specification beside it.
+      Here is how that compares with the tools you will evaluate it
+      against.
+    </p>
+
+    <div class="mt-8 max-w-3xl rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+      <h2 class="display text-xl">Rhoella at a glance</h2>
+      <ul class="mt-3 space-y-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>One semantic, four runtimes — Ruby, Rust, TypeScript, Python — reproducing the same vectors byte for byte ({CONFORMANCE.surfaces} public surfaces, {CONFORMANCE.oracleCases.toLocaleString('en-US')} CLDR oracle cases).</li>
+        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>A pinned, vendored conformance suite: parser fixtures, the fluent-rs behaviour suite, parity vectors, and per-family CLDR oracles — with the evidence on the <a href="/conformance/" class="text-current dark:text-current-dark hover:underline">conformance board</a>.</li>
+        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>Locale data is optional, sealed and checksum-verified (<code class="font-mono text-xs">rhoella-cldr</code>, CLDR 49.1 / UCA 16 / UCD 18.0): plural rules, RBNF, collation tailorings, display names, units, currencies, dates, segmentation, transforms, unit conversion and more.</li>
+        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>Normative-publication defaults: placeable isolation is opt-in, output is deterministic.</li>
+        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>MessageFormat 2 (the full specification, {CONFORMANCE.mf2CasesPass}/{CONFORMANCE.mf2SuiteCases} on the official suite) beside Fluent; no ICU at runtime.</li>
+        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>BSD-2-Clause, with an open source lineage (Ribose).</li>
+      </ul>
+    </div>
+
+    <div class="mt-10 grid gap-5 lg:grid-cols-2">
+      {fit.map((item) => (
+        <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+          <h2 class="display text-xl">{item.title}</h2>
+          <p class="mt-1 font-mono text-xs text-graphite dark:text-graphite-dark">{item.sub}</p>
+          {item.body && <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{item.body}</p>}
+          {item.bullets && (
+            <ul class="mt-3 space-y-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+              {item.bullets.map((b) => (
+                <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>{b}</li>
+              ))}
+            </ul>
+          )}
+          {item.take && (
+            <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+              <strong class="text-ink dark:text-ink-dark">Rhoella’s take:</strong> {item.take}
+            </p>
+          )}
+          {item.aside && <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{item.aside}</p>}
+          <p class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+            {item.links.map((l) => (
+              <a href={l.href} class="text-current dark:text-current-dark hover:underline">{l.label} →</a>
+            ))}
+          </p>
+        </section>
+      ))}
+    </div>
+
+    <div class="mt-14 flex flex-wrap items-center gap-3">
+      <a href="/start/" class="inline-flex items-center gap-2 rounded-gauge bg-current dark:bg-current-dark px-5 py-2.5 text-sm font-semibold text-chalk dark:text-chalk-dark hover:opacity-90 transition-opacity">
+        Get started
+        <span aria-hidden="true">→</span>
+      </a>
+      <a href="/conformance/" class="inline-flex items-center gap-2 rounded-gauge border border-rule dark:border-rule-dark px-5 py-2.5 text-sm font-semibold hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark transition-colors">
+        Check every number yourself
+      </a>
+      <a href="/benchmarks/" class="inline-flex items-center gap-2 rounded-gauge border border-rule dark:border-rule-dark px-5 py-2.5 text-sm font-semibold hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark transition-colors">
+        Benchmarks
+      </a>
+    </div>
+  </section>
+</Layout>

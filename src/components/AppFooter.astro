@@ -1,23 +1,70 @@
 ---
 const year = new Date().getFullYear()
 
-const fleet = [
-  { label: 'rhoella/rhoella', href: 'https://github.com/rhoella/rhoella', note: 'the Ruby reference and the SSOT testsuite' },
-  { label: 'rhoella-py', href: 'https://github.com/rhoella/rhoella-py', note: 'Python' },
-  { label: 'rhoella-rs', href: 'https://github.com/rhoella/rhoella-rs', note: 'Rust' },
-  { label: 'rhoella-ts', href: 'https://github.com/rhoella/rhoella-ts', note: 'TypeScript, wasm-ready' },
-]
-
-const resources = [
-  { label: 'Get started', href: '/start/' },
-  { label: 'Recipes', href: '/recipes/' },
-  { label: 'MessageFormat 2', href: '/mf2/' },
-  { label: 'Search', href: '/search/' },
-  { label: 'FAQ', href: '/faq/' },
-  { label: 'Comparison', href: '/compare/' },
-  { label: 'Conformance board', href: '/board/' },
-  { label: 'Attribution', href: '/attribution/' },
-  { label: 'RSS feed', href: '/rss.xml' },
+/*
+ * Footer columns per the customer-first IA (2026-12-31): Product, Get
+ * started per language, Data, Reference (the docs group) and Project
+ * (the fleet, registries, about/blog).
+ */
+const columns = [
+  {
+    title: 'Product',
+    links: [
+      { label: 'Why rhoella', href: '/why/' },
+      { label: 'Use cases', href: '/use-cases/' },
+      { label: 'Conformance', href: '/conformance/' },
+      { label: 'Benchmarks', href: '/benchmarks/' },
+      { label: 'Playground', href: '/playground/' },
+      { label: 'Versions', href: '/versions/' },
+    ],
+  },
+  {
+    title: 'Get started',
+    links: [
+      { label: 'Ruby', href: '/start/ruby/' },
+      { label: 'Rust', href: '/start/rust/' },
+      { label: 'Node / TypeScript', href: '/start/node/' },
+      { label: 'Browser (wasm)', href: '/start/browser/' },
+      { label: 'Python', href: '/start/python/' },
+      { label: 'CLI & LSP', href: '/start/cli/' },
+    ],
+  },
+  {
+    title: 'Data',
+    links: [
+      { label: 'The data package', href: '/data/' },
+      { label: 'Subset builder', href: '/data/#subset' },
+      { label: 'Verified loaders', href: '/data/#loaders' },
+      { label: 'License & attribution', href: '/attribution/' },
+    ],
+  },
+  {
+    title: 'Reference',
+    links: [
+      { label: 'Docs', href: '/docs/' },
+      { label: 'Specifications', href: '/specs/' },
+      { label: 'Syntax', href: '/syntax/' },
+      { label: 'Formats', href: '/formats/' },
+      { label: 'MessageFormat 2', href: '/mf2/' },
+      { label: 'Guide', href: '/guide/' },
+      { label: 'Recipes', href: '/recipes/' },
+      { label: 'FAQ', href: '/faq/' },
+      { label: 'Search', href: '/search/' },
+    ],
+  },
+  {
+    title: 'Project',
+    links: [
+      { label: 'About', href: '/about/' },
+      { label: 'Blog', href: '/blog/' },
+      { label: 'RSS feed', href: '/rss.xml' },
+      { label: 'rhoella (Ruby)', href: 'https://github.com/rhoella/rhoella' },
+      { label: 'rhoella-rs (Rust)', href: 'https://github.com/rhoella/rhoella-rs' },
+      { label: 'rhoella-ts (TypeScript)', href: 'https://github.com/rhoella/rhoella-ts' },
+      { label: 'rhoella-py (Python)', href: 'https://github.com/rhoella/rhoella-py' },
+      { label: 'rhoella-cldr (data)', href: 'https://github.com/rhoella/rhoella-cldr' },
+    ],
+  },
 ]
 
 const registries = [
@@ -25,49 +72,42 @@ const registries = [
   { label: 'npm', href: 'https://www.npmjs.com/package/rhoella' },
   { label: 'crates.io', href: 'https://crates.io/crates/rhoella' },
   { label: 'PyPI', href: 'https://pypi.org/project/rhoella/' },
+  { label: 'rhoella-cldr gem', href: 'https://rubygems.org/gems/rhoella-cldr' },
 ]
 ---
 
 <footer class="border-t border-rule dark:border-rule-dark mt-24">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto_auto]">
-    <div class="space-y-2">
-      <p class="display text-base">Rhoella</p>
-      <p class="text-sm text-ink-soft dark:text-ink-soft-dark max-w-md">
-        A minimal Fluent (FTL) localization engine — born in normative
-        publishing, at home anywhere labels flow. From the Greek
-        ῥοία (<em class="display not-italic">rhoia</em>), the flow.
-      </p>
-    </div>
-    <div class="space-y-1.5">
-      <p class="text-xs font-mono uppercase tracking-widest text-graphite dark:text-graphite-dark">The fleet</p>
-      {fleet.map((repo) => (
-        <a
-          href={repo.href}
-          class="block text-sm text-ink-soft dark:text-ink-soft-dark hover:text-current dark:hover:text-current-dark transition-colors"
-        >{repo.label}<span class="text-graphite dark:text-graphite-dark"> — {repo.note}</span></a>
-      ))}
-    </div>
-    <div class="space-y-1.5">
-      <p class="text-xs font-mono uppercase tracking-widest text-graphite dark:text-graphite-dark">Resources</p>
-      {resources.map((r) => (
-        <a
-          href={r.href}
-          class="block text-sm text-ink-soft dark:text-ink-soft-dark hover:text-current dark:hover:text-current-dark transition-colors"
-        >{r.label}</a>
-      ))}
-    </div>
-    <div class="space-y-1.5">
-      <p class="text-xs font-mono uppercase tracking-widest text-graphite dark:text-graphite-dark">Registries</p>
-      {registries.map((r) => (
-        <a
-          href={r.href}
-          class="block text-sm text-ink-soft dark:text-ink-soft-dark hover:text-current dark:hover:text-current-dark transition-colors"
-        >{r.label}<span class="text-graphite dark:text-graphite-dark"> — rhoella</span></a>
-      ))}
-      <a
-        href="https://rubygems.org/gems/rhoella-cldr"
-        class="block text-sm text-ink-soft dark:text-ink-soft-dark hover:text-current dark:hover:text-current-dark transition-colors"
-      >RubyGems<span class="text-graphite dark:text-graphite-dark"> — rhoella-cldr</span></a>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+    <div class="grid gap-10 lg:grid-cols-[1fr_3.2fr]">
+      <div class="space-y-2">
+        <p class="display text-base">Rhoella</p>
+        <p class="text-sm text-ink-soft dark:text-ink-soft-dark max-w-md">
+          A minimal Fluent (FTL) localization engine — born in normative
+          publishing, at home anywhere labels flow. From the Greek
+          ῥοία (<em class="display not-italic">rhoia</em>), the flow.
+        </p>
+        <p class="pt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-graphite dark:text-graphite-dark">
+          {registries.map((r, i) => (
+            <>
+              {i > 0 && <span aria-hidden="true">·</span>}
+              <a href={r.href} class="hover:text-current dark:hover:text-current-dark transition-colors">{r.label}</a>
+            </>
+          ))}
+        </p>
+      </div>
+      <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
+        {columns.map((col) => (
+          <div class="space-y-1.5">
+            <p class="text-xs font-mono uppercase tracking-widest text-graphite dark:text-graphite-dark">{col.title}</p>
+            {col.links.map((r) => (
+              <a
+                href={r.href}
+                class="block text-sm text-ink-soft dark:text-ink-soft-dark hover:text-current dark:hover:text-current-dark transition-colors"
+              >{r.label}</a>
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   </div>
   <div class="border-t border-rule dark:border-rule-dark">

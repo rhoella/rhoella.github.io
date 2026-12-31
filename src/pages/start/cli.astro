@@ -1,0 +1,106 @@
+---
+import Layout from '../../layouts/Layout.astro'
+
+const commands = [
+  { cmd: 'rhoella lint FILE...', note: 'Parse each FTL file and report the parser diagnostics with their lines; exits 1 when any record is reported.' },
+  { cmd: 'rhoella validate FILE... [--locale LOC] [--cldr PATH]', note: 'Cross-reference checks: duplicate ids, undefined message/term/attribute references, and — with a locale — plural select keys against the sealed CLDR plural categories.' },
+  { cmd: 'rhoella fmt [--check] [--stdin] FILE...', note: 'Canonical formatting over the CST: idempotent, refuses sources with parse errors; --check reports files that would change.' },
+  { cmd: 'rhoella extract FILE...', note: 'A JSON catalog stub: per file, per message id, its attributes, variables and references.' },
+  { cmd: 'rhoella cldr verify [PATH]', note: 'Verify a sealed CLDR package (manifest present, SHA-256 seals, locales); exits 1 on a failed seal.' },
+  { cmd: 'rhoella cldr locales [PATH]', note: 'List the locales the sealed package carries.' },
+  { cmd: 'rhoella doctor [--cldr PATH]', note: 'Engine, native extension load state and the CLDR package and seal state.' },
+  { cmd: 'rhoella-lsp', note: 'The language server over stdio JSON-RPC: diagnostics, hover, definition, references, rename, document symbols, quick fixes and formatting. Ships beside rhoella in the release archives.' },
+]
+---
+
+<Layout
+  title="CLI and editor quickstart — Rhoella"
+  description="Get started with the rhoella CLI, the rhoella fmt formatter, the rhoella-lsp language server, the tree-sitter grammars and the VS Code extension: install, run, verify."
+  ogImage="/og/start.png"
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Get started · CLI, LSP and editors</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">The catalog tooling, <span class="text-current dark:text-current-dark">from the terminal or the editor</span>.</h1>
+    <p class="mt-5 max-w-3xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      The standalone Rust binary <code class="font-mono text-xs">rhoella</code>
+      carries the CLI and the <code class="font-mono text-xs">rhoella fmt</code>
+      formatter; per-platform release archives ship
+      <code class="font-mono text-xs">rhoella</code> and
+      <code class="font-mono text-xs">rhoella-lsp</code> together with SHA-256
+      checksums. The Ruby gem ships its own
+      <code class="font-mono text-xs">rhoella</code> executable with the same
+      lint and validate semantics; the two distributions agree on output lines
+      and exit codes.
+    </p>
+
+    <div class="mt-10 grid gap-5 lg:grid-cols-2">
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+        <h2 class="display text-xl">Install</h2>
+        <pre class="mt-3 rounded-gauge bg-chalk dark:bg-chalk-dark p-4 text-xs overflow-x-auto"><code>{`cargo install rhoella        # builds rhoella and rhoella-lsp (needs a Rust toolchain)
+# or download the archive for your platform from the GitHub Releases page:
+#   rhoella-<version>-<target>.tar.gz  (.sha256 beside each, SHA256SUMS combined)`}</code></pre>
+        <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          <a href="https://github.com/rhoella/rhoella-rs/releases" class="text-current dark:text-current-dark hover:underline">rhoella-rs releases</a>
+          carry linux (gnu and musl, x86_64 and aarch64), macOS (x86_64 and
+          aarch64) and Windows (x86_64 and aarch64) archives plus the
+          <code class="font-mono text-xs">rhoella-lang-&lt;version&gt;.vsix</code> VS Code
+          extension.
+        </p>
+      </section>
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+        <h2 class="display text-xl">Verify</h2>
+        <pre class="mt-3 rounded-gauge bg-chalk dark:bg-chalk-dark p-4 text-xs overflow-x-auto"><code>{`rhoella --version
+printf 'a=one\\n' | rhoella fmt --stdin      # a = one
+rhoella doctor                            # engine, extension, CLDR seal state`}</code></pre>
+        <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          The language server speaks JSON-RPC over stdio; the VS Code
+          extension launches <code class="font-mono text-xs">rhoella-lsp</code> from
+          <code class="font-mono text-xs">PATH</code> or from the
+          <code class="font-mono text-xs">rhoella.lsp.path</code> setting.
+        </p>
+      </section>
+    </div>
+
+    <h2 class="display text-2xl sm:text-3xl mt-14">Commands</h2>
+    <div class="mt-6 overflow-x-auto rounded-gauge border border-rule dark:border-rule-dark">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark bg-paper dark:bg-paper-dark">
+            <th class="py-2 px-4 font-medium">command</th>
+            <th class="py-2 px-4 font-medium">what it does</th>
+          </tr>
+        </thead>
+        <tbody class="text-ink-soft dark:text-ink-soft-dark">
+          {commands.map((c) => (
+            <tr class="border-t border-rule dark:border-rule-dark align-top">
+              <td class="py-3 px-4 font-mono text-xs whitespace-nowrap">{c.cmd}</td>
+              <td class="py-3 px-4 leading-relaxed">{c.note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="display text-2xl sm:text-3xl mt-14">In the editor</h2>
+    <div class="mt-4 grid gap-5 sm:grid-cols-3">
+      <a href="https://github.com/rhoella/rhoella-rs/blob/main/docs/lsp.md" class="group block rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-5 hover:border-current dark:hover:border-current-dark transition-colors">
+        <p class="display text-lg group-hover:text-current dark:group-hover:text-current-dark transition-colors">rhoella-lsp</p>
+        <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">The language server: protocol surface, scope and known limits, setup for VS Code, Neovim and Helix.</p>
+      </a>
+      <a href="https://github.com/rhoella/rhoella-rs/tree/main/editors/vscode" class="group block rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-5 hover:border-current dark:hover:border-current-dark transition-colors">
+        <p class="display text-lg group-hover:text-current dark:group-hover:text-current-dark transition-colors">rhoella-lang (VS Code)</p>
+        <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">Fluent and MF2 grammars, language configurations and the LSP client. Distributed as a VSIX release asset; a Marketplace listing is not yet published.</p>
+      </a>
+      <a href="https://github.com/rhoella/rhoella-rs/tree/main/editors/tree-sitter" class="group block rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-5 hover:border-current dark:hover:border-current-dark transition-colors">
+        <p class="display text-lg group-hover:text-current dark:group-hover:text-current-dark transition-colors">tree-sitter grammars</p>
+        <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">Fluent and MessageFormat 2 grammars with highlight queries and corpus tests.</p>
+      </a>
+    </div>
+
+    <p class="mt-8 text-sm text-ink-soft dark:text-ink-soft-dark max-w-3xl">
+      Specification: <a href="/specs/cli/" class="text-current dark:text-current-dark hover:underline">the rhoella command line</a>.
+      Use case: <a href="/use-cases/editors-agents/" class="text-current dark:text-current-dark hover:underline">editors, tooling and agents</a>.
+      Or <a href="/start/" class="text-current dark:text-current-dark hover:underline">the other paths</a>.
+    </p>
+  </section>
+</Layout>

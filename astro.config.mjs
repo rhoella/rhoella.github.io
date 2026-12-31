@@ -25,6 +25,13 @@ const specLinkPlugin = {
 export default defineConfig({
   site: 'https://www.rhoella.org',
   integrations: [vue(), sitemap()],
+  // The customer-first IA (2026-12-31): /compare became /why and /board
+  // became /conformance. Static meta-refresh pages keep the old URLs
+  // alive for bookmarks, search results and external links.
+  redirects: {
+    '/compare': '/why/',
+    '/board': '/conformance/',
+  },
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   markdown: {
     processor: satteri({ hastPlugins: [specLinkPlugin] }),

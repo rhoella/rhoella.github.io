@@ -1,0 +1,64 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import { RUNTIMES } from '../../lib/quickstart'
+
+const quick = RUNTIMES.find((r) => r.id === 'rust')!
+---
+
+<Layout
+  title="Rust quickstart — Rhoella"
+  description="Get started with rhoella in Rust: cargo add rhoella, write a Fluent resource, format its messages; add rhoella-cldr for the sealed CLDR locale layer."
+  ogImage="/og/start.png"
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Get started · Rust</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">Rust: the core <span class="text-current dark:text-current-dark">every runtime binds</span>.</h1>
+    <p class="mt-5 max-w-3xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      <code class="font-mono text-xs">rhoella</code> on crates.io is the
+      Rust core — Fluent resolution, MessageFormat 2, the CLDR data layer
+      (including baked binary artifacts read by reference through an mmap),
+      segmentation, collation, transforms and unit conversion. It carries
+      the <code class="font-mono text-xs">rhoella</code> CLI binary with the
+      <code class="font-mono text-xs">rhoella fmt</code> formatter and the
+      <code class="font-mono text-xs">rhoella-lsp</code> language server.
+    </p>
+
+    <div class="mt-10 grid gap-5 lg:grid-cols-2">
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+        <h2 class="display text-xl">Install</h2>
+        <pre class="mt-3 rounded-gauge bg-chalk dark:bg-chalk-dark p-4 text-xs overflow-x-auto"><code>{`cargo add rhoella
+cargo add rhoella-cldr   # the sealed CLDR data package (optional)
+cargo install rhoella    # the rhoella CLI and the rhoella-lsp binary`}</code></pre>
+        <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{quick.note}</p>
+      </section>
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+        <h2 class="display text-xl">Verify</h2>
+        <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          The snippet below prints <code class="font-mono text-xs">Hello, Ada!</code>
+          and <code class="font-mono text-xs">Welcome to Rhoella.</code> — the same
+          strings the other runtimes produce for the same resource.
+        </p>
+        <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          With the CLDR fixture loaded
+          (<code class="font-mono text-xs">load_cldr_data</code>),
+          <code class="font-mono text-xs">plural_category("1", "en-US", "cardinal")</code>
+          returns <code class="font-mono text-xs">one</code>; <code class="font-mono text-xs">rhoella doctor</code>
+          prints the engine and CLDR seal state.
+        </p>
+      </section>
+    </div>
+
+    <section class="mt-8 rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+      <h2 class="display text-xl">Format a message</h2>
+      <pre class="mt-3 rounded-gauge bg-chalk dark:bg-chalk-dark p-4 text-xs overflow-x-auto"><code>{quick.code}</code></pre>
+    </section>
+
+    <p class="mt-8 text-sm text-ink-soft dark:text-ink-soft-dark max-w-3xl">
+      Next: the <a href="/guide" class="text-current dark:text-current-dark hover:underline">seven-lesson guide</a>,
+      the <a href="/specs/fluent-engine/" class="text-current dark:text-current-dark hover:underline">Fluent engine specification</a>,
+      the <a href="/specs/native-engine/" class="text-current dark:text-current-dark hover:underline">native engine specification</a>,
+      the <a href="/benchmarks/" class="text-current dark:text-current-dark hover:underline">benchmarks</a>,
+      or <a href="/start/" class="text-current dark:text-current-dark hover:underline">the other paths</a>.
+    </p>
+  </section>
+</Layout>

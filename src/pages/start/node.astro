@@ -1,0 +1,75 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import { RUNTIMES } from '../../lib/quickstart'
+
+const quick = RUNTIMES.find((r) => r.id === 'typescript')!
+---
+
+<Layout
+  title="Node / TypeScript quickstart — Rhoella"
+  description="Get started with rhoella in Node and TypeScript: npm install rhoella, write a Fluent resource, format its messages; rhoella-cldr for the sealed CLDR locale layer and rhoella/wasm for the browser."
+  ogImage="/og/start.png"
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Get started · Node / TypeScript</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">Node: the pure-TS core <span class="text-current dark:text-current-dark">with the Rust addon</span>.</h1>
+    <p class="mt-5 max-w-3xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      <code class="font-mono text-xs">rhoella</code> on npm ships the pure
+      TypeScript engine — the same engine that powers this site’s
+      playground — together with the WebAssembly core
+      (<code class="font-mono text-xs">rhoella/wasm</code>) and the napi
+      native addon distribution. The package is ESM and CJS; the API is the
+      same on every lane, and the CLDR oracle checks the wasm lane against
+      the pure-TS reader byte for byte.
+    </p>
+
+    <div class="mt-10 grid gap-5 lg:grid-cols-2">
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+        <h2 class="display text-xl">Install</h2>
+        <pre class="mt-3 rounded-gauge bg-chalk dark:bg-chalk-dark p-4 text-xs overflow-x-auto"><code>{`npm install rhoella
+npm install rhoella-cldr   # the sealed CLDR data package (optional)`}</code></pre>
+        <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          The native addon is distributed as eight per-platform packages
+          (<code class="font-mono text-xs">rhoella-linux-x64-gnu</code>,
+          <code class="font-mono text-xs">rhoella-darwin-arm64</code>, …)
+          declared as <code class="font-mono text-xs">optionalDependencies</code>
+          of <code class="font-mono text-xs">rhoella</code>. They are built and
+          smoke-tested in the release workflow; their npm publishing awaits the
+          trusted-publisher registration for the new names
+          (<a href="https://github.com/rhoella/rhoella-ts/issues/108" class="text-current dark:text-current-dark hover:underline">rhoella-ts#108</a>),
+          so today <code class="font-mono text-xs">npm install rhoella</code>
+          installs the pure-TypeScript lane.
+        </p>
+      </section>
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+        <h2 class="display text-xl">Verify</h2>
+        <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          The snippet below formats <code class="font-mono text-xs">hello</code>
+          to <code class="font-mono text-xs">“Hello, Ada!”</code> and
+          <code class="font-mono text-xs">welcome</code> to
+          <code class="font-mono text-xs">“Welcome to Rhoella.”</code> — the same
+          strings the other runtimes produce.
+        </p>
+        <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          With the CLDR data wired, <code class="font-mono text-xs">pluralCategory(1, "en-US")</code>
+          returns <code class="font-mono text-xs">one</code>; the browser build is
+          <code class="font-mono text-xs">rhoella/browser</code>, and the
+          WebAssembly core is <code class="font-mono text-xs">rhoella/wasm</code>.
+        </p>
+      </section>
+    </div>
+
+    <section class="mt-8 rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+      <h2 class="display text-xl">Format a message</h2>
+      <pre class="mt-3 rounded-gauge bg-chalk dark:bg-chalk-dark p-4 text-xs overflow-x-auto"><code>{quick.code}</code></pre>
+    </section>
+
+    <p class="mt-8 text-sm text-ink-soft dark:text-ink-soft-dark max-w-3xl">
+      Next: the <a href="/guide" class="text-current dark:text-current-dark hover:underline">seven-lesson guide</a>,
+      the <a href="/start/browser/" class="text-current dark:text-current-dark hover:underline">browser quickstart</a>,
+      the <a href="/specs/fluent-engine/" class="text-current dark:text-current-dark hover:underline">Fluent engine specification</a>,
+      the <a href="/data/" class="text-current dark:text-current-dark hover:underline">data package</a>,
+      or <a href="/start/" class="text-current dark:text-current-dark hover:underline">the other paths</a>.
+    </p>
+  </section>
+</Layout>

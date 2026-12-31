@@ -1,0 +1,74 @@
+---
+import Layout from '../../layouts/Layout.astro'
+
+const guarantees = [
+  {
+    title: 'No ICU at runtime',
+    note: 'Plural rules, RBNF, collation and every locale surface are read from the sealed package, never from the host’s ICU. The engine has no runtime dependency to drift underneath you — and ICU appears only as a test-time oracle in the fleet’s gates.',
+  },
+  {
+    title: 'Checksum-sealed data',
+    note: '1,322 CLDR 49.1 artifacts plus 727 baked binary forms, every read verified against the manifest’s SHA-256 and byte-size seal. A corrupted or tampered file fails loudly; the data cannot silently change under a build.',
+  },
+  {
+    title: 'Small offline bundles',
+    note: 'The subset builder (tools/subset_package.rb) writes a deterministic sealed package carrying only the chosen locales and families — the same seals copied verbatim, a recomputed manifest, verified by the package gate. Ship it in a container image or an air-gapped host and point the loader at it.',
+  },
+  {
+    title: 'Verified on-demand for online hosts',
+    note: 'For hosts that cannot ship the data, the verified HTTP loaders (TypeScript, Python, Ruby, and the Rust in-memory seam) fetch the manifest once, then only the artifacts a call needs — verifying each SHA-256 before parsing or serving it.',
+  },
+  {
+    title: 'Supply-chain evidence',
+    note: 'The Rust release publishes a CycloneDX SBOM attached to each GitHub Release; npm publishes with build provenance; the crate carries cargo deny policy (advisories, licenses, sources, bans) in CI. The Rust core runs Miri, ASan/TSan fuzz smoke and mutation gates.',
+  },
+  {
+    title: 'Verify it yourself',
+    note: 'rhoella cldr verify and rhoella doctor check the installed data package and its seal; tools/verify_cldr.rb checks a data directory (full or subset) against the manifest, the inventory and the JSON Schemas.',
+  },
+]
+---
+
+<Layout
+  title="Offline and supply-chain-sensitive — Rhoella use cases"
+  description="rhoella for offline, regulated and supply-chain-sensitive deployments: no ICU at runtime, SHA-256 sealed CLDR data verified on every read, a deterministic subset builder, verified on-demand loaders and an SBOM."
+  ogImage="/og/use-cases.png"
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Use case · Offline and supply-chain-sensitive</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">Sealed data, <span class="text-current dark:text-current-dark">no ICU, nothing to drift</span>.</h1>
+    <p class="mt-5 max-w-3xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      For air-gapped hosts, regulated environments and builds that must
+      be reproducible, the locale layer should be a pinned,
+      checksum-verified artifact — not whatever ICU version the base
+      image happens to carry. rhoella separates engine from data
+      completely: the engine ships code, the data is an optional sealed
+      package, and every read is verified against the manifest.
+    </p>
+
+    <div class="mt-10 grid gap-5 sm:grid-cols-2">
+      {guarantees.map((g) => (
+        <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+          <h2 class="display text-xl">{g.title}</h2>
+          <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{g.note}</p>
+        </section>
+      ))}
+    </div>
+
+    <section class="mt-10 rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+      <h2 class="display text-xl">Proof and references</h2>
+      <ul class="mt-3 space-y-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><a href="/data/" class="text-current dark:text-current-dark hover:underline">The data package</a> — what is inside, the subset builder, the verified loaders, the verification commands.</li>
+        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><a href="/specs/locale-data-package/" class="text-current dark:text-current-dark hover:underline">The sealed CLDR data package specification</a> — schemas, the seal law and the error contract.</li>
+        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><a href="/specs/native-engine/" class="text-current dark:text-current-dark hover:underline">The native engine specification</a> — the precompiled platform gems and the fallback to the reference engine.</li>
+        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><a href="/conformance/" class="text-current dark:text-current-dark hover:underline">The conformance board</a> — the ICU gates and the ICU4X harness that stand in for ICU at test time.</li>
+        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><a href="/attribution/" class="text-current dark:text-current-dark hover:underline">Attribution</a> — the Unicode CLDR license and the upstream fixtures.</li>
+      </ul>
+      <p class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+        <a href="/start/" class="text-current dark:text-current-dark hover:underline font-semibold">Get started →</a>
+        <a href="/data/#verification" class="text-current dark:text-current-dark hover:underline">Verification commands →</a>
+        <a href="https://github.com/rhoella/rhoella-cldr" class="text-current dark:text-current-dark hover:underline">rhoella-cldr on GitHub →</a>
+      </p>
+    </section>
+  </section>
+</Layout>

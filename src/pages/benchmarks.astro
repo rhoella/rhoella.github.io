@@ -6,7 +6,7 @@ import { BENCHMARKS, FOURWAY } from '../lib/benchmarks'
 <Layout
   title="Benchmarks — Rhoella"
   description="Head-to-head benchmarks of the rhoella Rust core against fluent-rs, the reference Fluent implementation, plus the four-way board against ICU4X, fluent.js and intl-messageformat: parse into a bundle, format variables, plurals and terms, and cold start — the measured numbers, the method and the command to reproduce them."
-  ogImage="/og/compare.png"
+  ogImage="/og/benchmarks.png"
 >
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Benchmarks</p>
@@ -18,7 +18,7 @@ import { BENCHMARKS, FOURWAY } from '../lib/benchmarks'
       the numbers below are what the harnesses printed, including the rows
       where another engine is faster. The harnesses are in the repository and
       the commands are on this page; the conformance evidence is on the
-      <a href="/board" class="text-current dark:text-current-dark hover:underline">conformance board</a>.
+      <a href="/conformance/" class="text-current dark:text-current-dark hover:underline">conformance board</a>.
     </p>
 
     <div class="mt-12 grid gap-5 lg:grid-cols-3">
@@ -118,15 +118,15 @@ import { BENCHMARKS, FOURWAY } from '../lib/benchmarks'
         formatters are much faster — the honest picture. Reproduce with{' '}
         <code class="font-mono text-xs">{FOURWAY.command}</code> from
         rhoella-rs; the harness is <a href={FOURWAY.harness} class="text-current dark:text-current-dark hover:underline">benches/fourway</a>.
-        The ICU4X differential results are on the <a href="/board" class="text-current dark:text-current-dark hover:underline">conformance board</a>.
+        The ICU4X differential results are on the <a href="/conformance/" class="text-current dark:text-current-dark hover:underline">conformance board</a>.
       </p>
     </section>
 
     <div class="mt-16 flex flex-wrap items-center gap-3">
-      <a href="/compare" class="inline-flex items-center gap-2 rounded-gauge border border-rule dark:border-rule-dark px-5 py-2.5 text-sm font-semibold hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark transition-colors">
-        How rhoella compares
+      <a href="/why/" class="inline-flex items-center gap-2 rounded-gauge border border-rule dark:border-rule-dark px-5 py-2.5 text-sm font-semibold hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark transition-colors">
+        Why rhoella
       </a>
-      <a href="/board" class="inline-flex items-center gap-2 rounded-gauge border border-rule dark:border-rule-dark px-5 py-2.5 text-sm font-semibold hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark transition-colors">
+      <a href="/conformance/" class="inline-flex items-center gap-2 rounded-gauge border border-rule dark:border-rule-dark px-5 py-2.5 text-sm font-semibold hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark transition-colors">
         Conformance board
       </a>
       <a href="/specs/native-engine/" class="inline-flex items-center gap-2 rounded-gauge border border-rule dark:border-rule-dark px-5 py-2.5 text-sm font-semibold hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark transition-colors">
