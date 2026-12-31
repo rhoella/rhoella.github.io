@@ -1,5 +1,5 @@
 /*
- * The specification suite: the metadata for the twelve normative
+ * The specification suite: the metadata for the fourteen normative
  * contracts rendered under /specs/<slug>/ (synced from the rhoella
  * gem's docs/). Titles, word counts, the covers summary and the issue
  * that landed each contract live here; the markdown lives in
@@ -20,7 +20,7 @@ export const SPECS: SpecMeta[] = [
     file: 'native-engine.md',
     title: 'The native engine',
     words: '1,885',
-    covers: 'the magnus extension: load order and the Native.available?/active?/engine fallback, the platform gems (lib/rhoella/<major.minor>/rhoella_native.*, RUBY_CC_VERSION and the cross image built from docker/ — the official rake-compiler-dock 1.13.0 image (Ruby 4.1.0 final) plus the rb-sys Rust layer — the released-Ruby ABI-check note, the -linux-gnu / -linux-musl platform tagging, the built-gem assertion, the platform smoke gate on a runner that executes every gem, the pinned Rust toolchain and Rhoella::Native.build_info), the stable-API compiled fallback, the data-directory seeding seam, the Context architecture (Rhoella::Data shares the read-only artifacts by identity; Rhoella::Context owns the per-Ractor state; the no-setup worker contract, the eager-loaded worker constants (Ruby < 3.4), the main-only configuration guard, the explicit context: seam and the fresh-process 133-probe Ractor conformance spec) and the Ractor contract.',
+    covers: 'the magnus extension: load order and the Native.available?/active?/engine fallback, the platform gems (lib/rhoella/<major.minor>/rhoella_native.*, RUBY_CC_VERSION and the cross image built from docker/ — the official rake-compiler-dock 1.13.0 image (Ruby 4.1.0 final) plus the rb-sys Rust layer — the released-Ruby ABI-check note, the -linux-gnu / -linux-musl platform tagging, the built-gem assertion, the platform smoke gate on a runner that executes every gem, the pinned Rust toolchain and Rhoella::Native.build_info), the stable-API compiled fallback, the data-directory seeding seam, the Context architecture (Rhoella::Data shares the read-only artifacts by identity; Rhoella::Context owns the per-Ractor state; the no-setup worker contract, the eager-loaded worker constants (Ruby < 3.4), the main-only configuration guard, the explicit context: seam and the fresh-process 151-probe Ractor conformance spec) and the Ractor contract.',
     issue: null,
   },
   {
@@ -75,9 +75,25 @@ export const SPECS: SpecMeta[] = [
     slug: 'segmentation',
     file: 'segmentation.md',
     title: 'Unicode text segmentation',
-    words: '2,220',
+    words: '2,167',
     covers: 'UAX #29 extended grapheme clusters, word boundaries and sentence boundaries and UAX #14 line-break opportunities over the sealed CLDR 49.1 segmentation rule chains and the UCD 18.0.0 property tables (rhoella-cldr 0.2.51), the rule interpreter (numeric id order, ignore/remap rules, textual variable inheritance, locale overrides for el, en-US-POSIX, ja, zh, zh-Hant), the five surfaces (grapheme_boundaries, word_boundaries, sentence_boundaries, line_break_opportunities, segment) and the code point offset convention, the 281-case oracle, and the Node Intl.Segmenter + UCD break-test differential gates with their documented rulings.',
     issue: 'rhoella#442',
+  },
+  {
+    slug: 'transforms',
+    file: 'transforms.md',
+    title: 'CLDR transforms (transliteration)',
+    words: '1,182',
+    covers: 'the CLDR 49 transforms.json artifact (380 transforms: verbatim tRule text, direction, visibility, variant, draft, the alias index) and the UnicodeSet/property resolver, the rule interpreter (filters, variables, > / < / <> / | rules, anchors, quantifiers), the surfaces (transforms, transform_lookup, transliterate), the 265-of-380 supported scope and the deferred rules, the 119-case oracle, and the ICU uconv differential gate with its three rulings.',
+    issue: 'rhoella#445',
+  },
+  {
+    slug: 'unit-conversion',
+    file: 'unit-conversion.md',
+    title: 'Unit conversion',
+    words: '1,210',
+    covers: 'the CLDR 49 unit-conversion.json artifact (prefixes, constants, quantities, 157 convertUnit factors with offsets, aliases, the Beaufort special case), exact conversion arithmetic and round-trips, the mixed-unit chains, applying the territory unit preferences (convert_unit_to_preferred), the surfaces (convert_unit, convert_unit_to_parts, convert_unit_to_preferred, unit_quantity), and the 600-case oracle and conversion-identity gate.',
+    issue: 'rhoella#445',
   },
   {
     slug: 'units-and-currencies',
