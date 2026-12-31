@@ -256,7 +256,11 @@ const lesson6Ftl = [
         <div class="mt-4 max-w-3xl text-ink-soft dark:text-ink-soft-dark leading-relaxed">
           <p>
             The gem ships a <code class="font-mono text-xs">rhoella</code> executable for catalog
-            authors and pipeline operators. <code class="font-mono text-xs">rhoella lint FILE...</code>
+            authors and pipeline operators, and the Rust core ships a standalone
+            <code class="font-mono text-xs">rhoella</code> binary with the same commands —
+            identical output lines and exit codes — plus a formatter and a catalog stub
+            (per-platform archives with checksums on every release).
+            <code class="font-mono text-xs">rhoella lint FILE...</code>
             parses FTL resources and reports the parser’s error records (junk lines,
             degenerate entries, broken attributes), exiting non-zero on errors.
             <code class="font-mono text-xs">rhoella validate FILE... [--locale LOCALE]</code>
@@ -265,7 +269,12 @@ const lesson6Ftl = [
             selector against the sealed CLDR plural categories;
             <code class="font-mono text-xs">rhoella cldr verify</code> checks the sealed data
             package’s seal and <code class="font-mono text-xs">rhoella cldr locales</code> lists
-            its locales. Lint and validate never render — the engine boundary holds.
+            its locales. <code class="font-mono text-xs">rhoella fmt [--check] FILE...</code>
+            rewrites FTL resources into the canonical layout — semantics-preserving,
+            idempotent, verified against the parsed message tree before it writes —
+            and <code class="font-mono text-xs">rhoella extract FILE...</code> emits a JSON
+            catalog stub of message ids, attributes, variables and references.
+            Lint and validate never render — the engine boundary holds.
           </p>
         </div>
         <pre class="mt-4 rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-4 overflow-x-auto text-sm"><code>$ rhoella lint catalog.ftl
@@ -273,7 +282,9 @@ lint: 1 file(s), 0 error(s)
 $ rhoella validate catalog.ftl --locale en
 validate: 1 file(s), 12 message(s), 0 error(s)
 $ rhoella cldr verify
-cldr: verified 96 locales, release 49.0.0</code></pre>
+cldr: verified 96 locales, release 49.0.0
+$ rhoella fmt --check catalog.ftl
+fmt: 1 file(s), 0 need formatting, 0 error(s)</code></pre>
       </section>
     </div>
   </section>
