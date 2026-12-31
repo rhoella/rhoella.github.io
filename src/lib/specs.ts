@@ -1,5 +1,5 @@
 /*
- * The specification suite: the metadata for the fifteen normative
+ * The specification suite: the metadata for the sixteen normative
  * contracts rendered under /specs/<slug>/ (synced from the rhoella
  * gem's docs/). Titles, word counts, the covers summary and the issue
  * that landed each contract live here; the markdown lives in
@@ -27,16 +27,16 @@ export const SPECS: SpecMeta[] = [
     slug: 'cli',
     file: 'cli.md',
     title: 'The rhoella command line',
-    words: '269',
-    covers: 'the rhoella executable: lint, validate (--locale, --cldr), cldr verify and cldr locales, version and help; exit codes; package resolution.',
+    words: '887',
+    covers: 'the rhoella executable (gem and standalone Rust binary): lint, validate (--locale, --cldr), cldr verify and cldr locales, doctor, fmt (--check, --stdin), extract, migrate icu-mf1 (ICU MessageFormat 1 → MF2/Fluent with the loss report); exit codes; package resolution.',
     issue: 'rhoella#267',
   },
   {
     slug: 'fluent-engine',
     file: 'fluent-engine.md',
     title: 'The Fluent engine',
-    words: '2,971',
-    covers: 'the supported FTL subset (EBNF), the v3 line-machine parser with junk recovery, the AST/IR with UTF-16 surrogate-straddle pairing, the Bundle API and its Parser/Overriding error records, Formatter resolution (term isolation, cycles, the 1,000-placeable budget, use_isolating: false), the rhoella-testsuite conformance pipeline, and the concrete syntax tree (Rhoella::CST: parse / print round-trip, the incremental CstStream, span-carrying diagnostics, and the Document / Entry / Attribute / Diagnostic objects).',
+    words: '3,205',
+    covers: 'the supported FTL subset (EBNF), the v3 line-machine parser with junk recovery, the AST/IR with UTF-16 surrogate-straddle pairing, the Bundle API and its Parser/Overriding error records, Formatter resolution (term isolation, cycles, the 1,000-placeable budget, use_isolating: false), the rhoella-testsuite conformance pipeline, the concrete syntax tree (Rhoella::CST: parse / print round-trip, the incremental CstStream, span-carrying diagnostics, and the Document / Entry / Attribute / Diagnostic objects), and the Fluent 2.0 upstream watch.',
     issue: null,
   },
   {
@@ -64,6 +64,14 @@ export const SPECS: SpecMeta[] = [
     issue: 'rhoella#463',
   },
   {
+    slug: 'icu-mf1-migration',
+    file: 'icu-mf1-migration.md',
+    title: 'Migrating ICU MessageFormat 1 → MessageFormat 2 / Fluent',
+    words: '2,601',
+    covers: 'Rhoella::Migrate.icu_mf1 and the rhoella migrate icu-mf1 CLI: the ICU MessageFormat 1 grammar supported (argument types number/date/time/plural/selectordinal/select/spellout/ordinal, styles and ::skeletons, offset:N, =N exact arms, # rebinding, ICU apostrophe quoting), the MF2 mapping (.input/.local/.match, offset → :offset subtract, selectordinal → select=ordinal, multi-selector matches) and the FTL mapping, the loss categories (severity, category, message), the 59-case corpus cross-checked against FormatJS intl-messageformat, and the limits.',
+    issue: 'rhoella#465',
+  },
+  {
     slug: 'number-format',
     file: 'number-format.md',
     title: 'Numbers, plurals, RBNF',
@@ -83,8 +91,8 @@ export const SPECS: SpecMeta[] = [
     slug: 'segmentation',
     file: 'segmentation.md',
     title: 'Unicode text segmentation',
-    words: '2,302',
-    covers: 'UAX #29 extended grapheme clusters, word boundaries and sentence boundaries and UAX #14 line-break opportunities over the sealed CLDR 49.1 segmentation rule chains and the UCD 18.0.0 property tables (rhoella-cldr 0.2.51), the rule interpreter (numeric id order, ignore/remap rules, textual variable inheritance, locale overrides for el, en-US-POSIX, ja, zh, zh-Hant), the five surfaces (grapheme_boundaries, word_boundaries, sentence_boundaries, line_break_opportunities, segment) and the code point offset convention, the 281-case oracle, and the Node Intl.Segmenter + UCD break-test differential gates with their documented rulings.',
+    words: '2,722',
+    covers: 'UAX #29 extended grapheme clusters, word boundaries and sentence boundaries and UAX #14 line-break opportunities over the sealed CLDR 49.1 segmentation rule chains (with the Unicode 18.0.0 GB9c rule override, rhoella-cldr 0.2.54) and the UCD 18.0.0 property tables, the rule interpreter (numeric id order, ignore/remap rules, textual variable inheritance, locale overrides for el, en-US-POSIX, ja, zh, zh-Hant), the five surfaces (grapheme_boundaries, word_boundaries, sentence_boundaries, line_break_opportunities, segment) and the code point offset convention, the 281-case oracle, the Node Intl.Segmenter + UCD break-test differential gates with their documented rulings (grapheme 853/853, 0 ruled), and the supported UnicodeSet subset vs the UTS #61 draft.',
     issue: 'rhoella#442',
   },
   {

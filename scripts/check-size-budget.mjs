@@ -27,6 +27,11 @@
  * KiB built: the published rhoella_wasm_bg.wasm is 623,331 bytes), the
  * wasm-bindgen JS glue joined the Workbench chunk (largest JS chunk
  * 192 → 200 KiB) and the JS total went 320 → 384 KiB (370.3 KiB built).
+ *
+ * Raised 2027-01-01 for the normative spec suite growth (the sixteenth
+ * spec: icu-mf1-migration, plus the resynced cli/segmentation/
+ * fluent-engine/native-engine docs and the mf2 leaderboard — 8,211.8 KiB
+ * built): total dist 8 → 8.25 MiB (8,448 KiB).
  * Usage: node scripts/check-size-budget.mjs [--site-dir dist]
  */
 import { readdirSync, statSync } from 'node:fs'
@@ -88,7 +93,7 @@ const BUDGETS = [
     name: 'total dist',
     pick: () => true,
     agg: 'sum',
-    limit: 8 * MiB,
+    limit: 8448 * KiB,
   },
 ]
 
