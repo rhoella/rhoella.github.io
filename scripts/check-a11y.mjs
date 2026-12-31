@@ -32,6 +32,7 @@ const PAGES = [
   { path: '/faq/', ready: 'main' },
   { path: '/why/', ready: 'main' },
   { path: '/conformance/', ready: 'main' },
+  { path: '/conformance/mf2/', ready: 'main' },
   { path: '/use-cases/', ready: 'main' },
   { path: '/use-cases/polyglot/', ready: 'main' },
   { path: '/data/', ready: 'main' },
