@@ -69,6 +69,8 @@ export const SPECS: SpecMeta[] = [
     title: 'Migrating ICU MessageFormat 1 → MessageFormat 2 / Fluent',
     words: '2,601',
     covers: 'Rhoella::Migrate.icu_mf1 and the rhoella migrate icu-mf1 CLI: the ICU MessageFormat 1 grammar supported (argument types number/date/time/plural/selectordinal/select/spellout/ordinal, styles and ::skeletons, offset:N, =N exact arms, # rebinding, ICU apostrophe quoting), the MF2 mapping (.input/.local/.match, offset → :offset subtract, selectordinal → select=ordinal, multi-selector matches) and the FTL mapping, the loss categories (severity, category, message), the 59-case corpus cross-checked against FormatJS intl-messageformat, and the limits.',
+    issue: 'rhoella#465',
+  },
   {
     slug: 'number-format',
     file: 'number-format.md',
