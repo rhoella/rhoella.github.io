@@ -19,6 +19,14 @@
  *
  * Lowered again with rhoella 0.3.66 on npm (rhoella-ts#97): the core
  * dropped unicode-normalization for its own NFD tables, 485 → 413 KiB.
+ *
+ * Raised 2026-12-31 with rhoella 0.3.76 on npm (rhoella-ts#109): the
+ * wasm core now exports the CLDR locale surface (116 wasm-bindgen
+ * functions over rhoella::cldr_data) and the site playground drives it
+ * through rhoella/wasm-cldr — the wasm core went 432 → 616 KiB (608.7
+ * KiB built: the published rhoella_wasm_bg.wasm is 623,331 bytes), the
+ * wasm-bindgen JS glue joined the Workbench chunk (largest JS chunk
+ * 192 → 200 KiB) and the JS total went 320 → 384 KiB (370.3 KiB built).
  * Usage: node scripts/check-size-budget.mjs [--site-dir dist]
  */
 import { readdirSync, statSync } from 'node:fs'
@@ -56,13 +64,13 @@ const BUDGETS = [
     name: 'largest JS chunk',
     pick: (f) => f.rel.endsWith('.js'),
     agg: 'max',
-    limit: 192 * KiB,
+    limit: 200 * KiB,
   },
   {
     name: 'all JS',
     pick: (f) => f.rel.endsWith('.js'),
     agg: 'sum',
-    limit: 320 * KiB,
+    limit: 384 * KiB,
   },
   {
     name: 'CSS',
@@ -74,7 +82,7 @@ const BUDGETS = [
     name: 'wasm core',
     pick: (f) => f.rel.endsWith('.wasm'),
     agg: 'sum',
-    limit: 432 * KiB,
+    limit: 616 * KiB,
   },
   {
     name: 'total dist',

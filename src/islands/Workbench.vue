@@ -41,7 +41,7 @@ const SYNTAXES: Array<{ id: SyntaxId; label: string; blurb: string }> = [
   {
     id: 'wasm',
     label: 'WebAssembly core',
-    blurb: 'rhoella/wasm — the Rust core compiled to WebAssembly, shipped inside the rhoella package: WasmBundle (Fluent) and mf2_format (MF2), with the sealed CLDR demo subset attached through set_cldr_manifest / add_cldr_artifact.',
+    blurb: 'rhoella/wasm — the Rust core compiled to WebAssembly, shipped inside the rhoella package: WasmBundle (Fluent), mf2_format (MF2) and the CLDR locale exports, with the sealed CLDR demo subset fetched and seal-verified by the rhoella/wasm-cldr loader.',
   },
 ]
 

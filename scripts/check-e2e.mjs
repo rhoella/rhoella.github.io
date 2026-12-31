@@ -188,6 +188,27 @@ await page.locator('[data-testid="wasm-presets"] button', { hasText: '.input + :
 await sleep(300)
 assert((await textOf(page.locator('[data-testid="wasm-mf2-output"]'))) === 'Total: 1,234.5', 'wasm: MF2 :number formats via the attached CLDR data')
 
+// The wasm CLDR surface (rhoella/rhoella-ts#109): the CLDR tab runs the
+// rhoella/wasm CLDR exports over the subset the rhoella/wasm-cldr loader
+// fetched and seal-verified, beside the pure-TS reader — the two agree.
+await page.locator('[data-testid="panel-wasm"] [data-testid="tab-cldr"]').click()
+await page.waitForSelector('[data-testid="wasm-cldr-output"]')
+await page.waitForFunction(
+  () => document.querySelector('[data-testid="wasm-cldr-parity"]')?.textContent?.includes('same as the pure-TS reader'),
+  null,
+  { timeout: 45000 },
+)
+assert((await textOf(page.locator('[data-testid="wasm-cldr-output"]'))) === 'one', 'wasm CLDR: plural_category("1", "en-US") is "one"')
+await page.locator('[data-testid="wasm-cldr-locale"]').selectOption('ja')
+await sleep(150)
+assert((await textOf(page.locator('[data-testid="wasm-cldr-output"]'))) === 'other', 'wasm CLDR: plural_category("1", "ja") is "other"')
+await page.locator('[data-testid="wasm-cldr-function"]').selectOption('display_name')
+await page.locator('[data-testid="wasm-cldr-locale"]').selectOption('fr')
+await page.locator('[data-testid="wasm-cldr-arg"]').fill('de')
+await sleep(150)
+assert((await textOf(page.locator('[data-testid="wasm-cldr-output"]'))) === 'allemand', 'wasm CLDR: display_name("de", "fr") is "allemand"')
+assert((await textOf(page.locator('[data-testid="wasm-cldr-parity"]'))).includes('same as the pure-TS reader'), 'wasm CLDR: the wasm export equals the pure-TS reader')
+
 assert(consoleErrors.length === errorsAfterTour, 'no console errors during the bench tests', consoleErrors.slice(errorsAfterTour, errorsAfterTour + 2).join(' | '))
 
 // --------------------------------------------------------------- site search

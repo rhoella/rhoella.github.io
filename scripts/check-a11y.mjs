@@ -21,6 +21,7 @@ const PAGES = [
   { path: '/syntax/', ready: 'main' },
   { path: '/syntax/spec/', ready: 'main' },
   { path: '/formats/', ready: 'main' },
+  { path: '/wasm/', ready: 'main' },
   { path: '/mf2/', ready: 'main' },
   { path: '/recipes/', ready: 'main' },
   { path: '/playground/', ready: '[data-testid="presets"]' },
