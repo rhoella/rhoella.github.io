@@ -148,7 +148,7 @@ export const BOARD_SECTIONS: BoardSection[] = [
       },
       {
         measure: 'Intl.PluralRules differential',
-        result: '58,560 cases — 57,859 pass, 483 ruled drift, 218 documented findings (3 engine divergences, rhoella/rhoella#455), 0 undocumented',
+        result: '58,560 cases — 58,064 pass, 496 ruled drift (CLDR 49.1 vs ICU’s CLDR 48.0), 0 findings, 0 undocumented',
         evidence: [
           link('tools/intl_differential_gate.rb', `${REPO}/tools/intl_differential_gate.rb`),
           link('docs/intl-differential.md', `${REPO}/docs/intl-differential.md`),
@@ -166,7 +166,7 @@ export const BOARD_SECTIONS: BoardSection[] = [
       },
       {
         measure: 'Node Intl.Segmenter differential + UCD 18.0.0 break tests',
-        result: 'Intl.Segmenter 3,248 cases (10 ruled ICU dictionary differences) · break tests 22,655 cases (19,337 line pass, 9 ruled) · 0 undocumented',
+        result: 'Intl.Segmenter 3,248 cases (10 ruled ICU dictionary differences, 3 ruled icu-gb9c-revision — ICU 78.3 is Unicode 17) · break tests 22,655 cases (grapheme 853/853, 0 ruled; line 19,337 pass, 9 ruled) · 0 undocumented',
         evidence: [
           link('tools/segmentation_gate.rb', `${REPO}/tools/segmentation_gate.rb`),
           link('tools/line_break_gate.rb', `${REPO}/tools/line_break_gate.rb`),
@@ -191,7 +191,7 @@ export const BOARD_SECTIONS: BoardSection[] = [
     rows: [
       {
         measure: 'Plural category — 304 numbers × 96 locales × cardinal + ordinal',
-        result: '58,368 cases — 58,034 agree, 334 ruled (plural-signed-n 145, icu4x-sr-latn-lookup 107, plural-rational-range 45, plural-locale-collapse 37)',
+        result: '58,368 cases — 58,261 agree, 107 ruled (icu4x-sr-latn-lookup)',
         evidence: [link('benches/icu4x/src/plural.rs', `${RS}/benches/icu4x/src/plural.rs`)],
       },
       {
@@ -211,7 +211,7 @@ export const BOARD_SECTIONS: BoardSection[] = [
       },
       {
         measure: 'Total, with the expected-difference taxonomy',
-        result: '78,205 cases — 77,550 agree, 655 differ, all 655 ruled across 9 causes, 0 undocumented',
+        result: '78,205 cases — 77,777 agree, 428 differ, all 428 ruled across 6 causes, 0 undocumented',
         evidence: [
           link('docs/icu4x-differential.md', `${REPO}/docs/icu4x-differential.md`),
           link('the icu4x CI job', `${RS}/.github/workflows/bench.yml`),

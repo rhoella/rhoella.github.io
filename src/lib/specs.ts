@@ -83,7 +83,7 @@ export const SPECS: SpecMeta[] = [
     slug: 'segmentation',
     file: 'segmentation.md',
     title: 'Unicode text segmentation',
-    words: '2,167',
+    words: '2,302',
     covers: 'UAX #29 extended grapheme clusters, word boundaries and sentence boundaries and UAX #14 line-break opportunities over the sealed CLDR 49.1 segmentation rule chains and the UCD 18.0.0 property tables (rhoella-cldr 0.2.51), the rule interpreter (numeric id order, ignore/remap rules, textual variable inheritance, locale overrides for el, en-US-POSIX, ja, zh, zh-Hant), the five surfaces (grapheme_boundaries, word_boundaries, sentence_boundaries, line_break_opportunities, segment) and the code point offset convention, the 281-case oracle, and the Node Intl.Segmenter + UCD break-test differential gates with their documented rulings.',
     issue: 'rhoella#442',
   },
