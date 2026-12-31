@@ -2,12 +2,32 @@ import { defineConfig } from 'astro/config'
 import vue from '@astrojs/vue'
 import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
+import { satteri } from '@astrojs/markdown-satteri'
+
+// Spec documents are synced verbatim from the rhoella gem's docs/ and
+// cross-reference each other by file name ([docs/dates.md](dates.md)).
+// On the site every spec lives at /specs/<slug>/ (slug = file stem), so
+// rewrite those relative .md links to the rendered page.
+const specLinkPlugin = {
+  name: 'rhoella-spec-links',
+  element: {
+    filter: ['a'],
+    visit(node, ctx) {
+      const href = node.properties && node.properties.href
+      if (typeof href === 'string') {
+        const m = /^(?:\.\/)?([a-z0-9-]+)\.md(#[^#]*)?$/.exec(href)
+        if (m) ctx.setProperty(node, 'href', `/specs/${m[1]}/${m[2] || ''}`)
+      }
+    },
+  },
+}
 
 export default defineConfig({
   site: 'https://www.rhoella.org',
   integrations: [vue(), sitemap()],
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   markdown: {
+    processor: satteri({ hastPlugins: [specLinkPlugin] }),
     // Dual Shiki themes: light tokens in the light scheme, dark tokens
     // under html.dark (switched in global.css via the --shiki-* vars).
     shikiConfig: {

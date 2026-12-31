@@ -1,5 +1,5 @@
 /*
- * The specification suite: the metadata for the eleven normative
+ * The specification suite: the metadata for the twelve normative
  * contracts rendered under /specs/<slug>/ (synced from the rhoella
  * gem's docs/). Titles, word counts, the covers summary and the issue
  * that landed each contract live here; the markdown lives in
@@ -35,7 +35,7 @@ export const SPECS: SpecMeta[] = [
     slug: 'fluent-engine',
     file: 'fluent-engine.md',
     title: 'The Fluent engine',
-    words: '2,964',
+    words: '2,971',
     covers: 'the supported FTL subset (EBNF), the v3 line-machine parser with junk recovery, the AST/IR with UTF-16 surrogate-straddle pairing, the Bundle API and its Parser/Overriding error records, Formatter resolution (term isolation, cycles, the 1,000-placeable budget, use_isolating: false), the rhoella-testsuite conformance pipeline, and the concrete syntax tree (Rhoella::CST: parse / print round-trip, the incremental CstStream, span-carrying diagnostics, and the Document / Entry / Attribute / Diagnostic objects).',
     issue: null,
   },
@@ -59,8 +59,8 @@ export const SPECS: SpecMeta[] = [
     slug: 'number-format',
     file: 'number-format.md',
     title: 'Numbers, plurals, RBNF',
-    words: '3,443',
-    covers: 'the number-boundary ruling, number_symbols and the derived number_format (grouping sizes, the percent/currency patterns), the NUMBER/SPELLOUT/ORDINAL/LIST builtins, the TR35 plural-rule operands and grammar, the plural-ranges table (plural_range with the TR35 end-category default and the 4,932-case oracle), the numbering-systems registry (numbering_system / numbering_systems / default_numbering_system / other_numbering_systems; 78 numeric, 19 algorithmic; 312-case oracle), the RBNF evaluator subset with ruleset discovery, and the RBNF fraction subset (x.x / 0.x, fraction rule sets, decimal patterns).',
+    words: '4,382',
+    covers: 'the number-boundary ruling, number_symbols and the derived number_format (grouping sizes, the percent/currency patterns), the NUMBER/SPELLOUT/ORDINAL/LIST builtins, the extended NUMBER option subset (signDisplay, significant digits, style percent/currency/unit with currencyDisplay/unitDisplay, notation scientific/engineering/compact with compactDisplay, numberingSystem, useGrouping — rhoella/rhoella#441), the TR35 plural-rule operands and grammar, the plural-ranges table (plural_range with the TR35 end-category default and the 4,932-case oracle), the numbering-systems registry (numbering_system / numbering_systems / default_numbering_system / other_numbering_systems; 78 numeric, 19 algorithmic; 312-case oracle), the RBNF evaluator subset with ruleset discovery, and the RBNF fraction subset (x.x / 0.x, fraction rule sets, decimal patterns).',
     issue: 'rhoella#35',
   },
   {
@@ -70,6 +70,14 @@ export const SPECS: SpecMeta[] = [
     words: '3,256',
     covers: 'the root DUCET table and the 65 tailoring payloads (weights, prefixes, reorder maps, backwards secondary, case-first, shifted, suppressions), the UTS#10 element pipeline (NFD, cluster sort, S2.1.2/D33/D34 discontiguous contractions), the two sort-key wire encodings, the 206,311-pair UCA gate plus the ICU per-locale oracle, and the runtime collation options (strength levels, case level, case-first, numeric digit ordering, ignore punctuation) with the v2 sort-key encoding and the collation-based string search (the ICU-gated 12-option-set oracle).',
     issue: 'rhoella#27',
+  },
+  {
+    slug: 'segmentation',
+    file: 'segmentation.md',
+    title: 'Unicode text segmentation',
+    words: '2,220',
+    covers: 'UAX #29 extended grapheme clusters, word boundaries and sentence boundaries and UAX #14 line-break opportunities over the sealed CLDR 49.1 segmentation rule chains and the UCD 18.0.0 property tables (rhoella-cldr 0.2.51), the rule interpreter (numeric id order, ignore/remap rules, textual variable inheritance, locale overrides for el, en-US-POSIX, ja, zh, zh-Hant), the five surfaces (grapheme_boundaries, word_boundaries, sentence_boundaries, line_break_opportunities, segment) and the code point offset convention, the 281-case oracle, and the Node Intl.Segmenter + UCD break-test differential gates with their documented rulings.',
+    issue: 'rhoella#442',
   },
   {
     slug: 'units-and-currencies',
@@ -83,8 +91,8 @@ export const SPECS: SpecMeta[] = [
     slug: 'dates',
     file: 'dates.md',
     title: 'Calendars, date patterns, relative dates',
-    words: '6,459',
-    covers: 'the calendar symbol tables of the seventeen baked CLDR calendars (gregorian plus the sixteen non-gregorian calendars: months, days, dayPeriods, quarters, plain-key eras; the per-calendar quirks — empty chinese/dangi era maps, the hebrew 7-yeartype-leap key, the numeric japanese era keys), calendar_symbols(locale, calendar: :gregorian) with the loud unknown-calendar law and the 1,836-case calendar oracle, the twelve standard patterns and the availableFormats skeletons, the nine kept relative-date fields with locale-extensive offsets, the canonical integer-offset guard across i32 bindings, the weekday single-message law, the date interval formats (the greatest-difference maps with fallback composition), and the time zone names vocabulary (time_zone_name, time_zone_exemplar_city, metazone_name, time_zone_formats, time_zone_metazone — the format templates, metazone names, zone tables and the derived zone → metazone map, the 8,197-case oracle), and the week data vocabulary (week-data.json — the resolved weekData record per locale: region, first_day, min_days, weekend_start, weekend_end, week_of_preference; the 105-case oracle), and the supplemental calendar vocabulary (calendar-preferences.json — the territory’s ordered calendar list per locale; time-data.json — the hour-cycle preferred/allowed record; the 210-case oracle), and the day-period rules (day-period-rules.json — the format/selection from/before/at rule tables per locale; day_period / day_period_rules; the 1,523-case oracle), and the Windows time zone mapping (windows-zones.json — windows_zone / windows_zones / windows_zone_name; the 1,102-case oracle).',
+    words: '7,237',
+    covers: 'the calendar symbol tables of the seventeen baked CLDR calendars (gregorian plus the sixteen non-gregorian calendars: months, days, dayPeriods, quarters, plain-key eras; the per-calendar quirks — empty chinese/dangi era maps, the hebrew 7-yeartype-leap key, the numeric japanese era keys), calendar_symbols(locale, calendar: :gregorian) with the loud unknown-calendar law and the 1,836-case calendar oracle, the twelve standard patterns and the availableFormats skeletons, the nine kept relative-date fields with locale-extensive offsets, the canonical integer-offset guard across i32 bindings, the weekday single-message law, the date interval formats (the greatest-difference maps with fallback composition), and the time zone names vocabulary (time_zone_name, time_zone_exemplar_city, metazone_name, time_zone_formats, time_zone_metazone — the format templates, metazone names, zone tables and the derived zone → metazone map, the 8,197-case oracle), and the week data vocabulary (week-data.json — the resolved weekData record per locale: region, first_day, min_days, weekend_start, weekend_end, week_of_preference; the 105-case oracle), and the supplemental calendar vocabulary (calendar-preferences.json — the territory’s ordered calendar list per locale; time-data.json — the hour-cycle preferred/allowed record; the 210-case oracle), and the day-period rules (day-period-rules.json — the format/selection from/before/at rule tables per locale; day_period / day_period_rules; the 1,523-case oracle), the Windows time zone mapping (windows-zones.json — windows_zone / windows_zones / windows_zone_name; the 1,102-case oracle), and the Fluent DATETIME builtin (ISO-8601 input, dateStyle/timeStyle, component skeletons, hour cycles, timeZoneName, day periods — rhoella/rhoella#441, the 133-case oracle).',
     issue: 'rhoella#75',
   },
   {
