@@ -32,6 +32,10 @@
  * spec: icu-mf1-migration, plus the resynced cli/segmentation/
  * fluent-engine/native-engine docs and the mf2 leaderboard — 8,211.8 KiB
  * built): total dist 8 → 8.25 MiB (8,448 KiB).
+ *
+ * Raised again 2027-01-01 for the eighteenth spec (ecma402-alignment)
+ * and the site news archive (the 2027-01-01 year in review pages —
+ * 8,501.2 KiB built): total dist 8.25 → 8.5 MiB (8,704 KiB).
  * Usage: node scripts/check-size-budget.mjs [--site-dir dist]
  */
 import { readdirSync, statSync } from 'node:fs'
@@ -93,7 +97,7 @@ const BUDGETS = [
     name: 'total dist',
     pick: () => true,
     agg: 'sum',
-    limit: 8448 * KiB,
+    limit: 8704 * KiB,
   },
 ]
 
