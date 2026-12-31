@@ -1,8 +1,8 @@
 /*
  * The conformance numbers the site publishes — one source for every
  * page that quotes a count, each with the artifact it can be checked
- * against. Counts reflect rhoella-testsuite v0.1.17 and
- * `ruby tools/run_behavior.rb` at rhoella 0.3.64; the MessageFormat 2
+ * against. Counts reflect rhoella-testsuite v0.1.20 and
+ * `ruby tools/run_behavior.rb` at rhoella 0.3.101; the MessageFormat 2
  * numbers are `ruby tools/mf2_conformance.rb` over the unicode-org suite
  * at commit f7de92a0593b (docs/messageformat2-conformance.md, rhoella
  * 0.3.91 — the full specification, 462/462; since rhoella#411 every leg
@@ -11,8 +11,8 @@
  */
 export const CONFORMANCE = {
   parserFixtures: 39,
-  behaviorAsserts: 172,
-  behaviorSkipped: 7,
+  behaviorAsserts: 175,
+  behaviorSkipped: 4,
   resolutionVectors: 113,
   coreVectors: 57,
   errorVectors: 8,
@@ -34,6 +34,13 @@ export const CONFORMANCE = {
   // Ruby reference, the Rust core, TypeScript and Python — 462/462 each.
   mf2SuiteLegs: 4,
   mf2OracleCases: 182,
+  // The CLDR family oracles generated from the Ruby reference and
+  // replayed byte-identically by the Rust, TypeScript and Python legs
+  // (docs/comparison-board.md in rhoella/rhoella).
+  oracleFamilies: 40,
+  oracleCases: 78747,
+  sweepCases: 3264,
+  surfaces: 167,
 } as const
 
 export const EVIDENCE = {

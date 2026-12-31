@@ -5,11 +5,11 @@ import { CONFORMANCE, EVIDENCE } from '../lib/conformance'
 const faqs = [
   {
     q: 'Is rhoella a complete Fluent implementation?',
-    a: `No — it is a deliberately minimal Fluent subset, held to the spec through upstream fixtures rather than taste. It implements the FTL grammar — messages, attributes, terms, placeables, references, call expressions, select expressions, string and number literals — with the function registry (NUMBER, SPELLOUT, ORDINAL, LIST), CLDR plural categories, the isolation switch and the text transform. It runs all ${CONFORMANCE.parserFixtures} cross-implementation parser fixtures and the fluent-rs behavior suite (${CONFORMANCE.behaviorAsserts} asserts pass; ${CONFORMANCE.behaviorSkipped} skipped: one suite that expects a partial render where rhoella raises on the placeable budget, six upstream fixture skip flags).`,
+    a: `No — it is a deliberately minimal Fluent subset, held to the spec through upstream fixtures rather than taste. It implements the FTL grammar — messages, attributes, terms, placeables, references, call expressions, select expressions, string and number literals — with the function registry (NUMBER, SPELLOUT, ORDINAL, LIST), CLDR plural categories, the isolation switch and the text transform. It runs all ${CONFORMANCE.parserFixtures} cross-implementation parser fixtures and the fluent-rs behavior suite (${CONFORMANCE.behaviorAsserts} asserts pass; ${CONFORMANCE.behaviorSkipped} skipped: one suite that expects a partial render where rhoella raises on the placeable budget, three upstream fixture skip flags).`,
   },
   {
     q: 'Where does locale data come from, and when do I need rhoella-cldr?',
-    a: 'Locale data is the optional, checksum-sealed rhoella-cldr package: 1,316 artifacts baked from unicode-org/cldr-json at CLDR 49 / UCA 16. Core Fluent resolution never reads it. You need it for the locale functions (plural categories and ranges, spellout, ordinals, lists, collation, display names, dates, units, currencies, …) and for a numeric select arm with no exact key. Without the package those raise the named CldrError telling you how to install it.',
+    a: 'Locale data is the optional, checksum-sealed rhoella-cldr package: 1,318 artifacts (plus 727 sealed binary forms) baked from unicode-org/cldr-json at CLDR 49.1 / UCA 16. Core Fluent resolution never reads it. You need it for the locale functions (plural categories and ranges, spellout, ordinals, lists, collation, display names, dates, units, currencies, …) and for a numeric select arm with no exact key. Without the package those raise the named CldrError telling you how to install it.',
   },
   {
     q: 'Why do numbers render in plurimath?',
