@@ -1,0 +1,280 @@
+---
+import Layout from '../layouts/Layout.astro'
+
+/*
+ * The sealed CLDR data package page (rhoella-cldr): what is inside,
+ * how to install it per language, the data-distribution decision tree
+ * (full package / subset package / verified on-demand fetch), the
+ * loaders and the verification commands. No new numbers that are not
+ * already in the package's own documentation.
+ */
+
+const installs = [
+  { lang: 'Ruby', cmd: 'gem install rhoella-cldr' },
+  { lang: 'Node / TypeScript', cmd: 'npm install rhoella-cldr' },
+  { lang: 'Python', cmd: 'pip install rhoella-cldr' },
+  { lang: 'Rust', cmd: 'cargo add rhoella-cldr' },
+]
+
+const families = [
+  {
+    title: 'Plural rules',
+    note: 'plural-rules.json (cardinal and ordinal rules per locale), plural-ranges.json (the TR35 plural-range tables).',
+  },
+  {
+    title: 'Number configuration',
+    note: 'number-symbols.json, number-patterns.json, numbering-systems.json, compact-decimals.json, currency-spacing.json — the CLDR config rhoella hands to plurimath, plus the numbering-system registry.',
+  },
+  {
+    title: 'RBNF',
+    note: 'rbnf/<locale>.json — the SpelloutRules and OrdinalRules groups with each locale’s citation roles.',
+  },
+  {
+    title: 'Collation',
+    note: 'collation/root.json — the UCA 16.0.0 DUCET root table (and its baked root.bin read by the Rust core through an mmap) — plus the CLDR 49 per-locale tailorings.',
+  },
+  {
+    title: 'Dates and time',
+    note: 'calendars (all seventeen CLDR calendars), date-formats, date-fields, date-intervals, day-period-rules, time-zones and time-zone-metazones, windows-zones, calendar-preferences, time-data, week-data.',
+  },
+  {
+    title: 'Units and currencies',
+    note: 'units (names, patterns, compounds, grammatical variants), unit-preferences, unit-conversion (the CLDR conversion tables), currency-fractions, currencies (names, symbols, pluralized patterns).',
+  },
+  {
+    title: 'Text and segmentation',
+    note: 'segmentation-rules.json (the CLDR 49.1 grapheme/word/sentence/line rule chains plus locale overrides), unicode-properties.json (UCD 18.0.0 property tables), segmentations.json, and transforms.json (all 380 CLDR transforms with verbatim rule text).',
+  },
+  {
+    title: 'Names and display',
+    note: 'display-names, person-names, list-patterns, delimiters, emoji annotations and the derived emoji annotations.',
+  },
+  {
+    title: 'Supplemental data',
+    note: 'likely-subtags, locale-aliases, parent-locales, language-matching, territory-containment, subdivision-containment and subdivision-names, character-fallbacks, grammatical-features, measurement-data, bcp47-keywords, subdivision-zone-aliases, rg-scope, locale-layout, context-transforms, character-labels, typographic-names, exemplar-characters.',
+  },
+]
+
+const decisionTree = `Do you need the CLDR data for most locales, available offline,
+with nothing to configure at runtime?
+├─ yes ──▶ A. FULL PACKAGE
+│          install rhoella-cldr (gem / npm / PyPI / crate); the loaders
+│          resolve data/ (or RHOELLA_CLDR_DATA / an explicit directory).
+│
+└─ no: only some locales, or only while online
+   │
+   ├─ Do you know the locales (and families) when you build/ship the
+   │  artifact (container image, static site assets, offline bundle)?
+   │  ├─ yes ──▶ B. SUBSET PACKAGE
+   │  │          ruby tools/subset_package.rb --out DIR --locales en,ja [--families ...]
+   │  │          ship DIR; point the offline loaders at it
+   │  │          (RHOELLA_CLDR_DATA=DIR, the explicit dir argument, or a
+   │  │          static host URL for C below).
+   │  │
+   │  └─ no: the locale set is decided at runtime
+   │     └────▶ C. VERIFIED ON-DEMAND HTTP FETCH
+   │              serve DIR (or the full data/) from a static host;
+   │              the loader fetches manifest.json once, then only the
+   │              artifacts a call needs, verifying each sha256 + byte
+   │              size against the manifest BEFORE parsing or serving it.
+   └─`
+
+const modes = [
+  {
+    name: 'A. Full package',
+    ships: 'every locale and family (about 170 MB)',
+    offline: 'yes',
+    seals: 'manifest SHA-256 per artifact, verified on every read',
+    wired: 'install the package',
+  },
+  {
+    name: 'B. Subset package',
+    ships: 'the chosen locales and families only',
+    offline: 'yes',
+    seals: 'the same seals, copied verbatim',
+    wired: 'RHOELLA_CLDR_DATA=DIR / explicit dir',
+  },
+  {
+    name: 'C. On-demand HTTP fetch',
+    ships: 'nothing — a URL to a full or subset package',
+    offline: 'no (needs the host)',
+    seals: 'the same seals, verified on every fetch before parsing',
+    wired: 'the loader shipped in each wrapper',
+  },
+]
+---
+
+<Layout
+  title="The data package — Rhoella"
+  description="rhoella-cldr: the sealed CLDR 49.1 locale data layer — 1,322 artifacts plus 727 sealed binary forms, checksum-verified on every read, optional and ICU-free, with a deterministic subset builder and verified on-demand HTTP loaders."
+  ogImage="/og/data.png"
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Data</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">The locale layer, <span class="text-current dark:text-current-dark">sealed</span>.</h1>
+    <p class="mt-5 max-w-3xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      The engine ships code; the locale data is the optional
+      <a href="https://github.com/rhoella/rhoella-cldr" class="text-current dark:text-current-dark hover:underline">rhoella-cldr</a>
+      package — <strong>1,322 artifacts plus 727 sealed binary forms</strong>
+      baked from one pinned CLDR release (49.1.0) and the matching Unicode
+      Character Database (18.0.0), for 96 locales. Every artifact is
+      verified against the manifest’s SHA-256 seal on every read. Core
+      Fluent resolution never reads it; install it when you use the locale
+      surfaces.
+    </p>
+
+    <div class="mt-10 grid gap-px bg-rule dark:bg-rule-dark border border-rule dark:border-rule-dark rounded-gauge overflow-hidden sm:grid-cols-2">
+      {installs.map((item) => (
+        <div class="bg-paper dark:bg-paper-dark p-4 flex items-baseline gap-3">
+          <span class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark w-32 shrink-0">{item.lang}</span>
+          <code class="font-mono text-sm text-current dark:text-current-dark">{item.cmd}</code>
+        </div>
+      ))}
+    </div>
+    <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark">
+      License and attribution: the Unicode CLDR data is used under its
+      own terms — see <a href="/attribution/" class="text-current dark:text-current-dark hover:underline">Attribution</a>.
+      The full specification is the
+      <a href="/specs/locale-data-package/" class="text-current dark:text-current-dark hover:underline">sealed CLDR data package</a> contract.
+    </p>
+
+    <h2 class="display text-2xl sm:text-3xl mt-16">What is inside</h2>
+    <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {families.map((f) => (
+        <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-5">
+          <h3 class="display text-lg">{f.title}</h3>
+          <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{f.note}</p>
+        </section>
+      ))}
+    </div>
+    <p class="mt-6 text-sm text-ink-soft dark:text-ink-soft-dark max-w-3xl">
+      The cataloged inventory, with the artifact schemas and the
+      verification gates, is the
+      <a href="/specs/locale-data-package/" class="text-current dark:text-current-dark hover:underline">locale data package specification</a>.
+      The punctuation profiles are authored in the engine gem, not CLDR
+      data (<a href="/specs/punctuation-profile/" class="text-current dark:text-current-dark hover:underline">punctuation profiles</a>).
+    </p>
+
+    <h2 id="distribution" class="display text-2xl sm:text-3xl mt-16">Getting the data to a consumer</h2>
+    <p class="mt-2 max-w-3xl text-ink-soft dark:text-ink-soft-dark">
+      Most hosts need a handful of locales. This is the decision tree —
+      full package, subset package, or verified on-demand fetch.
+    </p>
+    <pre class="mt-6 rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-5 text-xs overflow-x-auto"><code>{decisionTree}</code></pre>
+
+    <div class="mt-8 overflow-x-auto rounded-gauge border border-rule dark:border-rule-dark">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark bg-paper dark:bg-paper-dark">
+            <th class="py-2 px-4 font-medium">mode</th>
+            <th class="py-2 px-4 font-medium">what ships</th>
+            <th class="py-2 px-4 font-medium">offline</th>
+            <th class="py-2 px-4 font-medium">seals</th>
+            <th class="py-2 px-4 font-medium">wired by</th>
+          </tr>
+        </thead>
+        <tbody class="text-ink-soft dark:text-ink-soft-dark">
+          {modes.map((m) => (
+            <tr class="border-t border-rule dark:border-rule-dark align-top">
+              <td class="py-3 px-4 font-mono text-xs whitespace-nowrap">{m.name}</td>
+              <td class="py-3 px-4">{m.ships}</td>
+              <td class="py-3 px-4">{m.offline}</td>
+              <td class="py-3 px-4">{m.seals}</td>
+              <td class="py-3 px-4">{m.wired}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="subset" class="display text-2xl sm:text-3xl mt-16">B. The subset builder</h2>
+    <p class="mt-2 max-w-3xl text-ink-soft dark:text-ink-soft-dark">
+      <code class="font-mono text-xs">tools/subset_package.rb</code> writes a
+      locale / family subset of the sealed package — the original seals
+      copied verbatim, a recomputed manifest (cldr_release, locales,
+      artifacts, baked), byte-deterministic for the same arguments, and
+      verified by the package gate. The output is a complete sealed
+      package the offline loaders read unchanged.
+    </p>
+    <pre class="mt-4 rounded-gauge bg-chalk dark:bg-chalk-dark p-4 text-xs overflow-x-auto"><code>{`ruby tools/subset_package.rb --src data --out DIR --locales en,ja[,zh-Hant] [--families a,b]
+ruby tools/subset_package.rb --list-families [--src data]`}</code></pre>
+    <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark max-w-3xl">
+      Unknown locales or families are refused loudly; a subset carries
+      only the chosen locales and families (family indexes and the UCA
+      root keep their full-package bytes; baked binaries ride with their
+      JSON source). The full decision record, the selection rules and the
+      measured sizes are in the package’s
+      <a href="https://github.com/rhoella/rhoella-cldr/blob/main/docs/data-distribution.md" class="text-current dark:text-current-dark hover:underline">docs/data-distribution.md</a>.
+    </p>
+
+    <h2 id="loaders" class="display text-2xl sm:text-3xl mt-16">C. The verified on-demand loaders</h2>
+    <p class="mt-2 max-w-3xl text-ink-soft dark:text-ink-soft-dark">
+      Each wrapper fetches <code class="font-mono text-xs">manifest.json</code> once,
+      then only the artifacts a call needs, verifying each SHA-256 and
+      byte size against the manifest before parsing or serving it. A
+      tampered or missing artifact fails loudly.
+    </p>
+    <div class="mt-6 grid gap-5 sm:grid-cols-2">
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-5">
+        <h3 class="display text-lg">TypeScript / JavaScript</h3>
+        <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          <code class="font-mono text-xs">rhoella-cldr/fetch</code> — browser-clean
+          (global fetch + WebCrypto SHA-256) and Node; returns a shareable data
+          source the engine’s readers consume. The engine’s
+          <code class="font-mono text-xs">rhoella/wasm-cldr</code> loader uses the same
+          contract for the WebAssembly core.
+        </p>
+      </section>
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-5">
+        <h3 class="display text-lg">Python</h3>
+        <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          <code class="font-mono text-xs">rhoella_cldr.remote(base_url)</code> /
+          <code class="font-mono text-xs">RemotePackage</code> — urllib + hashlib,
+          verified per artifact, cached per loader.
+        </p>
+      </section>
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-5">
+        <h3 class="display text-lg">Ruby</h3>
+        <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          <code class="font-mono text-xs">Rhoella::Cldr::Remote.new(base_url)</code>
+          (<code class="font-mono text-xs">require "rhoella/cldr/loader"</code>) —
+          the gem’s verified HTTP loader.
+        </p>
+      </section>
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-5">
+        <h3 class="display text-lg">Rust</h3>
+        <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          <code class="font-mono text-xs">parse_manifest</code> +
+          <code class="font-mono text-xs">verify_artifact</code> — the helpers for
+          hosts that fetch the package themselves and hand the core verified
+          strings.
+        </p>
+      </section>
+    </div>
+
+    <h2 id="verification" class="display text-2xl sm:text-3xl mt-16">Verification</h2>
+    <p class="mt-2 max-w-3xl text-ink-soft dark:text-ink-soft-dark">
+      The package gate checks the seal (every artifact’s SHA-256 and byte
+      size), the inventory (the disk matches the manifest exactly), the
+      baked binaries (seal, size, source membership, format magic) and
+      the JSON Schemas (every artifact against its family schema). Run it
+      on a full package or a subset.
+    </p>
+    <pre class="mt-4 rounded-gauge bg-chalk dark:bg-chalk-dark p-4 text-xs overflow-x-auto"><code>{`ruby tools/verify_cldr.rb DIR          # full or subset sealed package (in rhoella-cldr)
+rhoella cldr verify [PATH]             # the CLI's check of an installed package
+rhoella doctor [--cldr PATH]           # engine, extension and CLDR seal state`}</code></pre>
+
+    <div class="mt-14 flex flex-wrap items-center gap-3">
+      <a href="/start/" class="inline-flex items-center gap-2 rounded-gauge bg-current dark:bg-current-dark px-5 py-2.5 text-sm font-semibold text-chalk dark:text-chalk-dark hover:opacity-90 transition-opacity">
+        Get started
+        <span aria-hidden="true">→</span>
+      </a>
+      <a href="/specs/locale-data-package/" class="inline-flex items-center gap-2 rounded-gauge border border-rule dark:border-rule-dark px-5 py-2.5 text-sm font-semibold hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark transition-colors">
+        The data package specification
+      </a>
+      <a href="/use-cases/offline-verifiable/" class="inline-flex items-center gap-2 rounded-gauge border border-rule dark:border-rule-dark px-5 py-2.5 text-sm font-semibold hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark transition-colors">
+        Offline use case
+      </a>
+    </div>
+  </section>
+</Layout>

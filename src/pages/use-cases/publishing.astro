@@ -1,0 +1,73 @@
+---
+import Layout from '../../layouts/Layout.astro'
+
+const pieces = [
+  {
+    title: 'Deterministic output',
+    note: 'Placeable isolation is off by default — the engine was built to feed normative publication, where bidi control characters are the host’s decision, not the formatter’s. The same catalog renders the same bytes on every runtime and every release.',
+  },
+  {
+    title: 'Line breaking and segmentation',
+    note: 'UAX #29 grapheme, word and sentence boundaries and UAX #14 line-break opportunities over the sealed CLDR 49.1 rule chains and UCD 18.0.0 property tables — with locale overrides for Greek, Japanese, Chinese and en-US-POSIX, a 281-case oracle replayed by every leg, and the Unicode break-test gate.',
+  },
+  {
+    title: 'Units, dates and the locale vocabulary',
+    note: 'Unit conversion over the CLDR conversion tables with the territory unit preferences applied (miles for en-US, degrees Celsius and Fahrenheit with offsets), date and time patterns, calendars, time zones, currencies, display names and plural rules — all from the sealed package, checksum-verified on every read.',
+  },
+  {
+    title: 'Transliteration and text',
+    note: 'CLDR transforms (Cyrillic, Greek, Hiragana and Katakana, Han, Hangul and more — 265 of the 380 CLDR transforms supported) and the punctuation profiles: an authored construct grammar keyed by written-language code with selectable traditions.',
+  },
+  {
+    title: 'Catalogs you can validate in CI',
+    note: 'rhoella lint reports parser errors with lines; rhoella validate checks references, duplicate ids and plural select keys against the sealed CLDR plural categories; rhoella fmt canonicalizes FTL; rhoella cldr verify checks the data package.',
+  },
+]
+---
+
+<Layout
+  title="Standards and normative publishing — Rhoella use cases"
+  description="rhoella for standards bodies and normative publishing (Metanorma): deterministic labels, UAX #29/#14 line breaking, exact unit conversion, and a sealed CLDR data layer behind every rendered term."
+  ogImage="/og/use-cases.png"
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Use case · Standards and normative publishing</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">Labels that match <span class="text-current dark:text-current-dark">the standard</span>.</h1>
+    <p class="mt-5 max-w-3xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      Rhoella was born in normative publishing: the label catalogs
+      behind <a href="https://github.com/metanorma/metanorma" class="text-current dark:text-current-dark hover:underline">Metanorma</a>
+      documents. When a document renders a term, a unit or a clause
+      reference, the vocabulary it uses is the vocabulary the standard
+      defines — in the document’s language, deterministically, on every
+      runtime. That requirement is what shaped the engine: a minimal
+      Fluent subset with total parsing, isolation off by default, exact
+      unit conversion and a sealed data package.
+    </p>
+
+    <div class="mt-10 grid gap-5 sm:grid-cols-2">
+      {pieces.map((p) => (
+        <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+          <h2 class="display text-xl">{p.title}</h2>
+          <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{p.note}</p>
+        </section>
+      ))}
+    </div>
+
+    <section class="mt-10 rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+      <h2 class="display text-xl">The evidence</h2>
+      <ul class="mt-3 space-y-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><a href="/specs/segmentation/" class="text-current dark:text-current-dark hover:underline">The segmentation specification</a> — the rule interpreter, the five surfaces, the oracle and the UCD break-test gate.</li>
+        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><a href="/specs/unit-conversion/" class="text-current dark:text-current-dark hover:underline">Unit conversion</a> and <a href="/specs/units-and-currencies/" class="text-current dark:text-current-dark hover:underline">units and currencies</a> — the conversion tables, the preferences, the vocabulary.</li>
+        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><a href="/specs/transforms/" class="text-current dark:text-current-dark hover:underline">CLDR transforms</a> — transliteration over the baked rule text, with the ICU uconv gate.</li>
+        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><a href="/specs/punctuation-profile/" class="text-current dark:text-current-dark hover:underline">Punctuation profiles</a> — the authored construct grammar and role vocabulary.</li>
+        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><a href="/specs/cli/" class="text-current dark:text-current-dark hover:underline">The rhoella command line</a> — lint, validate, fmt, cldr verify, doctor.</li>
+        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><a href="/conformance/" class="text-current dark:text-current-dark hover:underline">The conformance board</a> — every count with its evidence link.</li>
+      </ul>
+      <p class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+        <a href="/start/ruby/" class="text-current dark:text-current-dark hover:underline font-semibold">Ruby quickstart (the reference) →</a>
+        <a href="/start/cli/" class="text-current dark:text-current-dark hover:underline">CLI and editor tooling →</a>
+        <a href="/data/" class="text-current dark:text-current-dark hover:underline">The data package →</a>
+      </p>
+    </section>
+  </section>
+</Layout>

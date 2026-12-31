@@ -1,0 +1,87 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import { CONFORMANCE } from '../../lib/conformance'
+
+const stack = [
+  { lang: 'Ruby', href: '/start/ruby/', note: 'The reference and the arbiter that generates the conformance vectors.' },
+  { lang: 'Rust', href: '/start/rust/', note: 'The core crate every runtime binds.' },
+  { lang: 'Node / TypeScript', href: '/start/node/', note: 'Pure TypeScript core; the native addon is distributed per platform.' },
+  { lang: 'Python', href: '/start/python/', note: 'Pure-Python engine plus the PyO3 mirror of the native routing.' },
+]
+---
+
+<Layout
+  title="Polyglot application teams — Rhoella use cases"
+  description="Render the same message identically in Rails, Node, Rust and Python: one Fluent + MessageFormat 2 semantic across four runtimes, byte-identical, with one sealed CLDR data layer."
+  ogImage="/og/use-cases.png"
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Use case · Polyglot application teams</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">The same message, <span class="text-current dark:text-current-dark">byte for byte</span>, in every service.</h1>
+    <p class="mt-5 max-w-3xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      A Rails monolith, a Node front end, a Rust worker and a Python
+      batch job all render the same catalog. With per-language libraries
+      that means four implementations of Fluent or MessageFormat 2 and a
+      slow drift between them. rhoella is one semantic — the same
+      resolution rules, the same CLDR data — implemented in all four
+      languages and held together by one conformance suite.
+    </p>
+
+    <div class="mt-10 grid gap-5 sm:grid-cols-2">
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+        <h2 class="display text-xl">What you get</h2>
+        <ul class="mt-3 space-y-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>One message format — Fluent with MessageFormat 2 beside it — in Ruby, Rust, TypeScript and Python, with the same API shape per language.</li>
+          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>{CONFORMANCE.surfaces} public surfaces and {CONFORMANCE.oracleCases.toLocaleString('en-US')} CLDR oracle cases replayed byte-identically by every leg.</li>
+          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>The official MessageFormat 2 suite at {CONFORMANCE.mf2CasesPass}/{CONFORMANCE.mf2SuiteCases} in each runtime.</li>
+          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>One sealed CLDR data package — all {CONFORMANCE.runtimes} wrappers read the same checksum-verified artifacts, so a plural or a unit renders the same everywhere.</li>
+          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>Precompiled platform gems (Ruby 3.2–4.1), a Rust crate, an npm package with a WebAssembly core, and PyO3 wheels including free-threaded builds.</li>
+        </ul>
+        <p class="mt-4 text-sm">
+          <a href="/conformance/" class="text-current dark:text-current-dark hover:underline">The conformance board →</a>
+        </p>
+      </section>
+
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+        <h2 class="display text-xl">Why it holds together</h2>
+        <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          The Ruby reference generates the vectors; the Rust core, the
+          TypeScript leg and the Python leg vendor the pinned testsuite at
+          a tag and CI re-verifies the snapshot before running anything.
+          The cross-leg surface parity matrix records every public surface
+          and the name each leg exports it under, so a surface cannot
+          quietly disappear from one runtime.
+        </p>
+        <ul class="mt-3 space-y-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><a href="/specs/fluent-engine/" class="text-current dark:text-current-dark hover:underline">The Fluent engine specification</a> — the subset, the parser, the resolution rules.</li>
+          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><a href="/specs/messageformat2/" class="text-current dark:text-current-dark hover:underline">MessageFormat 2 — the full specification</a> — the grammar, the functions, the error lists.</li>
+          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><a href="/specs/native-engine/" class="text-current dark:text-current-dark hover:underline">The native engine</a> — how the Rust core is bound and the Context architecture behind Ractor and thread safety.</li>
+        </ul>
+      </section>
+    </div>
+
+    <h2 class="display text-2xl sm:text-3xl mt-14">Start with your runtime</h2>
+    <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {stack.map((s) => (
+        <a href={s.href} class="group block rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-5 hover:border-current dark:hover:border-current-dark transition-colors">
+          <p class="display text-lg group-hover:text-current dark:group-hover:text-current-dark transition-colors">{s.lang}</p>
+          <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{s.note}</p>
+          <p class="mt-3 font-mono text-xs text-current dark:text-current-dark">Quickstart →</p>
+        </a>
+      ))}
+    </div>
+
+    <div class="mt-14 flex flex-wrap items-center gap-3">
+      <a href="/start/" class="inline-flex items-center gap-2 rounded-gauge bg-current dark:bg-current-dark px-5 py-2.5 text-sm font-semibold text-chalk dark:text-chalk-dark hover:opacity-90 transition-opacity">
+        Get started
+        <span aria-hidden="true">→</span>
+      </a>
+      <a href="/benchmarks/" class="inline-flex items-center gap-2 rounded-gauge border border-rule dark:border-rule-dark px-5 py-2.5 text-sm font-semibold hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark transition-colors">
+        Benchmarks
+      </a>
+      <a href="/use-cases/" class="inline-flex items-center gap-2 rounded-gauge border border-rule dark:border-rule-dark px-5 py-2.5 text-sm font-semibold hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark transition-colors">
+        All use cases
+      </a>
+    </div>
+  </section>
+</Layout>

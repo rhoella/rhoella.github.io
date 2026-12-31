@@ -1,0 +1,72 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import { QUICKSTART_RESOURCE, QUICKSTART_VARS, RUNTIMES } from '../../lib/quickstart'
+import { Bundle } from '../../lib/rhoella-engine'
+
+const quick = RUNTIMES.find((r) => r.id === 'ruby')!
+const bundle = new Bundle().addResource(QUICKSTART_RESOURCE)
+const hello = bundle.format('hello', QUICKSTART_VARS) ?? ''
+const welcome = bundle.format('welcome') ?? ''
+---
+
+<Layout
+  title="Ruby quickstart — Rhoella"
+  description="Get started with rhoella in Ruby: gem install rhoella, write a Fluent resource, format its messages; install rhoella-cldr for the sealed CLDR locale layer."
+  ogImage="/og/start.png"
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Get started · Ruby</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">Ruby: the reference <span class="text-current dark:text-current-dark">and the arbiter</span>.</h1>
+    <p class="mt-5 max-w-3xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      The rhoella gem is the Ruby reference — the implementation that
+      generates the conformance vectors every other leg replays. The
+      precompiled platform gems carry the Rust core through the magnus
+      extension for Ruby 3.2–4.1; without the extension the reference
+      engine runs. <code class="font-mono text-xs">RHOELLA_ENGINE=ruby</code>
+      forces the reference.
+    </p>
+
+    <div class="mt-10 grid gap-5 lg:grid-cols-2">
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+        <h2 class="display text-xl">Install</h2>
+        <pre class="mt-3 rounded-gauge bg-chalk dark:bg-chalk-dark p-4 text-xs overflow-x-auto"><code>{`gem install rhoella
+gem install rhoella-cldr   # the sealed CLDR data package (optional)`}</code></pre>
+        <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          The Ruby reference — the arbiter that generates the conformance
+          vectors. The precompiled platform gems carry the Rust core through the
+          magnus extension for Ruby 3.2–4.1; the reference engine is always the
+          fallback.
+        </p>
+      </section>
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+        <h2 class="display text-xl">Verify</h2>
+        <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          The snippet below formats <code class="font-mono text-xs">hello</code>
+          to <code class="font-mono text-xs">“{hello}”</code> and
+          <code class="font-mono text-xs">welcome</code> to
+          <code class="font-mono text-xs">“{welcome}”</code> — this page computed
+          those strings at build time with the reference engine. From a
+          checkout, <code class="font-mono text-xs">bundle exec rspec</code> runs the
+          full suite.
+        </p>
+        <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          With <code class="font-mono text-xs">rhoella-cldr</code> installed,
+          <code class="font-mono text-xs">Rhoella.plural_category(1, locale: "en")</code>
+          returns <code class="font-mono text-xs">“one”</code> from the sealed package.
+        </p>
+      </section>
+    </div>
+
+    <section class="mt-8 rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+      <h2 class="display text-xl">Format a message</h2>
+      <pre class="mt-3 rounded-gauge bg-chalk dark:bg-chalk-dark p-4 text-xs overflow-x-auto"><code>{quick.code}</code></pre>
+    </section>
+
+    <p class="mt-8 text-sm text-ink-soft dark:text-ink-soft-dark max-w-3xl">
+      Next: the <a href="/guide" class="text-current dark:text-current-dark hover:underline">seven-lesson guide</a>,
+      the <a href="/specs/fluent-engine/" class="text-current dark:text-current-dark hover:underline">Fluent engine specification</a>,
+      the <a href="/data/" class="text-current dark:text-current-dark hover:underline">data package</a>,
+      or <a href="/start/" class="text-current dark:text-current-dark hover:underline">the other paths</a>.
+    </p>
+  </section>
+</Layout>

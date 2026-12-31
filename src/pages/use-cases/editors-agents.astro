@@ -1,0 +1,78 @@
+---
+import Layout from '../../layouts/Layout.astro'
+
+const tools = [
+  {
+    name: 'rhoella-lsp',
+    kind: 'Language server · stdio JSON-RPC',
+    note: 'Diagnostics on open and change (the parser’s diagnostics with ranges narrowed to the offending id or attribute, duplicate-id warnings, opt-in cross-reference warnings, MF2 syntax and data-model errors), hover with the definition’s signature and documentation comment, definition and references across the workspace’s .ftl files, rename for message and term ids and for $variables, document symbols (the CST outline), quick-fix code actions (insert or remove the - term sigil, comment out a junk line) and whole-document formatting through rhoella fmt.',
+    href: 'https://github.com/rhoella/rhoella-rs/blob/main/docs/lsp.md',
+  },
+  {
+    name: 'rhoella + rhoella fmt',
+    kind: 'CLI · release binaries and cargo install',
+    note: 'lint, validate (references, duplicate ids, plural select keys against the CLDR categories), fmt (canonical formatting over the CST, --check, --stdin), extract (a JSON catalog: per message id, attributes, variables, references), cldr verify, cldr locales, doctor. Per-platform release archives carry rhoella and rhoella-lsp with SHA-256 checksums.',
+    href: 'https://github.com/rhoella/rhoella/blob/main/docs/cli.md',
+  },
+  {
+    name: 'tree-sitter grammars',
+    kind: 'Fluent and MessageFormat 2',
+    note: 'tree-sitter grammars for Fluent and MF2 with committed generated parsers, highlight queries, corpus tests and a CI no-drift check — the syntax layer for editor integrations beyond VS Code.',
+    href: 'https://github.com/rhoella/rhoella-rs/tree/main/editors/tree-sitter',
+  },
+  {
+    name: 'rhoella-lang',
+    kind: 'VS Code extension',
+    note: 'Fluent and MF2 languages, TextMate grammars, language configurations (brackets, auto-closing, region folding, indentation), and a language client that launches rhoella-lsp. Packaged as a VSIX attached to each rhoella-rs release; a Marketplace listing is not yet published.',
+    href: 'https://github.com/rhoella/rhoella-rs/tree/main/editors/vscode',
+  },
+]
+---
+
+<Layout
+  title="Editors, tooling and agents — Rhoella use cases"
+  description="rhoella for editors, tooling and agents: a language server for Fluent and MessageFormat 2, tree-sitter grammars, a canonical formatter, a CLI with lint, validate and extract, and a VS Code extension."
+  ogImage="/og/use-cases.png"
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Use case · Editors, tooling and agents</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">Catalog tooling an editor <span class="text-current dark:text-current-dark">or an agent can call</span>.</h1>
+    <p class="mt-5 max-w-3xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      Message catalogs are code. Editing them safely needs the same
+      machinery an editor expects — diagnostics with spans, go to
+      definition, find references, rename, formatting — served by the
+      Rust core. rhoella ships that as a language server, a CLI, a
+      canonical formatter, tree-sitter grammars and a VS Code extension.
+    </p>
+
+    <div class="mt-10 grid gap-5 sm:grid-cols-2">
+      {tools.map((t) => (
+        <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+          <p class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">{t.kind}</p>
+          <h2 class="mt-1 display text-xl font-mono">{t.name}</h2>
+          <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{t.note}</p>
+          <p class="mt-4 text-sm">
+            <a href={t.href} class="text-current dark:text-current-dark hover:underline">Documentation →</a>
+          </p>
+        </section>
+      ))}
+    </div>
+
+    <section class="mt-10 rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+      <h2 class="display text-xl">What is next</h2>
+      <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed max-w-3xl">
+        The language server covers diagnostics, navigation, rename, outline,
+        quick fixes and formatting today; completion, signature help,
+        semantic tokens and workspace symbols are tracked in the
+        <a href="https://github.com/rhoella/rhoella-rs/issues/145" class="text-current dark:text-current-dark hover:underline">LSP completeness issue</a>.
+        A Model Context Protocol server over the same core is planned
+        (<a href="https://github.com/rhoella/rhoella-rs/issues/144" class="text-current dark:text-current-dark hover:underline">rhoella-mcp</a>).
+      </p>
+      <p class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+        <a href="/start/cli/" class="text-current dark:text-current-dark hover:underline font-semibold">CLI and LSP quickstart →</a>
+        <a href="/specs/cli/" class="text-current dark:text-current-dark hover:underline">The command line specification →</a>
+        <a href="https://github.com/rhoella/rhoella-rs/releases" class="text-current dark:text-current-dark hover:underline">Release archives and the VSIX →</a>
+      </p>
+    </section>
+  </section>
+</Layout>

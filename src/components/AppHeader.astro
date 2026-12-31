@@ -1,30 +1,45 @@
 ---
 const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/'
 
+/*
+ * Customer-first navigation (2026-12-31): why → use cases → data →
+ * conformance → benchmarks → docs → playground → blog, with the
+ * Get-started CTA leading to the per-language quickstarts. The
+ * reference pages (specs, syntax, formats, MF2, guide, recipes, FAQ,
+ * versions) are grouped under Docs and reachable from the footer too.
+ */
 const links = [
-  { to: '/start', label: 'Start' },
-  { to: '/guide', label: 'Guide' },
-  { to: '/syntax', label: 'Syntax' },
-  { to: '/formats', label: 'Formats' },
+  { to: '/why', label: 'Why' },
+  { to: '/use-cases', label: 'Use cases' },
+  { to: '/data', label: 'Data' },
+  { to: '/conformance', label: 'Conformance' },
+  { to: '/benchmarks', label: 'Benchmarks' },
+  { to: '/docs', label: 'Docs' },
   { to: '/playground', label: 'Playground' },
-  { to: '/recipes', label: 'Recipes' },
-  { to: '/specs', label: 'Specs' },
-  { to: '/versions', label: 'Versions' },
-  { to: '/search', label: 'Search' },
   { to: '/blog', label: 'Blog' },
-  { to: '/about', label: 'About' },
 ]
 
-// The active link is the longest prefix match, so /syntax/spec marks
-// Syntax active and /specs/fluent-engine marks Specs active.
-const activeTo = links
+// The docs group covers the reference layer.
+const docsPrefixes = ['/docs', '/specs', '/syntax', '/formats', '/mf2', '/guide', '/recipes', '/faq', '/versions']
+
+// The active link is the longest prefix match; Docs is active anywhere
+// in the reference layer.
+const matched = links
   .filter((link) => pathname === link.to || pathname.startsWith(link.to + '/'))
-  .sort((a, b) => b.to.length - a.to.length)[0]?.to
+  .sort((a, b) => b.to.length - a.to.length)[0]
+const activeTo = matched ? matched.to : docsPrefixes.some((p) => pathname === p || pathname.startsWith(p + '/')) ? '/docs' : undefined
+const startActive = pathname === '/start' || pathname.startsWith('/start/')
+
+const mobileExtra = [
+  { to: '/start', label: 'Get started' },
+  { to: '/search', label: 'Search' },
+  { to: '/about', label: 'About' },
+]
 ---
 
 <header class="sticky top-0 z-40 bg-chalk/85 dark:bg-chalk-dark/85 backdrop-blur border-b border-rule dark:border-rule-dark">
   <div class="max-w-6xl mx-auto px-4 sm:px-6">
-    <div class="flex items-center justify-between h-16 gap-6">
+    <div class="flex items-center justify-between h-16 gap-4">
       <a href="/" class="flex items-center gap-3 shrink-0" aria-label="Rhoella home">
         <!-- The mark: a rho drawn as a current — the bowl of the letter
              flowing into the river that carries it. -->
@@ -35,13 +50,13 @@ const activeTo = links
         <span class="display text-lg tracking-tight">Rhoella</span>
       </a>
 
-      <nav class="hidden lg:flex items-center gap-1" aria-label="Main">
+      <nav class="hidden lg:flex items-center gap-0.5" aria-label="Main">
         {links.map((link) => (
           <a
             href={link.to}
             aria-current={link.to === activeTo ? 'page' : undefined}
             class:list={[
-              'block px-2.5 xl:px-3 py-1.5 rounded-gauge text-sm font-medium transition-colors font-display',
+              'block px-2 xl:px-2.5 py-1.5 rounded-gauge text-sm font-medium transition-colors font-display whitespace-nowrap',
               link.to === activeTo
                 ? 'text-current dark:text-current-dark bg-current/10 dark:bg-current-dark/10'
                 : 'text-ink-soft dark:text-ink-soft-dark hover:text-ink dark:hover:text-ink-dark hover:bg-rule/50 dark:hover:bg-rule-dark/50',
@@ -51,6 +66,28 @@ const activeTo = links
       </nav>
 
       <div class="flex items-center gap-1 shrink-0">
+        <a
+          href="/start"
+          aria-current={startActive ? 'page' : undefined}
+          class:list={[
+            'hidden sm:inline-flex items-center gap-1.5 rounded-gauge px-3.5 py-1.5 text-sm font-semibold transition-colors font-display whitespace-nowrap mr-1',
+            startActive
+              ? 'bg-current dark:bg-current-dark text-chalk dark:text-chalk-dark'
+              : 'bg-current dark:bg-current-dark text-chalk dark:text-chalk-dark hover:opacity-90',
+          ]}
+        >Get started</a>
+
+        <a
+          href="/search"
+          aria-label="Search"
+          class="shrink-0 p-2 rounded-gauge text-ink-soft dark:text-ink-soft-dark hover:text-ink dark:hover:text-ink-dark hover:bg-rule/50 dark:hover:bg-rule-dark/50 transition-colors"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="M16 16l4.5 4.5" />
+          </svg>
+        </a>
+
         <button
           id="theme-toggle"
           type="button"
@@ -86,7 +123,7 @@ const activeTo = links
 
     <div id="mobile-nav" class="hidden lg:hidden border-t border-rule dark:border-rule-dark py-3">
       <nav class="flex flex-col gap-1" aria-label="Mobile navigation">
-        {links.map((link) => (
+        {[...links, ...mobileExtra].map((link) => (
           <a
             href={link.to}
             aria-current={link.to === activeTo ? 'page' : undefined}

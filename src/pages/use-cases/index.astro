@@ -1,0 +1,87 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import { CONFORMANCE } from '../../lib/conformance'
+
+/*
+ * Use cases — who rhoella is for, and what each audience gets. The
+ * child pages carry the concrete story per audience; every claim links
+ * to its evidence (a spec, a board row, a benchmark number).
+ */
+
+const cases = [
+  {
+    slug: 'polyglot',
+    title: 'Polyglot application teams',
+    audience: 'Rails + Node + Rust + Python in one stack',
+    note: `Render the same message identically across every language runtime — one semantic, byte-identical output, the same ${CONFORMANCE.surfaces} surfaces and ${CONFORMANCE.oracleCases.toLocaleString('en-US')} CLDR oracle cases replayed in all four legs.`,
+  },
+  {
+    slug: 'browser-edge',
+    title: 'Browser and edge',
+    audience: 'The Rust core in WebAssembly',
+    note: 'Full Fluent and MessageFormat 2 in the browser, with a verified on-demand CLDR loader that fetches only the artifacts a locale needs — not the whole multi-megabyte data package.',
+  },
+  {
+    slug: 'publishing',
+    title: 'Standards and normative publishing',
+    audience: 'Metanorma and document pipelines',
+    note: 'Deterministic labels and locale vocabulary for normative documents — line breaking, segmentation, units, dates and the sealed CLDR data behind every rendered term.',
+  },
+  {
+    slug: 'editors-agents',
+    title: 'Editors, tooling and agents',
+    audience: 'Editor extensions, CLIs, catalog tooling',
+    note: 'A language server for Fluent and MessageFormat 2, tree-sitter grammars, a canonical formatter and a CLI — the tooling an editor or an agent needs to edit catalogs safely.',
+  },
+  {
+    slug: 'offline-verifiable',
+    title: 'Offline and supply-chain-sensitive',
+    audience: 'Air-gapped, regulated, reproducible builds',
+    note: 'No ICU at runtime, SHA-256 sealed data verified on every read, a subset builder for small offline bundles and verified on-demand loaders for online hosts.',
+  },
+]
+---
+
+<Layout
+  title="Use cases — Rhoella"
+  description="Where rhoella is used: polyglot application teams, browser and edge, standards and normative publishing, editors and agents, and offline or supply-chain-sensitive deployments."
+  ogImage="/og/use-cases.png"
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Use cases</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">Where rhoella <span class="text-current dark:text-current-dark">is used</span>.</h1>
+    <p class="mt-5 max-w-3xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      rhoella exists where labels have to be exact and agree everywhere:
+      the same message rendered in more than one runtime, standardized
+      vocabulary, deterministic output, or a sealed data layer with no
+      ICU behind it. Find the case that matches yours.
+    </p>
+
+    <div class="mt-10 grid gap-5 sm:grid-cols-2">
+      {cases.map((c) => (
+        <a
+          href={`/use-cases/${c.slug}/`}
+          class="group block rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6 hover:border-current dark:hover:border-current-dark transition-colors"
+        >
+          <p class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">{c.audience}</p>
+          <p class="mt-1 display text-xl group-hover:text-current dark:group-hover:text-current-dark transition-colors">{c.title}</p>
+          <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{c.note}</p>
+          <p class="mt-4 font-mono text-xs text-current dark:text-current-dark">Read the use case →</p>
+        </a>
+      ))}
+    </div>
+
+    <div class="mt-14 flex flex-wrap items-center gap-3">
+      <a href="/start/" class="inline-flex items-center gap-2 rounded-gauge bg-current dark:bg-current-dark px-5 py-2.5 text-sm font-semibold text-chalk dark:text-chalk-dark hover:opacity-90 transition-opacity">
+        Get started
+        <span aria-hidden="true">→</span>
+      </a>
+      <a href="/why/" class="inline-flex items-center gap-2 rounded-gauge border border-rule dark:border-rule-dark px-5 py-2.5 text-sm font-semibold hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark transition-colors">
+        Why rhoella
+      </a>
+      <a href="/conformance/" class="inline-flex items-center gap-2 rounded-gauge border border-rule dark:border-rule-dark px-5 py-2.5 text-sm font-semibold hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark transition-colors">
+        Conformance board
+      </a>
+    </div>
+  </section>
+</Layout>
