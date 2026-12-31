@@ -1,11 +1,11 @@
 ---
 author: "Rhoella Team"
 title: "Every surface: the CLI, fuzzing, schemas, MessageFormat 2, the CST, rhoella/wasm and the grammars"
-description: "The SOTA 2027 wave landed across the fleet — a CLI, differential fuzzing, JSON Schemas, a performance gate, MessageFormat 2, collation options and a streaming CST; then the Ruby API objects (Rhoella::Record), the WebAssembly core inside the rhoella package, and the Fluent and MessageFormat 2 grammars contributed to parsanol/grammars and semalume."
+description: "The 2027 wave landed across the fleet — a CLI, differential fuzzing, JSON Schemas, a performance gate, MessageFormat 2, collation options and a streaming CST; then the Ruby API objects (Rhoella::Record), the WebAssembly core inside the rhoella package, and the Fluent and MessageFormat 2 grammars contributed to parsanol/grammars and semalume."
 categories: ["release", "recap"]
 ---
 
-Two long days closed the SOTA 2027 backlog and finished the edges
+Two long days closed the 2027 backlog and finished the edges
 around it (December 19–20). Issues #254–#271 shipped the engine's
 remaining surfaces, #293 reshaped the Ruby API around objects, and
 #266 — after moving the WebAssembly crate to its runtime's repo — folded
