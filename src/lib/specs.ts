@@ -1,5 +1,5 @@
 /*
- * The specification suite: the metadata for the sixteen normative
+ * The specification suite: the metadata for the seventeen normative
  * contracts rendered under /specs/<slug>/ (synced from the rhoella
  * gem's docs/). Titles, word counts, the covers summary and the issue
  * that landed each contract live here; the markdown lives in
@@ -20,14 +20,14 @@ export const SPECS: SpecMeta[] = [
     file: 'native-engine.md',
     title: 'The native engine',
     words: '1,885',
-    covers: 'the magnus extension: load order and the Native.available?/active?/engine fallback, the platform gems (lib/rhoella/<major.minor>/rhoella_native.*, RUBY_CC_VERSION and the cross image built from docker/ — the official rake-compiler-dock 1.13.0 image (Ruby 4.1.0 final) plus the rb-sys Rust layer — the released-Ruby ABI-check note, the -linux-gnu / -linux-musl platform tagging, the built-gem assertion, the platform smoke gate on a runner that executes every gem, the pinned Rust toolchain and Rhoella::Native.build_info), the stable-API compiled fallback, the data-directory seeding seam, the Context architecture (Rhoella::Data shares the read-only artifacts by identity; Rhoella::Context owns the per-Ractor state; the no-setup worker contract, the eager-loaded worker constants (Ruby < 3.4), the main-only configuration guard, the explicit context: seam and the fresh-process 151-probe Ractor conformance spec) and the Ractor contract.',
+    covers: 'the magnus extension: load order and the Native.available?/active?/engine fallback, the platform gems (lib/rhoella/<major.minor>/rhoella_native.*, RUBY_CC_VERSION and the cross image built from docker/ — the official rake-compiler-dock 1.13.0 image (Ruby 4.1.0 final) plus the rb-sys Rust layer — the released-Ruby ABI-check note, the -linux-gnu / -linux-musl platform tagging, the built-gem assertion, the platform smoke gate on a runner that executes every gem, the pinned Rust toolchain and Rhoella::Native.build_info), the stable-API compiled fallback, the data-directory seeding seam, the Context architecture (Rhoella::Data shares the read-only artifacts by identity; Rhoella::Context owns the per-Ractor state; the no-setup worker contract, the eager-loaded worker constants (Ruby < 3.4), the main-only configuration guard, the explicit context: seam and the fresh-process 153-probe Ractor conformance spec) and the Ractor contract.',
     issue: null,
   },
   {
     slug: 'cli',
     file: 'cli.md',
     title: 'The rhoella command line',
-    words: '887',
+    words: '1,103',
     covers: 'the rhoella executable (gem and standalone Rust binary): lint, validate (--locale, --cldr), cldr verify and cldr locales, doctor, fmt (--check, --stdin), extract, migrate icu-mf1 (ICU MessageFormat 1 → MF2/Fluent with the loss report); exit codes; package resolution.',
     issue: 'rhoella#267',
   },
@@ -70,6 +70,14 @@ export const SPECS: SpecMeta[] = [
     words: '2,601',
     covers: 'Rhoella::Migrate.icu_mf1 and the rhoella migrate icu-mf1 CLI: the ICU MessageFormat 1 grammar supported (argument types number/date/time/plural/selectordinal/select/spellout/ordinal, styles and ::skeletons, offset:N, =N exact arms, # rebinding, ICU apostrophe quoting), the MF2 mapping (.input/.local/.match, offset → :offset subtract, selectordinal → select=ordinal, multi-selector matches) and the FTL mapping, the loss categories (severity, category, message), the 59-case corpus cross-checked against FormatJS intl-messageformat, and the limits.',
     issue: 'rhoella#465',
+  },
+  {
+    slug: 'xliff',
+    file: 'xliff.md',
+    title: 'XLIFF 2.2 round-trip',
+    words: '2,176',
+    covers: 'Rhoella::Xliff.export / .import and the rhoella xliff CLI: XLIFF 2.2 Core + the Plural, Gender, and Select module pgs:1.0 (OASIS CS01), the document shape (units per message value/attribute/term, notes from # comments, placeables, rh:format), the Fluent/MF2 select → pgs:switch/pgs:case mapping with exact-or-opaque losses, the strict pure-Ruby XML reader, the 26-case corpus, the vendored-corpus round-trip sweep, and the supported subset and limits.',
+    issue: 'rhoella#464',
   },
   {
     slug: 'number-format',
