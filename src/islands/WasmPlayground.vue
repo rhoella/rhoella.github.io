@@ -5,7 +5,9 @@ import { BENCH_PRESETS } from '../lib/bench-presets'
 import type { BenchPreset } from '../lib/bench-presets'
 import { MF2_PRESETS } from '../lib/mf2-presets'
 import type { Mf2Preset } from '../lib/mf2-presets'
-import { demoCldrFiles } from '../lib/cldr-demo'
+import { WasmCldrLoader } from 'rhoella/wasm-cldr'
+import type { WasmCldrModule } from '../lib/wasm-cldr-module'
+import WasmCldrBench from './WasmCldrBench.vue'
 import { FALLBACK_RE } from '../lib/highlight'
 import { downloadText } from '../lib/editor'
 import { declaredEntries as scanDeclaredEntries } from '../lib/ftl-diagnostics'
@@ -13,13 +15,17 @@ import { clearDraft, readDraft, readHashState, setHashState, writeDraft } from '
 
 /*
  * The wasm bench: the compiled Rust core (rhoella/wasm, rhoella/rhoella#266)
- * running in the page — Fluent bundles through WasmBundle and MessageFormat 2
- * (the full specification) through mf2_format. The module is loaded lazily on
- * mount; the source is the same engine the native bindings call. The sealed
- * CLDR demo subset is attached through set_cldr_manifest / add_cldr_artifact,
- * so numeric plural selects and MF2 :number format against the same data the
- * pure benches use. The message inventory — ids and attribute names — is the
- * bundle's own (WasmBundle.message_ids() / message_attributes()).
+ * running in the page — Fluent bundles through WasmBundle, MessageFormat 2
+ * (the full specification) through mf2_format and the CLDR locale surface
+ * (rhoella/rhoella-ts#109) through the CLDR exports (WasmCldrBench). The
+ * module is loaded lazily on mount; the source is the same engine the native
+ * bindings call. The sealed CLDR demo subset is fetched, WebCrypto-verified
+ * and registered by the rhoella/wasm-cldr loader (WasmCldrLoader — only the
+ * artifacts the demo locales need; a checksum mismatch throws CldrSealError
+ * before anything reaches the wasm seam), so numeric plural selects, MF2
+ * :number and the CLDR exports read the same data the pure benches use. The
+ * message inventory — ids and attribute names — is the bundle's own
+ * (WasmBundle.message_ids() / message_attributes()).
  */
 
 interface WasmBundle {
@@ -32,15 +38,13 @@ interface WasmBundle {
   free(): void
 }
 
-interface WasmModule {
+interface WasmModule extends WasmCldrModule {
   default: () => Promise<unknown>
   WasmBundle: new (locale?: string | null) => WasmBundle
   mf2_format(source: string, params?: Record<string, string> | null, locale?: string | null): string
-  set_cldr_manifest(manifest: string): void
-  add_cldr_artifact(path: string, text: string): void
 }
 
-type Format = 'fluent' | 'mf2'
+type Format = 'fluent' | 'mf2' | 'cldr'
 
 const DEFAULT_FLUENT = [
   'hello = Hello, { $name }!',
@@ -49,6 +53,11 @@ const DEFAULT_FLUENT = [
 ].join('\n') + '\n'
 const DEFAULT_MF2 = '.local $name = {|world|} {{Hello, {$name}!}}'
 const DEFAULT_VARS = '{ "name": "world" }'
+
+// The CLDR demo subset the site serves from /cldr/ carries these locales
+// (built by rhoella-ts scripts/build-cldr-subset.mjs): the loader fetches
+// the root singletons plus each locale's family artifacts, verified.
+const DEMO_CLDR_LOCALES = ['en-US', 'en', 'de', 'fr', 'ja']
 
 const wasm = ref<WasmModule | null>(null)
 const loading = ref(true)
@@ -61,13 +70,8 @@ onMounted(async () => {
     const mod = (await import('rhoella/wasm')) as unknown as WasmModule
     await mod.default()
     try {
-      const files = await demoCldrFiles()
-      const manifest = files.get('manifest.json')
-      if (manifest === undefined) throw new Error('the demo subset carries no manifest.json')
-      mod.set_cldr_manifest(manifest)
-      for (const [path, text] of files) {
-        if (path !== 'manifest.json') mod.add_cldr_artifact(path, text)
-      }
+      const loader = await WasmCldrLoader.create({ wasm: mod, baseUrl: '/cldr/' })
+      await loader.load(DEMO_CLDR_LOCALES)
       cldrAttached.value = true
     } catch (e) {
       cldrError.value = e instanceof Error ? e.message : String(e)
@@ -322,7 +326,7 @@ function applyState(raw: unknown): boolean {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false
   const s = raw as Record<string, unknown>
   if (typeof s.fluentSource !== 'string' || typeof s.mf2Source !== 'string' || typeof s.varsText !== 'string') return false
-  format.value = s.format === 'mf2' ? 'mf2' : 'fluent'
+  format.value = s.format === 'mf2' ? 'mf2' : s.format === 'cldr' ? 'cldr' : 'fluent'
   locale.value = typeof s.locale === 'string' && s.locale !== '' ? s.locale : 'en-US'
   varsText.value = s.varsText
   fluentSource.value = s.fluentSource
@@ -391,6 +395,7 @@ async function copyLink(): Promise<void> {
 }
 
 const outputText = computed(() => {
+  if (format.value === 'cldr') return ''
   if (format.value === 'fluent') {
     const p = fluentState.value.probe
     if (p.error) return p.error
@@ -468,10 +473,25 @@ function newBlank(): void {
           : 'border-rule dark:border-rule-dark text-ink-soft dark:text-ink-soft-dark hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark'"
         @click="format = 'mf2'"
       >MessageFormat 2 (MF2)</button>
+      <button
+        type="button"
+        role="tab"
+        :aria-selected="format === 'cldr'"
+        data-testid="tab-cldr"
+        class="px-3 py-1.5 rounded-gauge border font-mono text-xs transition-colors"
+        :class="format === 'cldr'
+          ? 'border-current dark:border-current-dark text-current dark:text-current-dark bg-current/10 dark:bg-current-dark/10'
+          : 'border-rule dark:border-rule-dark text-ink-soft dark:text-ink-soft-dark hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark'"
+        @click="format = 'cldr'"
+      >CLDR (wasm)</button>
     </div>
 
     <p v-if="loading" class="mt-4 text-sm text-graphite dark:text-graphite-dark">Loading the wasm engine…</p>
     <p v-else-if="loadError" class="mt-4 text-sm tok-sandbar">The wasm engine failed to load: {{ loadError }}</p>
+
+    <div v-else-if="format === 'cldr'" class="mt-4">
+      <WasmCldrBench :wasm="wasm" :ready="cldrAttached" :error="cldrError" />
+    </div>
 
     <div v-else class="mt-4">
       <!-- Presets + the craft toolbar -->
@@ -568,10 +588,12 @@ function newBlank(): void {
           <p v-if="varsParse.error" class="text-xs tok-sandbar">The arguments are not usable: {{ varsParse.error }}</p>
           <p class="text-xs text-graphite dark:text-graphite-dark leading-relaxed" data-testid="wasm-cldr-status">
             <template v-if="cldrAttached">
-              The sealed CLDR demo subset is attached to the wasm engine
-              (<code>set_cldr_manifest</code> + <code>add_cldr_artifact</code>, checksum-verified
-              against the manifest seal) — numeric plural selects and MF2 <code>:number</code> format
-              against the data.
+              The sealed CLDR demo subset is attached to the wasm engine — the
+              <code>rhoella/wasm-cldr</code> loader fetched each artifact the demo locales need,
+              verified its SHA-256 against the manifest seal with WebCrypto and registered it
+              (<code>set_cldr_manifest</code> + <code>add_cldr_artifact</code>) — numeric plural
+              selects and MF2 <code>:number</code> format against the data; the CLDR tab runs the
+              wasm CLDR exports over it.
             </template>
             <template v-else-if="cldrError">
               <span class="tok-sandbar">The CLDR demo subset failed to attach: {{ cldrError }}</span>

@@ -1,0 +1,197 @@
+---
+import Layout from '../layouts/Layout.astro'
+
+/*
+ * The WebAssembly core and its CLDR locale surface (rhoella/rhoella-ts#109):
+ * what rhoella/wasm exports, the verified browser loader rhoella/wasm-cldr,
+ * the subset builder and the parity contract with the pure-TS reader.
+ */
+
+const example = `import init, * as wasm from "rhoella/wasm";
+import { WasmCldrLoader } from "rhoella/wasm-cldr";
+
+await init();                                   // fetch the wasm core
+const loader = await WasmCldrLoader.create({ wasm, baseUrl: "/cldr/" });
+await loader.load(["en-US", "ja"]);             // root singletons + each locale's families
+
+wasm.plural_category("1", "en-US");             // "one"
+wasm.list(["ISO", "IEC", "ITU"], "en-US");      // "ISO, IEC, and ITU"
+wasm.display_name("de", "ja");                  // "ドイツ語"
+wasm.date_pattern("ja", "date", "long");        // "y年M月d日"
+wasm.number_format("ja").grouping;              // { primary: 3, secondary: null }
+wasm.currency_symbol("JPY", "en-US");           // "¥"`
+
+const subset = `node scripts/build-cldr-subset.mjs --source <sealed-package-dir> --out <dir> \\
+  --locales en,de,fr,ja,en-US \\
+  --families display-names,units,currencies,date-formats,date-fields,date-intervals,calendars,rbnf \\
+  --roots plural-rules.json,plural-ranges.json,list-patterns.json,number-symbols.json,week-data.json,locale-aliases.json,likely-subtags.json,language-matching.json,layout.json`
+
+const groups: Array<{ title: string; exports: string }> = [
+  { title: 'Plural', exports: 'plural_category · plural_rules · plural_range' },
+  { title: 'List', exports: 'list · list_patterns' },
+  { title: 'Display names', exports: 'display_name · code_pattern · locale_display_pattern · subdivision_names · subdivision_name' },
+  { title: 'Number', exports: 'number_symbols · number_format · number_patterns · number_symbols_for · compact_decimal_formats · compact_decimal_pattern · currency_spacing · numbering_system · numbering_systems · default_numbering_system · other_numbering_systems' },
+  { title: 'Dates', exports: 'date_pattern · date_skeleton · date_interval_patterns · date_interval_pattern · interval_format_fallback · date_field_name · relative_date · relative_time_pattern · day_period_rules · day_period · calendar_symbols · calendar_symbols_in · calendar_preference · time_data · week_data · delimiters' },
+  { title: 'Time zones', exports: 'time_zone_name · time_zone_exemplar_city · metazone_name · time_zone_formats · time_zone_metazone' },
+  { title: 'Units', exports: 'unit_name · unit_pattern · unit_compound_pattern · unit_sequence · duration_pattern · coordinate_unit_name · coordinate_unit_pattern · unit_preferences · unit_preference · unit_gender · unit_grammatical_pattern' },
+  { title: 'Currency', exports: 'currency_name · currency_symbol · currency_pattern · currency_fraction' },
+  { title: 'Collation', exports: 'collation_compare · collation_sort_key · collation_search · collation_parent' },
+  { title: 'Locale', exports: 'canonical_locale · parent_locale · maximize_locale · minimize_locale · language_matching · language_match_distance · locale_layout · measurement_data · locale_keywords' },
+  { title: 'RBNF', exports: 'rbnf · rbnf_rulesets · spellout · ordinal · spellout_decimal · ordinal_decimal' },
+  { title: 'Supplemental', exports: 'territory_containment · territory_contains · territory_containers · windows_zone · windows_zones · windows_zone_name · subdivision_contains · subdivision_container · subdivision_containment · character_fallback · character_fallbacks · grammatical_data · grammatical_features · grammatical_derivations · person_list_gender · emoji_annotation · emoji_annotations · emoji_derived_annotation · emoji_derived_annotations · bcp47_keywords · bcp47_keyword · subdivision_alias · zone_alias · person_names · person_name_order · person_name_pattern · segmentations · sentence_suppressions · context_transforms · context_transform · character_labels · character_label · character_label_pattern · typographic_names · typographic_name · exemplar_characters · rg_scope' },
+  { title: 'Package', exports: 'release · locales · verify' },
+]
+
+const families = [
+  'plural', 'plural-range', 'list', 'number', 'number-patterns', 'numbering-systems',
+  'compact-decimals', 'currency-supplemental', 'week', 'locale', 'language-matching',
+  'layout', 'measurement', 'day-period', 'unit-preferences', 'calendar-preferences',
+  'time-data', 'time-zone-metazones', 'subdivision-names', 'subdivision-containment',
+  'territory-containment', 'windows-zones', 'character-fallbacks', 'grammatical',
+  'bcp47', 'extensions', 'display-names', 'units', 'currencies', 'date-formats',
+  'date-fields', 'date-intervals', 'calendars', 'delimiters', 'rbnf', 'time-zones',
+  'person-names', 'annotations', 'annotations-derived', 'collation',
+]
+---
+
+<Layout
+  title="WebAssembly — rhoella/wasm and the CLDR locale surface — Rhoella"
+  description="The rhoella Rust core compiled to WebAssembly: Fluent bundles, MessageFormat 2 and the CLDR locale surface over a sealed package, with the verified browser loader rhoella/wasm-cldr and the subset builder."
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">WebAssembly</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">The Rust core, <span class="text-current dark:text-current-dark">in the browser</span>.</h1>
+    <p class="mt-5 max-w-3xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      <code>rhoella/wasm</code> is the same Rust core the native bindings call, compiled to
+      WebAssembly with wasm-bindgen and shipped inside the <code>rhoella</code> npm package.
+      It carries Fluent bundles (<code>WasmBundle</code>), the full MessageFormat 2
+      specification (<code>mf2_format</code>), the CLDR data seam
+      (<code>set_cldr_manifest</code> / <code>add_cldr_artifact</code>) and — since
+      0.3.76, <a href="https://github.com/rhoella/rhoella-ts/issues/109" class="text-current dark:text-current-dark hover:underline">rhoella-ts#109</a> —
+      the CLDR locale surface over that package: 116 exports calling the same
+      <code>rhoella::cldr_data</code> functions the native and pure-TS lanes carry.
+      <code>rhoella/wasm-cldr</code> is the verified browser loader beside it.
+    </p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a href="/playground#wasm" class="px-4 py-2 rounded-gauge border border-current text-current dark:border-current-dark dark:text-current-dark font-display text-sm hover:bg-current/10 dark:hover:bg-current-dark/10 transition-colors">Open the wasm playground</a>
+      <a href="https://github.com/rhoella/rhoella-ts/blob/main/crates/wasm/README.md" class="px-4 py-2 rounded-gauge border border-rule text-ink-soft dark:border-rule-dark dark:text-ink-soft-dark font-display text-sm hover:border-current dark:hover:border-current-dark transition-colors">The wasm API reference</a>
+    </div>
+
+    <section class="mt-14 max-w-4xl">
+      <h2 class="display text-2xl waterline inline-block">One package, three engines</h2>
+      <div class="mt-4 space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+        <p>
+          The wasm module has no filesystem: the sealed CLDR package arrives as text.
+          <code>set_cldr_manifest(manifestText)</code> attaches the manifest and
+          <code>add_cldr_artifact(path, text)</code> registers each artifact's JSON by its
+          manifest path — the core checksum-verifies every read against the manifest seal, so a
+          missing artifact is a <code>CldrError</code> and a tampered one a checksum mismatch.
+          Over that package the CLDR exports run: plural categories and rules, lists, display
+          names, the number config, date patterns and intervals, units, currencies, collation,
+          RBNF, and the supplemental families. Object results are plain JS objects
+          (<code>null</code> for a miss), errors are thrown strings in the core's Display form
+          (<code>"CldrError: …"</code>), and optional arguments default to the TypeScript lane's
+          defaults. The wasm leg reads the JSON artifacts — the full package's baked binaries
+          (<code>collation/root.bin</code>, <code>units/en.bin</code>, …) are not consumed.
+        </p>
+        <pre class="mt-4 rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-4 overflow-x-auto text-sm"><code>{example}</code></pre>
+      </div>
+    </section>
+
+    <section class="mt-14 max-w-4xl">
+      <h2 class="display text-2xl waterline inline-block">The verified loader — <code class="text-2xl">rhoella/wasm-cldr</code></h2>
+      <div class="mt-4 space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+        <p>
+          <code>{"WasmCldrLoader.create({ wasm, baseUrl })"}</code> fetches
+          <code>manifest.json</code> (or takes a manifest text / object) and attaches it with
+          <code>set_cldr_manifest</code>. <code>load(locales, families)</code> then fetches ONLY
+          the artifacts those locales and families read: the root singletons a family names
+          (<code>plural-rules.json</code>, <code>list-patterns.json</code>,
+          <code>number-symbols.json</code>, …) and each locale's own artifact per family
+          directory (<code>units/ja.json</code>, <code>display-names/ja.json</code>, …),
+          resolved through the same subtag ladder the core uses (exact key first, then subtags
+          stripped from the right). No 87 MiB download: a locale subset is a handful of files.
+        </p>
+        <p>
+          Every artifact is verified with WebCrypto — its SHA-256 and byte length against the
+          manifest seal — BEFORE it reaches <code>add_cldr_artifact</code>. A mismatch throws
+          <code>CldrSealError</code> and nothing from that artifact is registered; a missing
+          artifact is an HTTP failure raised the same way. Loading is lazy per locale:
+          <code>loadLocale("ja", ["units"])</code> fetches <code>units/ja.json</code> alone, and
+          <code>addArtifact(path)</code> loads one named artifact. <code>verify: false</code>
+          skips the loader's check only — the core still seal-checks every read — and the
+          loader accepts an injected <code>fetch</code> and <code>subtle</code>.
+        </p>
+        <p>
+          The families (<code>CLDR_FAMILIES</code>; <code>load()</code>'s default is the locale
+          demo set):
+        </p>
+        <p class="font-mono text-xs leading-relaxed text-graphite dark:text-graphite-dark">
+          {families.join(' · ')}
+        </p>
+      </div>
+    </section>
+
+    <section class="mt-14 max-w-4xl">
+      <h2 class="display text-2xl waterline inline-block">The subset builder</h2>
+      <div class="mt-4 space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+        <p>
+          <code>scripts/build-cldr-subset.mjs</code> (in rhoella-ts) builds a small sealed
+          subset from a full sealed package: the selected root artifacts and the per-locale
+          family artifacts, byte for byte, with a manifest that lists only the included
+          artifacts and their seals and carries no baked binaries. Every artifact is verified
+          against the source manifest before it is copied; <code>--check</code> compares a
+          committed subset directory with what would be built.
+        </p>
+        <pre class="mt-4 rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-4 overflow-x-auto text-sm"><code>{subset}</code></pre>
+        <p>
+          This site's playground serves exactly such a subset from <code>/cldr/</code> and the
+          wasm bench loads it through <code>WasmCldrLoader</code>.
+        </p>
+      </div>
+    </section>
+
+    <section class="mt-14 max-w-4xl">
+      <h2 class="display text-2xl waterline inline-block">Parity with the pure-TS reader</h2>
+      <div class="mt-4 space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+        <p>
+          The pure TypeScript reader stays the no-wasm fallback. Over the same sealed subset
+          the wasm exports and the pure reader must return identical values: the
+          <code>test_wasm_cldr.ts</code> oracle test loads a subset through the loader (seal
+          verification and laziness included) and replays the repositories' oracle corpora —
+          plural categories and ranges, list styles, display names, subdivisions, number
+          configs, date intervals, day periods, calendars, time zones, units, currencies,
+          collation goldens and runtime options, locale aliases, likely subtags, parent
+          locales, language matching, measurement, week data, territory and subdivision
+          containment, character fallbacks, grammatical features, emoji annotations, BCP 47,
+          person names, cldr-misc and extension families, RBNF — through both lanes, comparing
+          values and error texts. The CI wasm job builds the node target and runs it; the node
+          and web-target smokes (<code>crates/wasm/test.cjs</code>,
+          <code>test-web.cjs</code>) touch the CLDR exports directly.
+        </p>
+        <p>
+          The punctuation profiles are not exported from wasm — their 124 KB of embedded profile
+          data is not worth the binary size; they stay on the native and pure-TS lanes.
+        </p>
+      </div>
+    </section>
+
+    <section class="mt-14 max-w-6xl">
+      <h2 class="display text-2xl waterline inline-block">The CLDR exports</h2>
+      <div class="mt-4 grid gap-4 md:grid-cols-2">
+        {groups.map((group) => (
+          <div class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-4">
+            <h3 class="font-display text-current dark:text-current-dark">{group.title}</h3>
+            <p class="mt-1 font-mono text-xs leading-relaxed text-ink-soft dark:text-ink-soft-dark break-words">{group.exports}</p>
+          </div>
+        ))}
+      </div>
+      <p class="mt-6 max-w-4xl text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+        Exact signatures, defaults and the argument order are in the
+        <a href="https://github.com/rhoella/rhoella-ts/blob/main/crates/wasm/README.md" class="text-current dark:text-current-dark hover:underline">wasm API reference</a>
+        and the generated <code>dist/wasm/rhoella_wasm.d.ts</code>. Each export names the
+        canonical surface id of the cross-leg parity matrix (rhoella/rhoella-rs#127).
+      </p>
+    </section>
+  </section>
+</Layout>
