@@ -1,22 +1,24 @@
 ---
 import Layout from '../layouts/Layout.astro'
-import { BENCHMARKS } from '../lib/benchmarks'
+import { BENCHMARKS, FOURWAY } from '../lib/benchmarks'
 ---
 
 <Layout
   title="Benchmarks — Rhoella"
-  description="Head-to-head benchmarks of the rhoella Rust core against fluent-rs, the reference Fluent implementation: parse into a bundle, format variables, plurals and terms, and cold start — the measured numbers, the method and the command to reproduce them."
+  description="Head-to-head benchmarks of the rhoella Rust core against fluent-rs, the reference Fluent implementation, plus the four-way board against ICU4X, fluent.js and intl-messageformat: parse into a bundle, format variables, plurals and terms, and cold start — the measured numbers, the method and the command to reproduce them."
   ogImage="/og/compare.png"
 >
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Benchmarks</p>
     <h1 class="display-tight text-4xl sm:text-5xl mt-3">Measured, <span class="text-current dark:text-current-dark">not claimed</span>.</h1>
     <p class="mt-5 max-w-3xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
-      The same Fluent sources through the rhoella core and through
+      The same Fluent sources through the rhoella core, through
       <a href="https://github.com/projectfluent/fluent-rs" class="text-current dark:text-current-dark hover:underline">fluent-rs</a>,
-      the reference implementation — the numbers below are what the harness
-      printed, including the rows where rhoella loses. The harness is in the
-      repository and the command is on this page.
+      the reference implementation, and through the other engines in the space —
+      the numbers below are what the harnesses printed, including the rows
+      where another engine is faster. The harnesses are in the repository and
+      the commands are on this page; the conformance evidence is on the
+      <a href="/board" class="text-current dark:text-current-dark hover:underline">conformance board</a>.
     </p>
 
     <div class="mt-12 grid gap-5 lg:grid-cols-3">
@@ -45,17 +47,17 @@ import { BENCHMARKS } from '../lib/benchmarks'
           </tbody>
         </table>
         <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
-          Median estimates; lower is better. Rhoella resolves the plural
-          select about 1.7× faster than fluent-rs — the CLDR rules compile
-          once into a condition tree in the context layer
+          Median estimates; lower is better. Rhoella is ahead on every row:
+          the plural select resolves about 1.7× faster — the CLDR rules
+          compile once into a condition tree in the context layer
           (<a href="https://github.com/rhoella/rhoella-rs/issues/101" class="text-current dark:text-current-dark hover:underline">rhoella-rs#101</a>) —
-          and the term references and the 200-message parse are faster too.
-          Plain variables are within about a fifth of fluent-rs; the two rows
-          where fluent-rs leads are the small-file parse and the cold start:
-          rhoella's spans index into an owned copy of the source, and the
-          first format on a fresh bundle scans the spans and materializes
-          only the reference closure it touches
-          (<a href="https://github.com/rhoella/rhoella-rs/issues/103" class="text-current dark:text-current-dark hover:underline">rhoella-rs#103</a>).
+          the 200-message parse 1.4× faster, and the small-file parse,
+          variables, terms and cold start all lead too (rhoella-rs#124).
+          The bench gate also enforces the cross-engine bar with a paired,
+          interleaved measurement on thread CPU time
+          (<code class="font-mono text-xs">examples/paired.rs</code>); the full
+          methodology is in
+          <a href="https://github.com/rhoella/rhoella-rs/blob/main/docs/benchmarks.md" class="text-current dark:text-current-dark hover:underline">docs/benchmarks.md</a>.
         </p>
       </section>
 
@@ -63,9 +65,10 @@ import { BENCHMARKS } from '../lib/benchmarks'
         <h2 class="display text-xl">Method</h2>
         <ul class="mt-3 space-y-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
           <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>Message-level API on both sides: <code class="font-mono text-xs">rhoella::Bundle</code> and <code class="font-mono text-xs">FluentBundle</code>, en-US, isolation marks off, the same arguments.</li>
-          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>The harness refuses to measure unless both engines produce identical strings for every message of the corpus.</li>
+          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>The harness refuses to measure unless every engine produces identical strings for every message of the corpus.</li>
           <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>Corpus: the bench message file (variables, a plural select, an attribute and a term) and the same shape at 200 messages (15.9 KB); the plural select reads the repository’s sealed CLDR fixture.</li>
           <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>criterion defaults (100 samples × 5 s after a 3 s warm-up), the bench gate’s run; {BENCHMARKS.host}, rustc {BENCHMARKS.rustc}. The cold-start breakdown bench is <code class="font-mono text-xs">benches/cold.rs</code>.</li>
+          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>Cross-engine gate: paired, interleaved batches in one process on thread CPU time (fastest of 15 batches; a row beyond its tie band is re-measured with 3× batches); 1.02× on the nanosecond rows, 1.05× on the two microsecond rows.</li>
         </ul>
         <p class="mt-4 font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">Reproduce</p>
         <pre class="mt-2 rounded-gauge bg-chalk dark:bg-chalk-dark p-3 text-xs overflow-x-auto"><code>{BENCHMARKS.command}</code></pre>
@@ -76,9 +79,55 @@ import { BENCHMARKS } from '../lib/benchmarks'
       </section>
     </div>
 
+    <section class="mt-14 rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+      <h2 class="display text-xl">Four-way board — rhoella, fluent-rs, ICU4X, fluent.js, intl-messageformat</h2>
+      <p class="mt-1 font-mono text-xs text-graphite dark:text-graphite-dark">{FOURWAY.engines} · {FOURWAY.measured}</p>
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">
+              <th class="py-2 pr-4 font-medium">bench</th>
+              <th class="py-2 pr-4 font-medium text-current dark:text-current-dark">rhoella</th>
+              <th class="py-2 pr-4 font-medium">fluent-rs</th>
+              <th class="py-2 pr-4 font-medium">ICU4X</th>
+              <th class="py-2 pr-4 font-medium">fluent.js</th>
+              <th class="py-2 font-medium">intl-messageformat</th>
+            </tr>
+          </thead>
+          <tbody class="text-ink-soft dark:text-ink-soft-dark">
+            {FOURWAY.rows.map((row) => (
+              <tr class="border-t border-rule dark:border-rule-dark">
+                <td class="py-2 pr-4 leading-relaxed">{row.label}</td>
+                <td class="py-2 pr-4 font-mono text-ink dark:text-ink-dark whitespace-nowrap">{row.rhoella}</td>
+                <td class="py-2 pr-4 font-mono whitespace-nowrap">{row.fluent || '—'}</td>
+                <td class="py-2 pr-4 font-mono whitespace-nowrap">{row.icu4x || '—'}</td>
+                <td class="py-2 pr-4 font-mono whitespace-nowrap">{row.fluentjs || '—'}</td>
+                <td class="py-2 font-mono whitespace-nowrap">{row.intlMessageformat || '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed max-w-3xl">
+        Same sources, identical-output precheck before any number is
+        recorded; the JS engines run on Node 22 in the same CI job, the Rust
+        engines compiled optimised. The ICU4X rows compare matched CLDR
+        primitives (the ICU4X column is ICU4X 2.4’s time; ICU4X 2.4 carries
+        no message formatter and has no Fluent equivalent). rhoella wins the
+        Fluent rows; on the single CLDR-primitive rows ICU4X’s purpose-built
+        formatters are much faster — the honest picture. Reproduce with{' '}
+        <code class="font-mono text-xs">{FOURWAY.command}</code> from
+        rhoella-rs; the harness is <a href={FOURWAY.harness} class="text-current dark:text-current-dark hover:underline">benches/fourway</a>.
+        The ICU4X differential results are on the <a href="/board" class="text-current dark:text-current-dark hover:underline">conformance board</a>.
+      </p>
+    </section>
+
     <div class="mt-16 flex flex-wrap items-center gap-3">
       <a href="/compare" class="inline-flex items-center gap-2 rounded-gauge border border-rule dark:border-rule-dark px-5 py-2.5 text-sm font-semibold hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark transition-colors">
         How rhoella compares
+      </a>
+      <a href="/board" class="inline-flex items-center gap-2 rounded-gauge border border-rule dark:border-rule-dark px-5 py-2.5 text-sm font-semibold hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark transition-colors">
+        Conformance board
       </a>
       <a href="/specs/native-engine/" class="inline-flex items-center gap-2 rounded-gauge border border-rule dark:border-rule-dark px-5 py-2.5 text-sm font-semibold hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark transition-colors">
         The native engine specification

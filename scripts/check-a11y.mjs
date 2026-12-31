@@ -31,6 +31,7 @@ const PAGES = [
   { path: '/search/', ready: '[data-testid="site-search-input"]' },
   { path: '/faq/', ready: 'main' },
   { path: '/compare/', ready: 'main' },
+  { path: '/board/', ready: 'main' },
   { path: '/attribution/', ready: 'main' },
   { path: '/about/', ready: 'main' },
   { path: '/blog/', ready: 'main' },

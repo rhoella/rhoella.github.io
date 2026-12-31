@@ -1,0 +1,86 @@
+---
+import Layout from '../layouts/Layout.astro'
+import { BOARD_SECTIONS } from '../lib/board'
+import { CONFORMANCE } from '../lib/conformance'
+---
+
+<Layout
+  title="Conformance board — Rhoella"
+  description="The conformance and differential evidence behind rhoella: the official MessageFormat 2 suite (462/462 in all four runtimes), the fluent-rs behaviour suite, the CLDR family oracles, the ICU differential gates and the ICU4X comparison harness — every count with its evidence link."
+  ogImage="/og/compare.png"
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Conformance board</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">Evidence, <span class="text-current dark:text-current-dark">row by row</span>.</h1>
+    <p class="mt-5 max-w-3xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      Every number here names the tool or artifact it can be checked
+      against. Where an outside implementation disagrees with rhoella,
+      the difference is either fixed or recorded as a ruling — an
+      undocumented difference fails the gate.
+    </p>
+
+    <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-5">
+        <p class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">MF2 official suite</p>
+        <p class="mt-2 display text-2xl">{CONFORMANCE.mf2CasesPass} / {CONFORMANCE.mf2SuiteCases}</p>
+        <p class="mt-1 text-xs text-ink-soft dark:text-ink-soft-dark">in each of the four runtimes</p>
+      </div>
+      <div class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-5">
+        <p class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">fluent-rs behaviour</p>
+        <p class="mt-2 display text-2xl">{CONFORMANCE.behaviorAsserts} pass</p>
+        <p class="mt-1 text-xs text-ink-soft dark:text-ink-soft-dark">{CONFORMANCE.behaviorSkipped} skipped, documented</p>
+      </div>
+      <div class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-5">
+        <p class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">CLDR family oracles</p>
+        <p class="mt-2 display text-2xl">{CONFORMANCE.oracleCases.toLocaleString('en-US')}</p>
+        <p class="mt-1 text-xs text-ink-soft dark:text-ink-soft-dark">{CONFORMANCE.oracleFamilies} families · four legs byte-identical</p>
+      </div>
+      <div class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-5">
+        <p class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">ICU4X harness</p>
+        <p class="mt-2 display text-2xl">78,205</p>
+        <p class="mt-1 text-xs text-ink-soft dark:text-ink-soft-dark">cases · 655 ruled · 0 undocumented</p>
+      </div>
+    </div>
+
+    {BOARD_SECTIONS.map((section) => (
+      <section class="mt-14">
+        <h2 class="display text-2xl">{section.title}</h2>
+        <p class="mt-2 max-w-3xl text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">{section.intro}</p>
+        <div class="mt-5 overflow-x-auto rounded-gauge border border-rule dark:border-rule-dark">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-left font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark bg-paper dark:bg-paper-dark">
+                <th class="py-2 px-4 font-medium">measure</th>
+                <th class="py-2 px-4 font-medium">result</th>
+                <th class="py-2 px-4 font-medium">evidence</th>
+              </tr>
+            </thead>
+            <tbody class="text-ink-soft dark:text-ink-soft-dark">
+              {section.rows.map((row) => (
+                <tr class="border-t border-rule dark:border-rule-dark align-top">
+                  <td class="py-3 px-4 leading-relaxed">{row.measure}</td>
+                  <td class="py-3 px-4 leading-relaxed">{row.result}</td>
+                  <td class="py-3 px-4 leading-relaxed whitespace-nowrap">
+                    {row.evidence.map((e, i) => (
+                      <>
+                        {i > 0 && <span class="text-graphite dark:text-graphite-dark"> · </span>}
+                        <a href={e.href} class="font-mono text-xs text-current dark:text-current-dark hover:underline">{e.label}</a>
+                      </>
+                    ))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))}
+
+    <p class="mt-10 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed max-w-3xl">
+      The source of truth is <a href="https://github.com/rhoella/rhoella/blob/main/docs/comparison-board.md" class="text-current dark:text-current-dark hover:underline">docs/comparison-board.md</a>{' '}
+      in rhoella/rhoella; the performance numbers live on the{' '}
+      <a href="/benchmarks/" class="text-current dark:text-current-dark hover:underline">benchmarks page</a> and the
+      positioning on the <a href="/compare/" class="text-current dark:text-current-dark hover:underline">comparison page</a>.
+    </p>
+  </section>
+</Layout>
