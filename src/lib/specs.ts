@@ -1,5 +1,5 @@
 /*
- * The specification suite: the metadata for the fourteen normative
+ * The specification suite: the metadata for the fifteen normative
  * contracts rendered under /specs/<slug>/ (synced from the rhoella
  * gem's docs/). Titles, word counts, the covers summary and the issue
  * that landed each contract live here; the markdown lives in
@@ -51,9 +51,17 @@ export const SPECS: SpecMeta[] = [
     slug: 'messageformat2',
     file: 'messageformat2.md',
     title: 'MessageFormat 2 — the full specification',
-    words: '1,516',
-    covers: 'the whole Unicode MessageFormat 2 specification (.input/.local/.match, the full ABNF grammar with unquoted literals and the Unicode name classes, markup and attributes, the data-model validations, the default function registry :string :number :integer :percent :offset :currency :date :time :datetime :spellout :ordinal with intl-NumberFormat options over the sealed CLDR data, u:dir/u:id, the Default Bidi Strategy, the fallback shapes and the recoverable error list, the parts API), the official unicode-org conformance suite at f7de92a0593b — vendored at testsuite/mf2/ and run by every runtime leg (462/462 in all four: the Ruby reference, the Rust core with its host-function registry, TypeScript with the value-returning host-handler contract, Python), the upstream watch (report-only), and the 182-case version-2 oracle as the byte-identical cross-leg check.',
+    words: '1,572',
+    covers: 'the whole Unicode MessageFormat 2 specification (.input/.local/.match, the full ABNF grammar with unquoted literals and the Unicode name classes, markup and attributes, the data-model validations, the default function registry :string :number :integer :percent :offset :currency :date :time :datetime :spellout :ordinal with intl-NumberFormat options over the sealed CLDR data, u:dir/u:id, the Default Bidi Strategy, the fallback shapes and the recoverable error list, the parts API, custom functions), the official unicode-org conformance suite at f7de92a0593b — vendored at testsuite/mf2/ and run by every runtime leg (462/462 in all four: the Ruby reference, the Rust core with its host-function registry, TypeScript with the value-returning host-handler contract, Python), the deterministic JSON report (schema rhoella-mf2-conformance/1, CI-gated by --check), the upstream watch (report-only), and the 185-case version-2 oracle as the byte-identical cross-leg check.',
     issue: 'rhoella#405',
+  },
+  {
+    slug: 'mf2-migration',
+    file: 'mf2-migration.md',
+    title: 'MessageFormat 2 — what it is and how to migrate',
+    words: '1,299',
+    covers: 'the MessageFormat 2 adoption guide: what MF2 is (declarations, .match selection, functions, recoverable errors, the Default Bidi Strategy), where the ecosystem stands on 2026-12-31 with dated citations (the spec Stable since CLDR 47, ICU 79 technology preview, the ICU4X parser PRs, JavaScript messageformat 4.1, FormatJS intl-messageformat 13.1, TC39 Intl.MessageFormat issue #49, adoption data), why a complete four-runtime implementation matters, how to verify the score with the JSON report, and the translation tables from ICU MessageFormat (MF1) and Fluent (FTL) to MF2.',
+    issue: 'rhoella#463',
   },
   {
     slug: 'number-format',

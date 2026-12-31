@@ -1,0 +1,153 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import { CONFORMANCE } from '../../lib/conformance'
+import { MF2_LEGS, MF2_LANDSCAPE, MF2_REPORT } from '../../lib/mf2-leaderboard'
+---
+
+<Layout
+  title="MessageFormat 2 conformance leaderboard — Rhoella"
+  description="Who passes the official Unicode MessageFormat 2 conformance suite today: rhoella at 462/462 in all four runtimes (Ruby, Rust, TypeScript, Python), and where the specification, ICU, ICU4X, messageformat 4.1, FormatJS and TC39 Intl.MessageFormat stand — each with its dated source."
+  ogImage="/og/conformance.png"
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">
+      <a href="/conformance/" class="hover:text-current dark:hover:text-current-dark">Conformance</a>
+      <span class="mx-1">/</span>
+      <span class="text-ink-soft dark:text-ink-soft-dark">MessageFormat 2</span>
+    </p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">The MessageFormat 2 <span class="text-current dark:text-current-dark">leaderboard</span>.</h1>
+    <p class="mt-5 max-w-3xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      The Unicode MessageFormat 2 specification has been stable since CLDR 47, but its
+      implementations are scattered across tech previews, drafts and polyfills.
+      This page records who passes the official conformance suite — and where the
+      rest of the ecosystem stands — each row with its source.
+    </p>
+
+    <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-5">
+        <p class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">rhoella — official suite</p>
+        <p class="mt-2 display text-2xl">{CONFORMANCE.mf2CasesPass} / {CONFORMANCE.mf2SuiteCases}</p>
+        <p class="mt-1 text-xs text-ink-soft dark:text-ink-soft-dark">in each of the four runtimes</p>
+      </div>
+      <div class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-5">
+        <p class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">Suite files · commit</p>
+        <p class="mt-2 display text-2xl">{CONFORMANCE.mf2SuiteFiles} files</p>
+        <p class="mt-1 font-mono text-xs text-ink-soft dark:text-ink-soft-dark">{CONFORMANCE.mf2SuiteCommit}</p>
+      </div>
+      <div class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-5">
+        <p class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">Assertions</p>
+        <p class="mt-2 display text-2xl">{CONFORMANCE.mf2StringCases} + {CONFORMANCE.mf2PartsCases} + {CONFORMANCE.mf2ErrorCases}</p>
+        <p class="mt-1 text-xs text-ink-soft dark:text-ink-soft-dark">string · parts · errors (in order)</p>
+      </div>
+      <div class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-5">
+        <p class="font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">Runtimes</p>
+        <p class="mt-2 display text-2xl">{CONFORMANCE.mf2SuiteLegs}</p>
+        <p class="mt-1 text-xs text-ink-soft dark:text-ink-soft-dark">each runs the sealed suite itself</p>
+      </div>
+    </div>
+
+    <section class="mt-14">
+      <h2 class="display text-2xl">rhoella — the official score</h2>
+      <p class="mt-2 max-w-3xl text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+        The suite (<a href="https://github.com/unicode-org/message-format-wg" class="text-current dark:text-current-dark hover:underline">unicode-org/message-format-wg</a>{' '}
+        <code class="font-mono text-xs">test/tests/*.json</code> at commit <code class="font-mono text-xs">{CONFORMANCE.mf2SuiteCommit}</code>,{' '}
+        {CONFORMANCE.mf2SuiteFiles} files, {CONFORMANCE.mf2SuiteCases} cases) is vendored byte for byte at{' '}
+        <a href={MF2_REPORT.vendorSuite} class="text-current dark:text-current-dark hover:underline">testsuite/mf2/</a> with a commit + sha256 manifest.
+        Every case runs with the suite’s own assertions — the formatted string (<code class="font-mono text-xs">exp</code>), the structured parts
+        (<code class="font-mono text-xs">expParts</code>) and the emitted errors in order (<code class="font-mono text-xs">expErrors</code>) — and the
+        test-only functions (:test:function, :test:select, :test:format) are supplied by each runner, not the library.
+      </p>
+      <div class="mt-5 overflow-x-auto rounded-gauge border border-rule dark:border-rule-dark">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark bg-paper dark:bg-paper-dark">
+              <th class="py-2 px-4 font-medium">runtime</th>
+              <th class="py-2 px-4 font-medium">engine</th>
+              <th class="py-2 px-4 font-medium">result</th>
+              <th class="py-2 px-4 font-medium">runner</th>
+            </tr>
+          </thead>
+          <tbody class="text-ink-soft dark:text-ink-soft-dark">
+            {MF2_LEGS.map((leg) => (
+              <tr class="border-t border-rule dark:border-rule-dark align-top">
+                <td class="py-3 px-4 leading-relaxed text-ink dark:text-ink-dark">{leg.leg}</td>
+                <td class="py-3 px-4 leading-relaxed">{leg.runtime}</td>
+                <td class="py-3 px-4 leading-relaxed"><strong class="text-ink dark:text-ink-dark">{CONFORMANCE.mf2CasesPass} / {CONFORMANCE.mf2SuiteCases}</strong></td>
+                <td class="py-3 px-4 leading-relaxed whitespace-nowrap">
+                  <a href={leg.href} class="font-mono text-xs text-current dark:text-current-dark hover:underline">{leg.runner}</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 max-w-3xl text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+        The Ruby reference computes the machine-readable report,{' '}
+        <a href={MF2_REPORT.json} class="text-current dark:text-current-dark hover:underline">docs/messageformat2-conformance.json</a>{' '}
+        (schema <code class="font-mono text-xs">rhoella-mf2-conformance/1</code>: per-test pass/fail, per file, per leg and the totals — deterministic, and CI
+        regenerates it and requires the committed file byte-identical). The rendered report is{' '}
+        <a href={MF2_REPORT.markdown} class="text-current dark:text-current-dark hover:underline">docs/messageformat2-conformance.md</a>; the other legs run the
+        same sealed <code class="font-mono text-xs">testsuite/mf2</code> copy through their own runners above, each gating {CONFORMANCE.mf2CasesPass}/{CONFORMANCE.mf2SuiteCases}.
+      </p>
+      <p class="mt-3 max-w-3xl text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+        Reproduce the reference score yourself:
+      </p>
+      <pre class="mt-2 max-w-2xl rounded-gauge bg-chalk dark:bg-chalk-dark p-3 text-xs overflow-x-auto"><code>ruby tools/mf2_conformance.rb --json      # the deterministic JSON report
+ruby tools/mf2_conformance.rb --check     # regenerate and require the committed report unchanged</code></pre>
+    </section>
+
+    <section class="mt-14">
+      <h2 class="display text-2xl">Where the ecosystem stands</h2>
+      <p class="mt-2 max-w-3xl text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+        Outside rhoella, MessageFormat 2 support is still taking shape: the
+        specification is stable, ICU ships a technology preview, ICU4X is rebuilding
+        its parser, the JavaScript polyfill is a community package, and the TC39
+        proposal is waiting for production adoption. Every row below names its source
+        and the date it was checked (2026-12-31).
+      </p>
+      <div class="mt-5 overflow-x-auto rounded-gauge border border-rule dark:border-rule-dark">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark bg-paper dark:bg-paper-dark">
+              <th class="py-2 px-4 font-medium">implementation</th>
+              <th class="py-2 px-4 font-medium">status</th>
+              <th class="py-2 px-4 font-medium">source</th>
+            </tr>
+          </thead>
+          <tbody class="text-ink-soft dark:text-ink-soft-dark">
+            {MF2_LANDSCAPE.map((row) => (
+              <tr class="border-t border-rule dark:border-rule-dark align-top">
+                <td class="py-3 px-4 leading-relaxed text-ink dark:text-ink-dark">{row.implementation}</td>
+                <td class="py-3 px-4 leading-relaxed">{row.status}</td>
+                <td class="py-3 px-4 leading-relaxed whitespace-nowrap font-mono text-xs">
+                  {row.sources.map((s, i) => (
+                    <>
+                      {i > 0 && <span class="text-graphite dark:text-graphite-dark"> · </span>}
+                      <a href={s.href} class="text-current dark:text-current-dark hover:underline">{s.label}</a>
+                    </>
+                  ))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mt-14">
+      <h2 class="display text-2xl">Adopting MessageFormat 2</h2>
+      <p class="mt-2 max-w-3xl text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+        The guide <a href={MF2_REPORT.migration} class="text-current dark:text-current-dark hover:underline">What MF2 is and how to migrate</a>{' '}
+        explains the format, why a complete four-runtime implementation matters while
+        the field is fragmented, and maps ICU MessageFormat (MF1) and Fluent (FTL)
+        constructs to MessageFormat 2. The implementation contract is{' '}
+        <a href={MF2_REPORT.spec} class="text-current dark:text-current-dark hover:underline">the MessageFormat 2 specification</a>, and the
+        five-minute lesson is on <a href="/mf2/" class="text-current dark:text-current-dark hover:underline">the MF2 page</a>.
+      </p>
+      <p class="mt-3 max-w-3xl text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+        The full conformance and differential evidence across the fleet is on the{' '}
+        <a href="/conformance/" class="text-current dark:text-current-dark hover:underline">conformance board</a>.
+      </p>
+    </section>
+  </section>
+</Layout>

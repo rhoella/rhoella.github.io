@@ -33,13 +33,15 @@ export const BOARD_SECTIONS: BoardSection[] = [
     id: 'mf2',
     title: 'MessageFormat 2 — the official Unicode conformance suite',
     intro:
-      'The unicode-org/message-format-wg suite (test/tests/*.json, 16 files, commit f7de92a0593b) is vendored byte for byte and every leg runs it itself.',
+      'The unicode-org/message-format-wg suite (test/tests/*.json, 16 files, commit f7de92a0593b) is vendored byte for byte and every leg runs it itself. Where the spec and the other implementations stand is on the MF2 conformance leaderboard.',
     rows: [
       {
         measure: 'Official suite, all cases',
         result: '462 / 462 in each of the four legs (Ruby, Rust, TypeScript, Python)',
         evidence: [
           link('messageformat2-conformance.md', `${REPO}/docs/messageformat2-conformance.md`),
+          link('messageformat2-conformance.json', `${REPO}/docs/messageformat2-conformance.json`),
+          link('MF2 leaderboard', '/conformance/mf2/'),
           link('vendored suite', 'https://github.com/rhoella/rhoella/tree/main/testsuite/mf2'),
         ],
       },
@@ -52,6 +54,11 @@ export const BOARD_SECTIONS: BoardSection[] = [
         measure: 'MF2 semantic oracle (non-suite cases, four legs)',
         result: '185 cases, byte-identical',
         evidence: [link('tools/mf2_oracle.rb', `${REPO}/tools/mf2_oracle.rb`)],
+      },
+      {
+        measure: 'Adoption and migration guide',
+        result: 'what MF2 is, the dated ecosystem status, and the ICU MF1 / Fluent translation tables',
+        evidence: [link('mf2-migration.md', '/specs/mf2-migration/')],
       },
     ],
   },
