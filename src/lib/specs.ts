@@ -1,5 +1,5 @@
 /*
- * The specification suite: the metadata for the seventeen normative
+ * The specification suite: the metadata for the eighteen normative
  * contracts rendered under /specs/<slug>/ (synced from the rhoella
  * gem's docs/). Titles, word counts, the covers summary and the issue
  * that landed each contract live here; the markdown lives in
@@ -107,8 +107,8 @@ export const SPECS: SpecMeta[] = [
     slug: 'transforms',
     file: 'transforms.md',
     title: 'CLDR transforms (transliteration)',
-    words: '1,182',
-    covers: 'the CLDR 49 transforms.json artifact (380 transforms: verbatim tRule text, direction, visibility, variant, draft, the alias index) and the UnicodeSet/property resolver, the rule interpreter (filters, variables, > / < / <> / | rules, anchors, quantifiers), the surfaces (transforms, transform_lookup, transliterate), the 265-of-380 supported scope and the deferred rules, the 119-case oracle, and the ICU uconv differential gate with its three rulings.',
+    words: '1,388',
+    covers: 'the CLDR 49 transforms.json artifact (380 transforms: verbatim tRule text, direction, visibility, variant, draft, the alias index) and the UnicodeSet/property resolver (including UnicodeSet string elements), the rule interpreter (filters, variables, > / < / <> / | rules, anchors, quantifiers, \\xHH escapes, quoted backslashes, Any-Title), the surfaces (transforms, transform_lookup, transliterate), the 285-of-380 supported scope and the deferred chains, the 137-case oracle (20 lookups, 285-id supported list), the ICU uconv differential gate (105 agree / 3 ruled) and the CLDR ICU testData cross-check, and the worker-Ractor NFKC deferral note.',
     issue: 'rhoella#445',
   },
   {
@@ -118,6 +118,14 @@ export const SPECS: SpecMeta[] = [
     words: '1,210',
     covers: 'the CLDR 49 unit-conversion.json artifact (prefixes, constants, quantities, 157 convertUnit factors with offsets, aliases, the Beaufort special case), exact conversion arithmetic and round-trips, the mixed-unit chains, applying the territory unit preferences (convert_unit_to_preferred), the surfaces (convert_unit, convert_unit_to_parts, convert_unit_to_preferred, unit_quantity), and the 600-case oracle and conversion-identity gate.',
     issue: 'rhoella#445',
+  },
+  {
+    slug: 'ecma402-alignment',
+    file: 'ecma402-alignment.md',
+    title: 'ECMA-402 alignment',
+    words: '1,278',
+    covers: 'how rhoella’s CLDR data surfaces line up with ECMA-402 (Intl): the number-boundary view, the Intl.DurationFormat mapping (unit_pattern long/short/narrow, unit_sequence, duration_pattern hm/hms/ms, plural selection, numbering systems) with worked traces, the other ECMA-402 surfaces rhoella backs with data, the divergences (host algorithm, localeMatcher), and the TC39 ECMA-402 proposals watched (retrieved 2027-01-01).',
+    issue: 'rhoella#469',
   },
   {
     slug: 'units-and-currencies',
