@@ -80,7 +80,7 @@ import { BENCHMARKS, FOURWAY } from '../lib/benchmarks'
     </div>
 
     <section class="mt-14 rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
-      <h2 class="display text-xl">Four-way board — rhoella, fluent-rs, ICU4X, fluent.js, intl-messageformat</h2>
+      <h2 class="display text-xl">Eight-engine board — rhoella, fluent-rs, ICU4X, fluent.js, intl-messageformat, FormatJS, messageformat 4</h2>
       <p class="mt-1 font-mono text-xs text-graphite dark:text-graphite-dark">{FOURWAY.engines} · {FOURWAY.measured}</p>
       <div class="mt-4 overflow-x-auto">
         <table class="w-full text-sm">
@@ -91,7 +91,10 @@ import { BENCHMARKS, FOURWAY } from '../lib/benchmarks'
               <th class="py-2 pr-4 font-medium">fluent-rs</th>
               <th class="py-2 pr-4 font-medium">ICU4X</th>
               <th class="py-2 pr-4 font-medium">fluent.js</th>
-              <th class="py-2 font-medium">intl-messageformat</th>
+              <th class="py-2 pr-4 font-medium">intl-messageformat</th>
+              <th class="py-2 pr-4 font-medium">FormatJS ICU (Rust)</th>
+              <th class="py-2 pr-4 font-medium">FormatJS Intl (Rust)</th>
+              <th class="py-2 font-medium">messageformat 4 (MF2)</th>
             </tr>
           </thead>
           <tbody class="text-ink-soft dark:text-ink-soft-dark">
@@ -102,7 +105,10 @@ import { BENCHMARKS, FOURWAY } from '../lib/benchmarks'
                 <td class="py-2 pr-4 font-mono whitespace-nowrap">{row.fluent || '—'}</td>
                 <td class="py-2 pr-4 font-mono whitespace-nowrap">{row.icu4x || '—'}</td>
                 <td class="py-2 pr-4 font-mono whitespace-nowrap">{row.fluentjs || '—'}</td>
-                <td class="py-2 font-mono whitespace-nowrap">{row.intlMessageformat || '—'}</td>
+                <td class="py-2 pr-4 font-mono whitespace-nowrap">{row.intlMessageformat || '—'}</td>
+                <td class="py-2 pr-4 font-mono whitespace-nowrap">{row.formatjsIcu || '—'}</td>
+                <td class="py-2 pr-4 font-mono whitespace-nowrap">{row.formatjsIntl || '—'}</td>
+                <td class="py-2 font-mono whitespace-nowrap">{row.messageformat || '—'}</td>
               </tr>
             ))}
           </tbody>
@@ -110,12 +116,14 @@ import { BENCHMARKS, FOURWAY } from '../lib/benchmarks'
       </div>
       <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed max-w-3xl">
         Same sources, identical-output precheck before any number is
-        recorded; the JS engines run on Node 22 in the same CI job, the Rust
-        engines compiled optimised. The ICU4X rows compare matched CLDR
-        primitives (the ICU4X column is ICU4X 2.4’s time; ICU4X 2.4 carries
-        no message formatter and has no Fluent equivalent). rhoella wins the
-        Fluent rows; on the single CLDR-primitive rows ICU4X’s purpose-built
-        formatters are much faster — the honest picture. Reproduce with{' '}
+        recorded (all 11 rows agree across 8 engines); the JS engines run on
+        Node 22 in the same CI job, the Rust engines compiled optimised. The
+        ICU4X rows compare matched CLDR primitives (ICU4X 2.4 has no message
+        formatter and no Fluent equivalent). rhoella leads the Fluent rows;
+        FormatJS’s Rust ICU formatter is faster on the cold-start row
+        (972 ns vs 1.33 µs), and ICU4X’s purpose-built primitives remain
+        faster (plural 7 ns, number 56 ns, list 29 ns, collation 171 ns vs
+        rhoella’s 52 / 134 / 60 / 418 ns) — the honest picture. Reproduce with{' '}
         <code class="font-mono text-xs">{FOURWAY.command}</code> from
         rhoella-rs; the harness is <a href={FOURWAY.harness} class="text-current dark:text-current-dark hover:underline">benches/fourway</a>.
         The ICU4X differential results are on the <a href="/conformance/" class="text-current dark:text-current-dark hover:underline">conformance board</a>.

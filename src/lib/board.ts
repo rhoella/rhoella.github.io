@@ -166,7 +166,7 @@ export const BOARD_SECTIONS: BoardSection[] = [
       },
       {
         measure: 'Node Intl.Segmenter differential + UCD 18.0.0 break tests',
-        result: 'Intl.Segmenter 3,248 cases (10 ruled ICU dictionary differences, 3 ruled icu-gb9c-revision — ICU 78.3 is Unicode 17) · break tests 22,655 cases (grapheme 853/853, 0 ruled; line 19,337 pass, 9 ruled) · 0 undocumented',
+        result: 'Intl.Segmenter 3,248 cases (10 ruled ICU dictionary differences, 3 ruled icu-gb9c-revision — ICU 78.3 is Unicode 17) · UCD 18.0.0 break tests 22,655 cases — 0 ruled (grapheme 853/853, word 1,944/1,944, sentence 512/512, line 19,346/19,346; Unicode 18 overrides in rhoella-cldr 0.2.54/0.2.56) · 0 undocumented',
         evidence: [
           link('tools/segmentation_gate.rb', `${REPO}/tools/segmentation_gate.rb`),
           link('tools/line_break_gate.rb', `${REPO}/tools/line_break_gate.rb`),
@@ -175,7 +175,7 @@ export const BOARD_SECTIONS: BoardSection[] = [
       },
       {
         measure: 'ICU uconv transliteration gate',
-        result: '108 cases — 105 agree, 3 ruled, 0 undocumented (ICU 78.3 / CLDR 48.0)',
+        result: 'uconv gate 108 cases — 105 agree, 3 ruled, 0 undocumented (ICU 78.3 / CLDR 48.0) · CLDR ICU testData cross-check: 191 files, 238,748 cases, 238,531 pass, 217 documented (CLDR data/test inconsistency 215, pre-existing 2)',
         evidence: [
           link('tools/transforms_gate.rb', `${REPO}/tools/transforms_gate.rb`),
           link('docs/transforms.md', `${REPO}/docs/transforms.md`),

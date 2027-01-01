@@ -99,8 +99,8 @@ export const SPECS: SpecMeta[] = [
     slug: 'segmentation',
     file: 'segmentation.md',
     title: 'Unicode text segmentation',
-    words: '2,722',
-    covers: 'UAX #29 extended grapheme clusters, word boundaries and sentence boundaries and UAX #14 line-break opportunities over the sealed CLDR 49.1 segmentation rule chains (with the Unicode 18.0.0 GB9c rule override, rhoella-cldr 0.2.54) and the UCD 18.0.0 property tables, the rule interpreter (numeric id order, ignore/remap rules, textual variable inheritance, locale overrides for el, en-US-POSIX, ja, zh, zh-Hant), the five surfaces (grapheme_boundaries, word_boundaries, sentence_boundaries, line_break_opportunities, segment) and the code point offset convention, the 281-case oracle, the Node Intl.Segmenter + UCD break-test differential gates with their documented rulings (grapheme 853/853, 0 ruled), and the supported UnicodeSet subset vs the UTS #61 draft.',
+    words: '2,747',
+    covers: 'UAX #29 extended grapheme clusters, word boundaries and sentence boundaries and UAX #14 line-break opportunities over the sealed CLDR 49.1 segmentation rule chains (with the Unicode 18.0.0 rule overrides — GB9c and LB12a, rhoella-cldr 0.2.54/0.2.56) and the UCD 18.0.0 property tables, the rule interpreter (numeric id order, ignore/remap rules, textual variable inheritance, locale overrides for el, en-US-POSIX, ja, zh, zh-Hant), the five surfaces (grapheme_boundaries, word_boundaries, sentence_boundaries, line_break_opportunities, segment) and the code point offset convention, the 281-case oracle, the Node Intl.Segmenter + UCD break-test differential gates with their documented rulings (grapheme 853/853, 0 ruled), and the supported UnicodeSet subset vs the UTS #61 draft.',
     issue: 'rhoella#442',
   },
   {
