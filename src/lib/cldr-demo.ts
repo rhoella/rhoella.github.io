@@ -12,6 +12,24 @@ import { useCldrData } from './rhoella-engine'
  * verification before set_cldr_manifest / add_cldr_artifact).
  */
 
+/**
+ * The root artifacts only the wasm text-tools bench reads
+ * (rhoella/rhoella-ts#133): segmentation, transliteration and unit
+ * conversion. The pure playground engine never reads them, and the
+ * tools bench fetches each family on demand through WasmCldrLoader
+ * (seal-verified) when the user opens that tool — so the eager demo
+ * fetch below leaves them out (4.3 MB of subset, 3.0 MB of it these).
+ */
+export const LAZY_DEMO_ARTIFACTS: readonly string[] = [
+  'segmentation-rules.json',
+  'unicode-properties.json',
+  'break-dfa.json',
+  'transforms.json',
+  'normalization.json',
+  'unit-conversion.json',
+  'unit-preferences.json',
+]
+
 let pending: Promise<void> | null = null
 let filesPending: Promise<Map<string, string>> | null = null
 let attached = false
@@ -25,7 +43,9 @@ export function cldrDemoAttached(): boolean {
 }
 
 /** The demo subset as manifest paths → text (fetched once per page):
- * the manifest and every artifact it lists. */
+ * the manifest and every artifact it lists, except the lazy text-tools
+ * artifacts (LAZY_DEMO_ARTIFACTS — the wasm tools bench loads those on
+ * demand). */
 export function demoCldrFiles(): Promise<Map<string, string>> {
   if (filesPending) return filesPending
   filesPending = (async () => {
@@ -33,12 +53,15 @@ export function demoCldrFiles(): Promise<Map<string, string>> {
     if (!manifestResponse.ok) throw new Error(`CLDR demo data: /cldr/manifest.json (${manifestResponse.status})`)
     const manifestText = await manifestResponse.text()
     const manifest = JSON.parse(manifestText) as { artifacts: Record<string, unknown> }
+    const lazy = new Set(LAZY_DEMO_ARTIFACTS)
     const entries = await Promise.all(
-      Object.keys(manifest.artifacts).map(async (path) => {
-        const response = await fetch(`/cldr/${path}`)
-        if (!response.ok) throw new Error(`CLDR demo data: /cldr/${path} (${response.status})`)
-        return [path, await response.text()] as const
-      }),
+      Object.keys(manifest.artifacts)
+        .filter((path) => !lazy.has(path))
+        .map(async (path) => {
+          const response = await fetch(`/cldr/${path}`)
+          if (!response.ok) throw new Error(`CLDR demo data: /cldr/${path} (${response.status})`)
+          return [path, await response.text()] as const
+        }),
     )
     const files = new Map<string, string>(entries)
     files.set('manifest.json', manifestText)

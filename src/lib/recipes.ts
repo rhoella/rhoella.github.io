@@ -7,6 +7,8 @@
 import {
   Bundle,
   canonicalLocale,
+  convertUnit,
+  convertUnitToPreferred,
   currencyName,
   currencyPattern,
   currencySymbol,
@@ -14,7 +16,9 @@ import {
   datePattern,
   dateSkeleton,
   displayName,
+  graphemeBoundaries,
   languageMatchDistance,
+  lineBreakOpportunities,
   list,
   maximizeLocale,
   mf2Format,
@@ -26,14 +30,20 @@ import {
   punctuation,
   relativeDate,
   relativeTimePattern,
+  segment,
+  sentenceBoundaries,
   spellout,
+  transforms,
+  transliterate,
   unitName,
   unitPattern,
+  unitQuantity,
   unitSequence,
   weekData,
+  wordBoundaries,
 } from './rhoella-engine'
 
-export type PlaygroundTarget = 'locale' | 'mf2' | 'ftl'
+export type PlaygroundTarget = 'locale' | 'mf2' | 'ftl' | 'wasm'
 
 export interface Recipe {
   id: string
@@ -358,6 +368,83 @@ mf2Format("{3 :ordinal}", {}, "en-US")`,
         run: () =>
           lines(mf2Format('{42 :spellout}', {}, 'en-US'), mf2Format('{3 :ordinal}', {}, 'en-US')),
         playground: 'mf2',
+      },
+    ],
+  },
+  {
+    id: 'text-tools',
+    title: 'Segmentation, transliteration and units',
+    blurb: 'The text tools: UAX #29 / UAX #14 boundaries, the CLDR transform rule engine over the 380-transform catalogue, and exact CLDR unit conversion.',
+    recipes: [
+      {
+        id: 'grapheme-boundaries',
+        title: 'Grapheme clusters',
+        description:
+          'UAX #29 extended grapheme clusters — an emoji ZWJ sequence or an Indic conjunct is one user-perceived character. Offsets are Unicode code-point offsets.',
+        code: `graphemeBoundaries("a👍🏽b")
+graphemeBoundaries("क्षत्रिय")
+segment("a👍🏽b", "grapheme")`,
+        run: () =>
+          lines(
+            JSON.stringify(graphemeBoundaries('a👍🏽b')),
+            JSON.stringify(graphemeBoundaries('क्षत्रिय')),
+            JSON.stringify(segment('a👍🏽b', 'grapheme')),
+          ),
+        playground: 'wasm',
+      },
+      {
+        id: 'word-line-breaks',
+        title: 'Words, sentences and line breaks',
+        description:
+          'Word and sentence boundaries (UAX #29) and line-break opportunities (UAX #14) — the Japanese locale rules give one opportunity per character with the small-kana prohibitions.',
+        code: `segment("Hello, world! It's 3.14.", "word")
+sentenceBoundaries("Hello world. Bye!")
+lineBreakOpportunities("日本語のテキスト", "ja")
+wordBoundaries("Hello, world!")`,
+        run: () =>
+          lines(
+            JSON.stringify(segment("Hello, world! It's 3.14.", 'word')),
+            JSON.stringify(sentenceBoundaries('Hello world. Bye!')),
+            JSON.stringify(lineBreakOpportunities('日本語のテキスト', 'ja')),
+            JSON.stringify(wordBoundaries('Hello, world!')),
+          ),
+        playground: 'wasm',
+      },
+      {
+        id: 'transliteration',
+        title: 'Transliteration',
+        description:
+          'The CLDR transform rule engine: Cyrillic-Latin, Hiragana-Latin and the Any-Title predefined operation, over the baked catalogue (380 transforms, 285 supported).',
+        code: `transliterate("Привет мир", "Cyrillic-Latin")
+transliterate("ひらがな", "Hiragana-Latin")
+transliterate("hello world", "Any-Title")
+transforms().filter((t) => t.supported).length`,
+        run: () =>
+          lines(
+            transliterate('Привет мир', 'Cyrillic-Latin'),
+            transliterate('ひらがな', 'Hiragana-Latin'),
+            transliterate('hello world', 'Any-Title'),
+            transforms().filter((t) => t.supported).length,
+          ),
+        playground: 'wasm',
+      },
+      {
+        id: 'unit-conversion',
+        title: 'Unit conversion',
+        description:
+          'Exact rational decimal conversion between CLDR unit ids, the locale’s preferred unit, and the unit’s quantity (“speed” for mile-per-hour).',
+        code: `convertUnit("1", "kilometer", "meter")
+convertUnit("100", "celsius", "fahrenheit")
+convertUnitToPreferred("5", "kilometer", { locale: "en-US" })
+unitQuantity("mile-per-hour")`,
+        run: () =>
+          lines(
+            convertUnit('1', 'kilometer', 'meter'),
+            convertUnit('100', 'celsius', 'fahrenheit'),
+            JSON.stringify(convertUnitToPreferred('5', 'kilometer', { locale: 'en-US' })),
+            unitQuantity('mile-per-hour'),
+          ),
+        playground: 'wasm',
       },
     ],
   },

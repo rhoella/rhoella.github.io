@@ -11,7 +11,13 @@ imports `rhoella/wasm` (the Rust core compiled to WebAssembly, shipped inside
 the package since 0.3.59). The playground's presets live in
 `src/lib/bench-presets.ts` and `src/lib/mf2-presets.ts` with fixture
 citations; the CLDR demo subset under `public/cldr/` is copied verbatim from
-the sealed `rhoella-cldr` package (the manifest seal verifies every read).
+the sealed `rhoella-cldr` package by rhoella-ts's
+`scripts/build-cldr-subset.mjs` (the manifest seal verifies every read). The
+subset carries the text-tool root artifacts (segmentation, transforms, unit
+conversion) for the wasm bench's **Text tools (wasm)** tab
+(`src/islands/WasmTools.vue`): each tool asks `WasmCldrLoader` for its own
+family on demand, and `src/lib/cldr-demo.ts` leaves those artifacts out of
+the playground's eager demo fetch (`LAZY_DEMO_ARTIFACTS`).
 
 ## Develop
 

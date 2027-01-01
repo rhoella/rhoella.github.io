@@ -209,6 +209,45 @@ await sleep(150)
 assert((await textOf(page.locator('[data-testid="wasm-cldr-output"]'))) === 'allemand', 'wasm CLDR: display_name("de", "fr") is "allemand"')
 assert((await textOf(page.locator('[data-testid="wasm-cldr-parity"]'))).includes('same as the pure-TS reader'), 'wasm CLDR: the wasm export equals the pure-TS reader')
 
+// The wasm text tools (rhoella/rhoella-ts#133): segmentation,
+// transliteration and unit conversion — each tool loads its own artifact
+// family through the rhoella/wasm-cldr loader when it is opened.
+await page.locator('[data-testid="panel-wasm"] [data-testid="tab-tools"]').click()
+await page.waitForSelector('[data-testid="tools-seg-text"]')
+await page.locator('[data-testid="tools-seg-text"]').fill('a👍🏽b')
+await page.waitForFunction(
+  () => document.querySelector('[data-testid="tools-seg-output"]')?.textContent?.includes('[0,1,3,4]'),
+  null,
+  { timeout: 45000 },
+)
+const segText = await textOf(page.locator('[data-testid="tools-seg-output"]'))
+assert(segText.includes('["a","👍🏽","b"]'), 'wasm tools: segment("a👍🏽b", "grapheme") is a, 👍🏽, b', segText.slice(0, 120))
+assert(segText.includes('Line-break opportunities'), 'wasm tools: the four segmentation rows render', segText.slice(0, 200))
+await page.locator('[data-testid="tools-tab-translit"]').click()
+await page.waitForFunction(
+  () => document.querySelector('[data-testid="tools-translit-output"]')?.textContent?.includes('Privet mir'),
+  null,
+  { timeout: 45000 },
+)
+assert((await textOf(page.locator('[data-testid="tools-translit-output"]'))) === 'Privet mir', 'wasm tools: transliterate("Привет мир", "Cyrillic-Latin") is "Privet mir"')
+await page.locator('[data-testid="tools-translit-id"]').selectOption('Hiragana-Latin')
+await page.locator('[data-testid="tools-translit-text"]').fill('ひらがな')
+await sleep(200)
+assert((await textOf(page.locator('[data-testid="tools-translit-output"]'))) === 'hiragana', 'wasm tools: transliterate("ひらがな", "Hiragana-Latin") is "hiragana"')
+await page.locator('[data-testid="tools-tab-units"]').click()
+await page.waitForFunction(
+  () => document.querySelector('[data-testid="tools-unit-output"]')?.textContent?.trim() === '3.10685596118667',
+  null,
+  { timeout: 45000 },
+)
+assert((await textOf(page.locator('[data-testid="tools-unit-output"]'))) === '3.10685596118667', 'wasm tools: convert_unit("5", "kilometer", "mile")')
+await page.locator('[data-testid="tools-unit-value"]').fill('100')
+await page.locator('[data-testid="tools-unit-from"]').fill('celsius')
+await page.locator('[data-testid="tools-unit-to"]').fill('fahrenheit')
+await sleep(200)
+assert((await textOf(page.locator('[data-testid="tools-unit-output"]'))) === '212', 'wasm tools: convert_unit("100", "celsius", "fahrenheit") is "212"')
+assert((await textOf(page.locator('[data-testid="tools-unit-preferred"]'))).includes('"parts"'), 'wasm tools: convert_unit_to_preferred returns { unit, parts }')
+
 assert(consoleErrors.length === errorsAfterTour, 'no console errors during the bench tests', consoleErrors.slice(errorsAfterTour, errorsAfterTour + 2).join(' | '))
 
 // --------------------------------------------------------------- site search

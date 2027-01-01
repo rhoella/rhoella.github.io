@@ -48,6 +48,15 @@
  * 196.6 → 218.0 KiB and all JS 370.3 → 397.5 KiB, and total dist
  * 8,696 → 9,103.5 KiB — budgets: largest JS chunk 200 → 224 KiB, all JS
  * 384 → 416 KiB, wasm core 616 → 1024 KiB, total dist 8.75 → 9.25 MiB.
+ *
+ * Raised 2027-01-01 for the live text-tools bench (WasmTools.vue over
+ * those 12 wasm exports + the recipes): the /cldr/ demo subset grew 49
+ * → 56 artifacts, 1.3 → 4.2 MB, with the text-tool root artifacts
+ * (segmentation-rules, unicode-properties, break-dfa, transforms,
+ * normalization, unit-conversion, unit-preferences — fetched on demand,
+ * never eagerly) and the lazy WasmTools chunk added ~17.8 KiB (largest
+ * chunk 219.4 KiB, all JS 417.2 KiB; total dist 12,103.9 KiB built) —
+ * budgets: all JS 416 → 432 KiB, total dist 9.25 → 12.25 MiB.
  * Usage: node scripts/check-size-budget.mjs [--site-dir dist]
  */
 import { readdirSync, statSync } from 'node:fs'
@@ -91,7 +100,7 @@ const BUDGETS = [
     name: 'all JS',
     pick: (f) => f.rel.endsWith('.js'),
     agg: 'sum',
-    limit: 416 * KiB,
+    limit: 432 * KiB,
   },
   {
     name: 'CSS',
@@ -109,7 +118,7 @@ const BUDGETS = [
     name: 'total dist',
     pick: () => true,
     agg: 'sum',
-    limit: 9472 * KiB,
+    limit: 12544 * KiB,
   },
 ]
 

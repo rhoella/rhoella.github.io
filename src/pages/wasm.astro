@@ -2,9 +2,10 @@
 import Layout from '../layouts/Layout.astro'
 
 /*
- * The WebAssembly core and its CLDR locale surface (rhoella/rhoella-ts#109):
- * what rhoella/wasm exports, the verified browser loader rhoella/wasm-cldr,
- * the subset builder and the parity contract with the pure-TS reader.
+ * The WebAssembly core and its CLDR locale surface (rhoella/rhoella-ts#109)
+ * and text tools (rhoella/rhoella-ts#133): what rhoella/wasm exports, the
+ * verified browser loader rhoella/wasm-cldr, the subset builder and the
+ * parity contract with the pure-TS reader.
  */
 
 const example = `import init, * as wasm from "rhoella/wasm";
@@ -19,12 +20,17 @@ wasm.list(["ISO", "IEC", "ITU"], "en-US");      // "ISO, IEC, and ITU"
 wasm.display_name("de", "ja");                  // "ドイツ語"
 wasm.date_pattern("ja", "date", "long");        // "y年M月d日"
 wasm.number_format("ja").grouping;              // { primary: 3, secondary: null }
-wasm.currency_symbol("JPY", "en-US");           // "¥"`
+wasm.currency_symbol("JPY", "en-US");           // "¥"
+
+await loader.load([], ["transforms"]);          // the text-tool families load on demand
+wasm.grapheme_boundaries("a👍🏽b");               // [0, 1, 3, 4]
+wasm.transliterate("Привет мир", "Cyrillic-Latin"); // "Privet mir"
+wasm.convert_unit("1", "kilometer", "meter");   // "1000"`
 
 const subset = `node scripts/build-cldr-subset.mjs --source <sealed-package-dir> --out <dir> \\
   --locales en,de,fr,ja,en-US \\
   --families display-names,units,currencies,date-formats,date-fields,date-intervals,calendars,rbnf \\
-  --roots plural-rules.json,plural-ranges.json,list-patterns.json,number-symbols.json,week-data.json,locale-aliases.json,likely-subtags.json,language-matching.json,layout.json`
+  --roots plural-rules.json,plural-ranges.json,list-patterns.json,number-symbols.json,week-data.json,locale-aliases.json,likely-subtags.json,language-matching.json,layout.json,segmentation-rules.json,unicode-properties.json,break-dfa.json,transforms.json,normalization.json,unit-conversion.json,unit-preferences.json`
 
 const groups: Array<{ title: string; exports: string }> = [
   { title: 'Plural', exports: 'plural_category · plural_rules · plural_range' },
@@ -38,6 +44,9 @@ const groups: Array<{ title: string; exports: string }> = [
   { title: 'Collation', exports: 'collation_compare · collation_sort_key · collation_search · collation_parent' },
   { title: 'Locale', exports: 'canonical_locale · parent_locale · maximize_locale · minimize_locale · language_matching · language_match_distance · locale_layout · measurement_data · locale_keywords' },
   { title: 'RBNF', exports: 'rbnf · rbnf_rulesets · spellout · ordinal · spellout_decimal · ordinal_decimal' },
+  { title: 'Segmentation', exports: 'grapheme_boundaries · word_boundaries · sentence_boundaries · line_break_opportunities · segment' },
+  { title: 'Transforms', exports: 'transforms · transform_lookup · transliterate' },
+  { title: 'Unit conversion', exports: 'convert_unit · convert_unit_to_parts · convert_unit_to_preferred · unit_quantity' },
   { title: 'Supplemental', exports: 'territory_containment · territory_contains · territory_containers · windows_zone · windows_zones · windows_zone_name · subdivision_contains · subdivision_container · subdivision_containment · character_fallback · character_fallbacks · grammatical_data · grammatical_features · grammatical_derivations · person_list_gender · emoji_annotation · emoji_annotations · emoji_derived_annotation · emoji_derived_annotations · bcp47_keywords · bcp47_keyword · subdivision_alias · zone_alias · person_names · person_name_order · person_name_pattern · segmentations · sentence_suppressions · context_transforms · context_transform · character_labels · character_label · character_label_pattern · typographic_names · typographic_name · exemplar_characters · rg_scope' },
   { title: 'Package', exports: 'release · locales · verify' },
 ]
@@ -51,12 +60,13 @@ const families = [
   'bcp47', 'extensions', 'display-names', 'units', 'currencies', 'date-formats',
   'date-fields', 'date-intervals', 'calendars', 'delimiters', 'rbnf', 'time-zones',
   'person-names', 'annotations', 'annotations-derived', 'collation',
+  'segmentation', 'transforms', 'unit-conversion',
 ]
 ---
 
 <Layout
-  title="WebAssembly — rhoella/wasm and the CLDR locale surface — Rhoella"
-  description="The rhoella Rust core compiled to WebAssembly: Fluent bundles, MessageFormat 2 and the CLDR locale surface over a sealed package, with the verified browser loader rhoella/wasm-cldr and the subset builder."
+  title="WebAssembly — rhoella/wasm, the CLDR locale surface and text tools — Rhoella"
+  description="The rhoella Rust core compiled to WebAssembly: Fluent bundles, MessageFormat 2, the CLDR locale surface and the text tools (segmentation, transliteration, unit conversion) over a sealed package, with the verified browser loader rhoella/wasm-cldr and the subset builder."
 >
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">WebAssembly</p>
@@ -66,11 +76,14 @@ const families = [
       WebAssembly with wasm-bindgen and shipped inside the <code>rhoella</code> npm package.
       It carries Fluent bundles (<code>WasmBundle</code>), the full MessageFormat 2
       specification (<code>mf2_format</code>), the CLDR data seam
-      (<code>set_cldr_manifest</code> / <code>add_cldr_artifact</code>) and — since
-      0.3.76, <a href="https://github.com/rhoella/rhoella-ts/issues/109" class="text-current dark:text-current-dark hover:underline">rhoella-ts#109</a> —
-      the CLDR locale surface over that package: 116 exports calling the same
-      <code>rhoella::cldr_data</code> functions the native and pure-TS lanes carry.
-      <code>rhoella/wasm-cldr</code> is the verified browser loader beside it.
+      (<code>set_cldr_manifest</code> / <code>add_cldr_artifact</code>), the CLDR locale surface
+      over that package — since 0.3.76,
+      <a href="https://github.com/rhoella/rhoella-ts/issues/109" class="text-current dark:text-current-dark hover:underline">rhoella-ts#109</a>:
+      116 exports calling the same <code>rhoella::cldr_data</code> functions the native and
+      pure-TS lanes carry — and, since 0.3.80
+      (<a href="https://github.com/rhoella/rhoella-ts/pull/133" class="text-current dark:text-current-dark hover:underline">rhoella-ts#133</a>),
+      the text tools: segmentation, transliteration and unit conversion (12 more exports, 139
+      in all). <code>rhoella/wasm-cldr</code> is the verified browser loader beside it.
     </p>
     <div class="mt-6 flex flex-wrap gap-3">
       <a href="/playground#wasm" class="px-4 py-2 rounded-gauge border border-current text-current dark:border-current-dark dark:text-current-dark font-display text-sm hover:bg-current/10 dark:hover:bg-current-dark/10 transition-colors">Open the wasm playground</a>
@@ -133,6 +146,43 @@ const families = [
     </section>
 
     <section class="mt-14 max-w-4xl">
+      <h2 class="display text-2xl waterline inline-block">The text tools bench</h2>
+      <div class="mt-4 space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+        <p>
+          The newer core surfaces — UAX #29 / UAX #14 segmentation, the CLDR transform rule
+          engine and CLDR unit conversion (rhoella-ts#133) — have a live bench beside the CLDR
+          one: the <a href="/playground#wasm" class="text-current dark:text-current-dark hover:underline">wasm playground</a>'s
+          <strong>Text tools (wasm)</strong> tab. Each tool asks the loader for its own artifact
+          family only when it is opened:
+        </p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><strong>Segmentation</strong> — <code>grapheme_boundaries</code>,
+            <code>word_boundaries</code>, <code>sentence_boundaries</code>,
+            <code>line_break_opportunities</code> and <code>segment</code> read
+            <code>segmentation-rules.json</code>, <code>unicode-properties.json</code> and
+            <code>break-dfa.json</code> (the break-DFA fast path, with the rule-engine
+            fallback). Offsets are Unicode code-point offsets.</li>
+          <li><strong>Transliteration</strong> — <code>transforms</code>,
+            <code>transform_lookup</code> and <code>transliterate</code> read
+            <code>transforms.json</code> (the 380-transform catalogue, 285 supported) and
+            <code>unicode-properties.json</code>; the predefined operations (NFC, NFD, NFKC,
+            NFKD, Lower, Upper, Title, Null, Remove) need no data — the wasm core carries
+            compiled UCD 18.0.0 normalization tables.</li>
+          <li><strong>Unit conversion</strong> — <code>convert_unit</code>,
+            <code>convert_unit_to_parts</code>, <code>convert_unit_to_preferred</code> and
+            <code>unit_quantity</code> read <code>unit-conversion.json</code> and (for the
+            locale preference) <code>unit-preferences.json</code>.</li>
+        </ul>
+        <p>
+          The 1.9 MB transform catalogue is never fetched unless the Transliteration tool is
+          opened, and the rest of the playground leaves the text-tool artifacts out of its
+          eager demo fetch — the loader fetches each family from <code>/cldr/</code>,
+          WebCrypto-verifies it against the manifest seal and registers it on demand.
+        </p>
+      </div>
+    </section>
+
+    <section class="mt-14 max-w-4xl">
       <h2 class="display text-2xl waterline inline-block">The subset builder</h2>
       <div class="mt-4 space-y-4 text-ink-soft dark:text-ink-soft-dark leading-relaxed">
         <p>
@@ -165,9 +215,12 @@ const families = [
           locales, language matching, measurement, week data, territory and subdivision
           containment, character fallbacks, grammatical features, emoji annotations, BCP 47,
           person names, cldr-misc and extension families, RBNF — through both lanes, comparing
-          values and error texts. The CI wasm job builds the node target and runs it; the node
-          and web-target smokes (<code>crates/wasm/test.cjs</code>,
-          <code>test-web.cjs</code>) touch the CLDR exports directly.
+          values and error texts. Over the text tools it replays the segmentation (281 cases),
+          transforms (137 cases, 20 lookups, the 285-id supported list, 4 errors) and
+          unit-conversion (600 cases, 11 errors) oracle corpora — 68,064 checks in all. The CI
+          wasm job builds the node target and runs it; the node and web-target smokes
+          (<code>crates/wasm/test.cjs</code>, <code>test-web.cjs</code>) touch the exports
+          directly.
         </p>
         <p>
           The punctuation profiles are not exported from wasm — their 124 KB of embedded profile
@@ -177,7 +230,7 @@ const families = [
     </section>
 
     <section class="mt-14 max-w-6xl">
-      <h2 class="display text-2xl waterline inline-block">The CLDR exports</h2>
+      <h2 class="display text-2xl waterline inline-block">The exports — CLDR surfaces and text tools</h2>
       <div class="mt-4 grid gap-4 md:grid-cols-2">
         {groups.map((group) => (
           <div class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-4">
