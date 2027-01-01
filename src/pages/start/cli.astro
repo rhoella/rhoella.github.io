@@ -6,16 +6,20 @@ const commands = [
   { cmd: 'rhoella validate FILE... [--locale LOC] [--cldr PATH]', note: 'Cross-reference checks: duplicate ids, undefined message/term/attribute references, and — with a locale — plural select keys against the sealed CLDR plural categories.' },
   { cmd: 'rhoella fmt [--check] [--stdin] FILE...', note: 'Canonical formatting over the CST: idempotent, refuses sources with parse errors; --check reports files that would change.' },
   { cmd: 'rhoella extract FILE...', note: 'A JSON catalog stub: per file, per message id, its attributes, variables and references.' },
+  { cmd: 'rhoella migrate icu-mf1 FILE... [--format mf2|ftl] [--id ID] [--locale LOCALE] [--out FILE] [--json]', note: 'Convert ICU MessageFormat 1 messages to MessageFormat 2 (default) or Fluent, with a loss report for every construct that cannot be carried over exactly (both distributions; the standalone binary from rhoella-rs 0.3.80).' },
+  { cmd: 'rhoella xliff export FILE [--format ftl|mf2] [--source-locale L] [--target-locale L] [--out FILE] [--json]', note: 'Write an XLIFF 2.2 document (Core + the Plural, Gender, and Select module pgs:1.0) from an FTL resource or one MF2 message, selects mapped to pgs:switch / pgs:case where exact (an opaque <ph> plus a loss otherwise). Both distributions.' },
+  { cmd: 'rhoella xliff import FILE [--format ftl|mf2] [--out FILE] [--source] [--json]', note: 'Read an XLIFF 2.2 document back into FTL or MF2 source — the segment’s <target> when present, else its <source>; the imported source formats identically to the exported one. Both distributions.' },
   { cmd: 'rhoella cldr verify [PATH]', note: 'Verify a sealed CLDR package (manifest present, SHA-256 seals, locales); exits 1 on a failed seal.' },
   { cmd: 'rhoella cldr locales [PATH]', note: 'List the locales the sealed package carries.' },
   { cmd: 'rhoella doctor [--cldr PATH]', note: 'Engine, native extension load state and the CLDR package and seal state.' },
-  { cmd: 'rhoella-lsp', note: 'The language server over stdio JSON-RPC: diagnostics, hover, definition, references, rename, document symbols, quick fixes and formatting. Ships beside rhoella in the release archives.' },
+  { cmd: 'rhoella-lsp', note: 'The language server over stdio JSON-RPC: diagnostics, hover, definition, references, rename, document symbols, workspace symbols, completion, signature help, semantic tokens (FTL and MF2), MF2 outline and variable rename, quick fixes and formatting through rhoella fmt. Ships beside rhoella in the release archives.' },
+  { cmd: 'rhoella-mcp [--cldr PATH]', note: 'The Model Context Protocol server over the same core (stdio, newline-delimited JSON-RPC 2.0; protocol revision 2026-07-28 and the classic revisions): ten tools — rhoella_lint, rhoella_validate, rhoella_format, rhoella_extract, rhoella_segment, rhoella_collate, rhoella_transliterate, rhoella_convert_unit, rhoella_cldr_verify, rhoella_conformance. Ships beside rhoella and rhoella-lsp.' },
 ]
 ---
 
 <Layout
   title="CLI and editor quickstart — Rhoella"
-  description="Get started with the rhoella CLI, the rhoella fmt formatter, the rhoella-lsp language server, the tree-sitter grammars and the VS Code extension: install, run, verify."
+  description="Get started with the rhoella CLI (lint, validate, fmt, extract, migrate icu-mf1, xliff), the rhoella-lsp language server, the rhoella-mcp MCP server, the tree-sitter grammars and the VS Code extension: install, run, verify."
   ogImage="/og/start.png"
 >
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
@@ -25,26 +29,31 @@ const commands = [
       The standalone Rust binary <code class="font-mono text-xs">rhoella</code>
       carries the CLI and the <code class="font-mono text-xs">rhoella fmt</code>
       formatter; per-platform release archives ship
-      <code class="font-mono text-xs">rhoella</code> and
-      <code class="font-mono text-xs">rhoella-lsp</code> together with SHA-256
+      <code class="font-mono text-xs">rhoella</code>,
+      <code class="font-mono text-xs">rhoella-lsp</code> and
+      <code class="font-mono text-xs">rhoella-mcp</code> together with SHA-256
       checksums. The Ruby gem ships its own
       <code class="font-mono text-xs">rhoella</code> executable with the same
-      lint and validate semantics; the two distributions agree on output lines
-      and exit codes.
+      commands (lint, validate, migrate icu-mf1, xliff export/import, cldr
+      verify/locales, doctor); the two distributions agree on output lines and
+      exit codes, and the standalone binary adds fmt and extract.
     </p>
 
     <div class="mt-10 grid gap-5 lg:grid-cols-2">
       <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
         <h2 class="display text-xl">Install</h2>
-        <pre class="mt-3 rounded-gauge bg-chalk dark:bg-chalk-dark p-4 text-xs overflow-x-auto"><code>{`cargo install rhoella        # builds rhoella and rhoella-lsp (needs a Rust toolchain)
+        <pre class="mt-3 rounded-gauge bg-chalk dark:bg-chalk-dark p-4 text-xs overflow-x-auto"><code>{`cargo install rhoella        # builds rhoella, rhoella-lsp and rhoella-mcp (needs a Rust toolchain)
 # or download the archive for your platform from the GitHub Releases page:
 #   rhoella-<version>-<target>.tar.gz  (.sha256 beside each, SHA256SUMS combined)`}</code></pre>
         <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
           <a href="https://github.com/rhoella/rhoella-rs/releases" class="text-current dark:text-current-dark hover:underline">rhoella-rs releases</a>
           carry linux (gnu and musl, x86_64 and aarch64), macOS (x86_64 and
-          aarch64) and Windows (x86_64 and aarch64) archives plus the
-          <code class="font-mono text-xs">rhoella-lang-&lt;version&gt;.vsix</code> VS Code
-          extension.
+          aarch64) and Windows (x86_64 and aarch64) archives plus the VS Code
+          extension — a universal
+          <code class="font-mono text-xs">rhoella-lang-&lt;version&gt;.vsix</code> and six
+          platform-bundled variants carrying <code class="font-mono text-xs">rhoella-lsp</code>
+          — and the <code class="font-mono text-xs">rhoella-wasi.wasm</code>
+          WebAssembly component (wasm32-wasip3).
         </p>
       </section>
       <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
@@ -81,6 +90,37 @@ rhoella doctor                            # engine, extension, CLDR seal state`}
       </table>
     </div>
 
+    <h2 class="display text-2xl sm:text-3xl mt-14">For agents: <span class="font-mono text-2xl">rhoella-mcp</span></h2>
+    <div class="mt-4 grid gap-5 lg:grid-cols-2">
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+        <p class="text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          <code class="font-mono text-xs">rhoella-mcp</code> is a Model Context Protocol
+          server over the same Rust core (stdio, newline-delimited JSON-RPC 2.0;
+          protocol revision 2026-07-28 and the classic handshake revisions).
+          Its ten tools cover lint, validate, format, extract, segment,
+          collate, transliterate, convert units, verify the sealed data package
+          and report the server conformance — every one read-only, returning
+          JSON text.
+        </p>
+        <p class="mt-4 text-sm">
+          <a href="https://github.com/rhoella/rhoella-rs/blob/main/docs/mcp.md" class="text-current dark:text-current-dark hover:underline">The rhoella-mcp documentation →</a>
+        </p>
+      </section>
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+        <pre class="rounded-gauge bg-chalk dark:bg-chalk-dark p-4 text-xs overflow-x-auto"><code>{`claude mcp add rhoella -- rhoella-mcp --cldr /path/to/rhoella-cldr
+
+# any MCP client that spawns stdio servers:
+{
+  "mcpServers": {
+    "rhoella": {
+      "command": "rhoella-mcp",
+      "args": ["--cldr", "/path/to/rhoella-cldr"]
+    }
+  }
+}`}</code></pre>
+      </section>
+    </div>
+
     <h2 class="display text-2xl sm:text-3xl mt-14">In the editor</h2>
     <div class="mt-4 grid gap-5 sm:grid-cols-3">
       <a href="https://github.com/rhoella/rhoella-rs/blob/main/docs/lsp.md" class="group block rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-5 hover:border-current dark:hover:border-current-dark transition-colors">
@@ -89,7 +129,7 @@ rhoella doctor                            # engine, extension, CLDR seal state`}
       </a>
       <a href="https://github.com/rhoella/rhoella-rs/tree/main/editors/vscode" class="group block rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-5 hover:border-current dark:hover:border-current-dark transition-colors">
         <p class="display text-lg group-hover:text-current dark:group-hover:text-current-dark transition-colors">rhoella-lang (VS Code)</p>
-        <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">Fluent and MF2 grammars, language configurations and the LSP client. Distributed as a VSIX release asset; a Marketplace listing is not yet published.</p>
+        <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">Fluent and MF2 grammars, language configurations and the LSP client. Distributed as a universal VSIX plus six platform-bundled variants (rhoella-lsp under bin/&lt;platform&gt;/); a Marketplace listing is not yet published.</p>
       </a>
       <a href="https://github.com/rhoella/rhoella-rs/tree/main/editors/tree-sitter" class="group block rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-5 hover:border-current dark:hover:border-current-dark transition-colors">
         <p class="display text-lg group-hover:text-current dark:group-hover:text-current-dark transition-colors">tree-sitter grammars</p>
@@ -99,6 +139,7 @@ rhoella doctor                            # engine, extension, CLDR seal state`}
 
     <p class="mt-8 text-sm text-ink-soft dark:text-ink-soft-dark max-w-3xl">
       Specification: <a href="/specs/cli/" class="text-current dark:text-current-dark hover:underline">the rhoella command line</a>.
+      Assurance: <a href="/specs/assurance/" class="text-current dark:text-current-dark hover:underline">trust signals and supply chain</a>.
       Use case: <a href="/use-cases/editors-agents/" class="text-current dark:text-current-dark hover:underline">editors, tooling and agents</a>.
       Or <a href="/start/" class="text-current dark:text-current-dark hover:underline">the other paths</a>.
     </p>

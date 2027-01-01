@@ -165,7 +165,7 @@ const localeLayer = [
   },
   {
     name: 'segmentations · transforms · unit conversion',
-    note: 'grapheme_boundaries, word_boundaries, sentence_boundaries and line_break_opportunities (UAX #29/#14 over the sealed CLDR 49.1 rules and UCD 18.0.0 properties), transforms / transliterate (265 of the 380 CLDR transforms) and convert_unit / convert_unit_to_preferred (the CLDR conversion tables with territory unit preferences).',
+    note: 'grapheme_boundaries, word_boundaries, sentence_boundaries and line_break_opportunities (UAX #29/#14 over the sealed CLDR 49.1 rules and UCD 18.0.0 properties), transforms / transliterate (285 of the 380 CLDR transforms) and convert_unit / convert_unit_to_preferred (the CLDR conversion tables with territory unit preferences).',
   },
   {
     name: 'locales · tags',
@@ -289,8 +289,9 @@ const specimen = [
       <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark">
         Faster than fluent-rs on every head-to-head row in the paired CI gate
         (rhoella {BENCHMARKS.rhoella} vs fluent-rs {BENCHMARKS.fluentRs}); the
-        four-way board adds ICU4X, fluent.js and intl-messageformat over
-        {' '}{FOURWAY.rows.length} rows — and prints the rows where ICU4X is faster.
+        eight-engine board adds ICU4X, fluent.js, intl-messageformat, the
+        FormatJS Rust formatters and messageformat 4 over
+        {' '}{FOURWAY.rows.length} rows — and prints the rows where a rival is faster.
         {' '}<a href="/benchmarks/" class="text-current dark:text-current-dark hover:underline">See the benchmarks →</a>
       </p>
     </div>
@@ -376,7 +377,7 @@ const specimen = [
       <p class="mt-2 text-ink-soft dark:text-ink-soft-dark max-w-2xl">
         The engine ships code; the locale data is the optional
         <a href="/data/" class="text-current dark:text-current-dark hover:underline">rhoella-cldr</a>
-        package — 1,322 CLDR 49.1 artifacts (plus 727 sealed binary forms), checksum-sealed, byte-identical on
+        package — 1,325 CLDR 49.1 artifacts (plus 727 sealed binary forms), checksum-sealed, byte-identical on
         every runtime. Numbers <em>render</em> in plurimath; rhoella owns
         the CLDR config and the localized vocabulary that tell it what the locale says.
       </p>
@@ -446,12 +447,13 @@ const specimen = [
         measurement of rhoella ({BENCHMARKS.rhoella}) against fluent-rs
         ({BENCHMARKS.fluentRs}) on thread CPU time, and criterion rows with a
         regression gate. rhoella is faster on all {BENCHMARKS.rows.length}
-        head-to-head rows; the four-way board adds ICU4X, fluent.js and
-        intl-messageformat — and prints the rows where ICU4X’s purpose-built
-        formatters are faster than rhoella’s raw CLDR primitives.
+        head-to-head rows; the eight-engine board adds ICU4X, fluent.js,
+        intl-messageformat, the FormatJS Rust formatters and messageformat 4
+        — and prints the rows where ICU4X’s purpose-built primitives or
+        FormatJS’s Rust formatter are faster than rhoella.
       </p>
       <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark">
-        <a href="/benchmarks/" class="text-current dark:text-current-dark hover:underline font-semibold">Numbers, the four-way board and the methodology →</a>
+        <a href="/benchmarks/" class="text-current dark:text-current-dark hover:underline font-semibold">Numbers, the eight-engine board and the methodology →</a>
         {' · '}
         <a href="https://github.com/rhoella/rhoella-rs/blob/main/docs/benchmarks.md" class="text-current dark:text-current-dark hover:underline">docs/benchmarks.md</a>
       </p>

@@ -112,12 +112,12 @@ export const BOARD_SECTIONS: BoardSection[] = [
       },
       {
         measure: 'Cross-leg surface parity matrix',
-        result: '179 surfaces (rhoella-testsuite v0.1.23)',
+        result: '182 surfaces (rhoella-testsuite v0.1.30)',
         evidence: [link('tools/surface_manifest.rb', `${REPO}/tools/surface_manifest.rb`)],
       },
       {
         measure: 'Sealed package verification',
-        result: '1,322 artifacts + 727 baked binaries, manifest SHA-256 seals, 57 family schemas',
+        result: '1,325 artifacts + 727 baked binaries, manifest SHA-256 seals, 60 family schemas',
         evidence: [link('tools/verify_cldr.rb', 'https://github.com/rhoella/rhoella-cldr/blob/main/tools/verify_cldr.rb')],
       },
     ],

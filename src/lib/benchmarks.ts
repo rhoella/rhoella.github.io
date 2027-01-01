@@ -44,7 +44,7 @@ export const BENCHMARKS = {
 }
 
 /*
- * The four-way board (rhoella-rs#124, extended by #146): rhoella against
+ * The eight-engine board (rhoella-rs#124, extended by #146): rhoella against
  * fluent-rs, the ICU4X formatters, the JS Fluent engines (fluent.js,
  * intl-messageformat) and the newer rivals (FormatJS's Rust formatters,
  * the JS messageformat 4 MF2 polyfill) on the same sources, from the

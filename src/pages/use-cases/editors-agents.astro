@@ -5,14 +5,20 @@ const tools = [
   {
     name: 'rhoella-lsp',
     kind: 'Language server · stdio JSON-RPC',
-    note: 'Diagnostics on open and change (the parser’s diagnostics with ranges narrowed to the offending id or attribute, duplicate-id warnings, opt-in cross-reference warnings, MF2 syntax and data-model errors), hover with the definition’s signature and documentation comment, definition and references across the workspace’s .ftl files, rename for message and term ids and for $variables, document symbols (the CST outline), quick-fix code actions (insert or remove the - term sigil, comment out a junk line) and whole-document formatting through rhoella fmt.',
+    note: 'Diagnostics on open and change (parser diagnostics with ranges narrowed to the offending id or attribute, duplicate-id warnings, opt-in cross-reference warnings, MF2 syntax and data-model errors), hover with signatures and documentation comments, definition and references across the workspace’s .ftl files, rename for message and term ids and $variables, document symbols and workspace symbols, completion (ids, terms, $variables, built-in functions and their named options), signature help, semantic tokens (FTL and MF2), quick-fix code actions (insert or remove the - term sigil, comment out a junk line), MF2 outline and MF2 variable rename, and whole-document formatting through rhoella fmt (FTL; MF2 formatting is not provided).',
     href: 'https://github.com/rhoella/rhoella-rs/blob/main/docs/lsp.md',
   },
   {
     name: 'rhoella + rhoella fmt',
     kind: 'CLI · release binaries and cargo install',
-    note: 'lint, validate (references, duplicate ids, plural select keys against the CLDR categories), fmt (canonical formatting over the CST, --check, --stdin), extract (a JSON catalog: per message id, attributes, variables, references), cldr verify, cldr locales, doctor. Per-platform release archives carry rhoella and rhoella-lsp with SHA-256 checksums.',
+    note: 'lint, validate (references, duplicate ids, plural select keys against the CLDR categories), fmt (canonical formatting over the CST, --check, --stdin), extract (a JSON catalog: per message id, attributes, variables, references), migrate icu-mf1 (ICU MessageFormat 1 → MF2 or Fluent with a loss report), xliff export/import (XLIFF 2.2 Core + the Plural, Gender, and Select module pgs:1.0), cldr verify, cldr locales, doctor. The gem’s executable carries the same commands except fmt and extract. Per-platform release archives carry rhoella, rhoella-lsp and rhoella-mcp with SHA-256 checksums.',
     href: 'https://github.com/rhoella/rhoella/blob/main/docs/cli.md',
+  },
+  {
+    name: 'rhoella-mcp',
+    kind: 'Model Context Protocol server · stdio',
+    note: 'An MCP server over the same Rust core (newline-delimited JSON-RPC 2.0 on stdin/stdout, the MCP stdio transport; protocol revision 2026-07-28 plus the classic handshake revisions): ten tools — rhoella_lint, rhoella_validate, rhoella_format, rhoella_extract, rhoella_segment, rhoella_collate, rhoella_transliterate, rhoella_convert_unit, rhoella_cldr_verify and rhoella_conformance. Installed by cargo install rhoella and carried in the release archives with rhoella and rhoella-lsp; no runtime, no TLS, no network.',
+    href: 'https://github.com/rhoella/rhoella-rs/blob/main/docs/mcp.md',
   },
   {
     name: 'tree-sitter grammars',
@@ -23,7 +29,7 @@ const tools = [
   {
     name: 'rhoella-lang',
     kind: 'VS Code extension',
-    note: 'Fluent and MF2 languages, TextMate grammars, language configurations (brackets, auto-closing, region folding, indentation), and a language client that launches rhoella-lsp. Packaged as a VSIX attached to each rhoella-rs release; a Marketplace listing is not yet published.',
+    note: 'Fluent and MF2 languages, TextMate grammars, language configurations (brackets, auto-closing, region folding, indentation), and a language client that launches rhoella-lsp. Each rhoella-rs release attaches a universal VSIX plus six platform-bundled variants (linux, darwin and win32, x64 and arm64) that carry the rhoella-lsp binary under bin/<platform>/ — the location the extension resolves before PATH. A Marketplace listing is not yet published.',
     href: 'https://github.com/rhoella/rhoella-rs/tree/main/editors/vscode',
   },
 ]
@@ -31,7 +37,7 @@ const tools = [
 
 <Layout
   title="Editors, tooling and agents — Rhoella use cases"
-  description="rhoella for editors, tooling and agents: a language server for Fluent and MessageFormat 2, tree-sitter grammars, a canonical formatter, a CLI with lint, validate and extract, and a VS Code extension."
+  description="rhoella for editors, tooling and agents: a language server for Fluent and MessageFormat 2 (completion, semantic tokens, rename, formatting), an MCP server for agents, tree-sitter grammars, a canonical formatter, a CLI with lint, validate, extract, migrate and XLIFF, and a VS Code extension."
   ogImage="/og/use-cases.png"
 >
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
@@ -42,7 +48,8 @@ const tools = [
       machinery an editor expects — diagnostics with spans, go to
       definition, find references, rename, formatting — served by the
       Rust core. rhoella ships that as a language server, a CLI, a
-      canonical formatter, tree-sitter grammars and a VS Code extension.
+      canonical formatter, an MCP server for agents, tree-sitter grammars
+      and a VS Code extension.
     </p>
 
     <div class="mt-10 grid gap-5 sm:grid-cols-2">
@@ -59,18 +66,24 @@ const tools = [
     </div>
 
     <section class="mt-10 rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
-      <h2 class="display text-xl">What is next</h2>
+      <h2 class="display text-xl">Shipped and verified</h2>
       <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed max-w-3xl">
-        The language server covers diagnostics, navigation, rename, outline,
-        quick fixes and formatting today; completion, signature help,
-        semantic tokens and workspace symbols are tracked in the
-        <a href="https://github.com/rhoella/rhoella-rs/issues/145" class="text-current dark:text-current-dark hover:underline">LSP completeness issue</a>.
-        A Model Context Protocol server over the same core is planned
-        (<a href="https://github.com/rhoella/rhoella-rs/issues/144" class="text-current dark:text-current-dark hover:underline">rhoella-mcp</a>).
+        Every capability above ships today: completion, signature help,
+        semantic tokens and workspace symbols sit beside diagnostics,
+        navigation, rename, outline, quick fixes and formatting in the
+        language server, and <code class="font-mono text-xs">rhoella-mcp</code>
+        serves the ten tools over MCP stdio. The release archives are built
+        reproducibly (fixed SOURCE_DATE_EPOCH, path remapping, deterministic
+        tarballs), carry SLSA build provenance and a SHA-256 checksum list,
+        and the repository runs ClusterFuzzLite fuzzing, a cargo-vet
+        baseline, Miri, sanitizers and mutation gates in CI —
+        <a href="/specs/assurance/" class="text-current dark:text-current-dark hover:underline">the assurance page</a>
+        lists every gate and the command to verify it.
       </p>
       <p class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-        <a href="/start/cli/" class="text-current dark:text-current-dark hover:underline font-semibold">CLI and LSP quickstart →</a>
+        <a href="/start/cli/" class="text-current dark:text-current-dark hover:underline font-semibold">CLI, LSP and MCP quickstart →</a>
         <a href="/specs/cli/" class="text-current dark:text-current-dark hover:underline">The command line specification →</a>
+        <a href="/specs/assurance/" class="text-current dark:text-current-dark hover:underline">Assurance and trust signals →</a>
         <a href="https://github.com/rhoella/rhoella-rs/releases" class="text-current dark:text-current-dark hover:underline">Release archives and the VSIX →</a>
       </p>
     </section>

@@ -8,7 +8,7 @@ const guarantees = [
   },
   {
     title: 'Checksum-sealed data',
-    note: '1,322 CLDR 49.1 artifacts plus 727 baked binary forms, every read verified against the manifest’s SHA-256 and byte-size seal. A corrupted or tampered file fails loudly; the data cannot silently change under a build.',
+    note: '1,325 CLDR 49.1 artifacts plus 727 baked binary forms, every read verified against the manifest’s SHA-256 and byte-size seal. A corrupted or tampered file fails loudly; the data cannot silently change under a build.',
   },
   {
     title: 'Small offline bundles',
@@ -20,7 +20,7 @@ const guarantees = [
   },
   {
     title: 'Supply-chain evidence',
-    note: 'The Rust release publishes a CycloneDX SBOM attached to each GitHub Release; npm publishes with build provenance; the crate carries cargo deny policy (advisories, licenses, sources, bans) in CI. The Rust core runs Miri, ASan/TSan fuzz smoke and mutation gates.',
+    note: 'Every release is built with SLSA build provenance (gh attestation verify on the gem, the npm tarball, the wheels, the .crate and the release archives), the repositories run OpenSSF Scorecard and publish SECURITY.md, the Rust release attaches a CycloneDX SBOM and produces reproducible binaries and deterministic tarballs (SOURCE_DATE_EPOCH, --remap-path-prefix), and CI gates on cargo deny, cargo vet, ClusterFuzzLite fuzzing, Miri, ASan/TSan fuzz smoke and mutation testing.',
   },
   {
     title: 'Verify it yourself',
