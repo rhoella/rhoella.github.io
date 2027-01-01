@@ -1,5 +1,5 @@
 /*
- * The specification suite: the metadata for the eighteen normative
+ * The specification suite: the metadata for the twenty normative
  * contracts rendered under /specs/<slug>/ (synced from the rhoella
  * gem's docs/). Titles, word counts, the covers summary and the issue
  * that landed each contract live here; the markdown lives in
@@ -27,7 +27,7 @@ export const SPECS: SpecMeta[] = [
     slug: 'cli',
     file: 'cli.md',
     title: 'The rhoella command line',
-    words: '1,118',
+    words: '1,122',
     covers: 'the rhoella executable (gem and standalone Rust binary): lint, validate (--locale, --cldr), cldr verify and cldr locales, doctor, fmt (--check, --stdin), extract, migrate icu-mf1 (ICU MessageFormat 1 → MF2/Fluent with the loss report); exit codes; package resolution.',
     issue: 'rhoella#267',
   },
@@ -67,9 +67,17 @@ export const SPECS: SpecMeta[] = [
     slug: 'icu-mf1-migration',
     file: 'icu-mf1-migration.md',
     title: 'Migrating ICU MessageFormat 1 → MessageFormat 2 / Fluent',
-    words: '2,601',
+    words: '2,613',
     covers: 'Rhoella::Migrate.icu_mf1 and the rhoella migrate icu-mf1 CLI: the ICU MessageFormat 1 grammar supported (argument types number/date/time/plural/selectordinal/select/spellout/ordinal, styles and ::skeletons, offset:N, =N exact arms, # rebinding, ICU apostrophe quoting), the MF2 mapping (.input/.local/.match, offset → :offset subtract, selectordinal → select=ordinal, multi-selector matches) and the FTL mapping, the loss categories (severity, category, message), the 59-case corpus cross-checked against FormatJS intl-messageformat, and the limits.',
     issue: 'rhoella#465',
+  },
+  {
+    slug: 'twitter-cldr-migration',
+    file: 'twitter-cldr-migration.md',
+    title: 'Migrating from twitter_cldr',
+    words: '1,648',
+    covers: 'the migration guide from twitter_cldr 6.x to rhoella + rhoella-cldr: install and data wiring, the number-boundary ruling, the verified API correspondence table (plurals, lists, dates, times, relative times, time zones, units, currencies, collation, transliteration, segmentation, names), before/after examples with outputs, what rhoella does not provide, the checklist, and the verify_cldr.rb --twitter (6.14) sweep.',
+    issue: null,
   },
   {
     slug: 'xliff',
@@ -158,6 +166,14 @@ export const SPECS: SpecMeta[] = [
     words: '3,696',
     covers: 'the 20-construct grammar (terminator placement by scope, nesting ladders vs reuse, boundary-class spacing with the aki ruling), the provenance tiers, the ISO 24229 written-language identity, the full role vocabulary (pause, range, dash, ellipsis, boundary spacing) with explicit null where a tradition lacks a construct, and the pack-delegation mapping table.',
     issue: 'rhoella#90',
+  },
+  {
+    slug: 'assurance',
+    file: 'assurance.md',
+    title: 'Assurance — trust signals and supply chain',
+    words: '1,718',
+    covers: 'how to verify the fleet: SLSA build provenance per repository (gh attestation verify for gems, the npm tarball, wheels, the .crate, release archives and VSIX), OpenSSF Scorecard and SECURITY.md, the CI assurance gates (Miri, ASan/TSan fuzz smoke, cargo-mutants, cargo deny, CycloneDX SBOM, fuzzing targets, vectors and oracle diffs, the Ractor sweep, the MF2 conformance check, the sealed-package verify/schema/delta/payload gates, the release audit), the sealed CLDR checksum model, the conformance and differential evidence, and the honestly recorded not-in-place list.',
+    issue: 'rhoella#466',
   },
 ]
 
