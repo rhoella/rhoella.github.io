@@ -55,10 +55,27 @@ const actionInputs = [
     <div class="mt-10 grid gap-5 lg:grid-cols-2">
       <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
         <h2 class="display text-xl">Install</h2>
-        <pre class="mt-3 rounded-gauge bg-chalk dark:bg-chalk-dark p-4 text-xs overflow-x-auto"><code>{`cargo install rhoella        # builds rhoella, rhoella-lsp and rhoella-mcp (needs a Rust toolchain)
-# or download the archive for your platform from the GitHub Releases page:
+        <pre class="mt-3 rounded-gauge bg-chalk dark:bg-chalk-dark p-4 text-xs overflow-x-auto"><code>{`# install script (Linux and macOS) — downloads, verifies the .sha256, installs rhoella, rhoella-lsp and rhoella-mcp:
+curl -fsSL https://raw.githubusercontent.com/rhoella/rhoella-rs/main/install.sh | sh
+
+# Windows (x64 and arm64), PowerShell 5.1 or later:
+irm https://raw.githubusercontent.com/rhoella/rhoella-rs/main/install.ps1 | iex
+
+# or from source (needs a Rust toolchain), or download the archive for your platform:
+cargo install rhoella
 #   rhoella-<version>-<target>.tar.gz  (.sha256 beside each, SHA256SUMS combined)`}</code></pre>
         <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          The install scripts are also attached to every release
+          (<code class="font-mono text-xs">install.sh</code>,
+          <code class="font-mono text-xs">install.ps1</code> — listed in
+          <code class="font-mono text-xs">SHA256SUMS</code> and attested), so you can
+          inspect them there before running. Flags and environment variables:
+          <code class="font-mono text-xs">--version VER</code> /
+          <code class="font-mono text-xs">RHOELLA_VERSION</code>,
+          <code class="font-mono text-xs">--dir DIR</code> /
+          <code class="font-mono text-xs">RHOELLA_INSTALL_DIR</code>,
+          <code class="font-mono text-xs">--target TARGET</code>, and
+          <code class="font-mono text-xs">--dry-run</code>.
           <a href="https://github.com/rhoella/rhoella-rs/releases" class="text-current dark:text-current-dark hover:underline">rhoella-rs releases</a>
           carry linux (gnu and musl, x86_64 and aarch64), macOS (x86_64 and
           aarch64) and Windows (x86_64 and aarch64) archives plus the VS Code
