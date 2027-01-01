@@ -16,11 +16,11 @@ const pieces = [
   },
   {
     title: 'Transliteration and text',
-    note: 'CLDR transforms (Cyrillic, Greek, Hiragana and Katakana, Han, Hangul and more — 265 of the 380 CLDR transforms supported) and the punctuation profiles: an authored construct grammar keyed by written-language code with selectable traditions.',
+    note: 'CLDR transforms (Cyrillic, Greek, Hiragana and Katakana, Han, Hangul and more — 285 of the 380 CLDR transforms supported) with normalization (NFC/NFD/NFKC/NFKD) pinned to UCD 18.0.0 on every runtime, and the punctuation profiles: an authored construct grammar keyed by written-language code with selectable traditions.',
   },
   {
     title: 'Catalogs you can validate in CI',
-    note: 'rhoella lint reports parser errors with lines; rhoella validate checks references, duplicate ids and plural select keys against the sealed CLDR plural categories; rhoella fmt canonicalizes FTL; rhoella cldr verify checks the data package.',
+    note: 'rhoella lint reports parser errors with lines; rhoella validate checks references, duplicate ids and plural select keys against the sealed CLDR plural categories; rhoella fmt canonicalizes FTL; rhoella cldr verify checks the data package; rhoella xliff export/import round-trips catalogs as XLIFF 2.2 (Core + the Plural, Gender, and Select module pgs:1.0) for translation pipelines; rhoella migrate icu-mf1 converts legacy ICU MessageFormat 1 catalogs to MF2 or Fluent.',
   },
 ]
 ---
@@ -60,7 +60,9 @@ const pieces = [
         <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><a href="/specs/unit-conversion/" class="text-current dark:text-current-dark hover:underline">Unit conversion</a> and <a href="/specs/units-and-currencies/" class="text-current dark:text-current-dark hover:underline">units and currencies</a> — the conversion tables, the preferences, the vocabulary.</li>
         <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><a href="/specs/transforms/" class="text-current dark:text-current-dark hover:underline">CLDR transforms</a> — transliteration over the baked rule text, with the ICU uconv gate.</li>
         <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><a href="/specs/punctuation-profile/" class="text-current dark:text-current-dark hover:underline">Punctuation profiles</a> — the authored construct grammar and role vocabulary.</li>
-        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><a href="/specs/cli/" class="text-current dark:text-current-dark hover:underline">The rhoella command line</a> — lint, validate, fmt, cldr verify, doctor.</li>
+        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><a href="/specs/cli/" class="text-current dark:text-current-dark hover:underline">The rhoella command line</a> — lint, validate, fmt, extract, migrate icu-mf1, xliff export/import, cldr verify, doctor.</li>
+        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><a href="/specs/xliff/" class="text-current dark:text-current-dark hover:underline">XLIFF 2.2 round-trip</a> and <a href="/specs/icu-mf1-migration/" class="text-current dark:text-current-dark hover:underline">ICU MessageFormat 1 migration</a> — the interchange and upgrade paths for publication catalogs.</li>
+        <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><a href="/specs/assurance/" class="text-current dark:text-current-dark hover:underline">Assurance</a> — provenance, reproducibility and the CI gates behind every release.</li>
         <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><a href="/conformance/" class="text-current dark:text-current-dark hover:underline">The conformance board</a> — every count with its evidence link.</li>
       </ul>
       <p class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">

@@ -49,7 +49,7 @@ const pillars = [
   {
     id: 'sealed-data',
     title: 'A sealed, verifiable, optional CLDR layer',
-    text: 'The engine ships code only. Locale data is the optional rhoella-cldr package — 1,322 CLDR 49.1 artifacts plus 727 sealed binary forms, each SHA-256 verified against the manifest on every read, with a deterministic subset builder and verified on-demand HTTP loaders for the browser and the server. No ICU at runtime; one pinned CLDR release (49.1.0) and UCD 18.0.0 on every platform instead of whatever the host happens to carry.',
+    text: 'The engine ships code only. Locale data is the optional rhoella-cldr package — 1,325 CLDR 49.1 artifacts plus 727 sealed binary forms, each SHA-256 verified against the manifest on every read, with a deterministic subset builder and verified on-demand HTTP loaders for the browser and the server. No ICU at runtime; one pinned CLDR release (49.1.0) and UCD 18.0.0 on every platform instead of whatever the host happens to carry.',
     links: [
       { label: 'The sealed data package', href: '/data/' },
       { label: 'Locale data package specification', href: '/specs/locale-data-package/' },
@@ -58,7 +58,7 @@ const pillars = [
   {
     id: 'verified',
     title: 'Verification as a product feature',
-    text: `The official unicode-org MessageFormat 2 suite passes ${CONFORMANCE.mf2CasesPass}/${CONFORMANCE.mf2SuiteCases} in every leg. Outside implementations are run as independent oracles — ICU through Node’s Intl, the Unicode break tests, ICU’s uconv for transliteration, ICU4X 2.4 for the overlapping CLDR surfaces (78,205 cases, 655 ruled by a documented taxonomy, 0 undocumented) — and every count on the board names the tool or artifact it can be checked against.`,
+    text: `The official unicode-org MessageFormat 2 suite passes ${CONFORMANCE.mf2CasesPass}/${CONFORMANCE.mf2SuiteCases} in every leg. Outside implementations are run as independent oracles — ICU through Node’s Intl, the Unicode break tests, ICU’s uconv for transliteration, ICU4X 2.4 for the overlapping CLDR surfaces (78,205 cases, 428 ruled by a documented taxonomy, 0 undocumented) — and every count on the board names the tool or artifact it can be checked against.`,
     links: [
       { label: 'Conformance board', href: '/conformance/' },
       { label: 'MessageFormat 2 specification', href: '/specs/messageformat2/' },
@@ -67,9 +67,9 @@ const pillars = [
   {
     id: 'fast',
     title: 'Fast, and honest about where it is not',
-    text: `On the same Fluent sources the Rust core beats fluent-rs ${BENCHMARKS.fluentRs} on every head-to-head row — parse → bundle (small and 200 messages), variables, plural select, term references and cold start — and the four-way board adds ICU4X, fluent.js and intl-messageformat over ${FOURWAY.rows.length} rows with an identical-output precheck. On raw single CLDR primitives ICU4X’s purpose-built formatters are faster than rhoella’s (plural category, number format, list format, collation compare); the board prints those rows too.`,
+    text: `On the same Fluent sources the Rust core beats fluent-rs ${BENCHMARKS.fluentRs} on every head-to-head row — parse → bundle (small and 200 messages), variables, plural select, term references and cold start — and the eight-engine board adds ICU4X, fluent.js, intl-messageformat, the FormatJS Rust formatters and messageformat 4 over ${FOURWAY.rows.length} rows with an identical-output precheck. On raw single CLDR primitives ICU4X’s purpose-built formatters are faster than rhoella’s (plural category, number format, list format, collation compare) and FormatJS’s Rust ICU formatter is faster on cold start; the board prints those rows too.`,
     links: [
-      { label: 'Benchmarks and the four-way board', href: '/benchmarks/' },
+      { label: 'Benchmarks and the eight-engine board', href: '/benchmarks/' },
       { label: 'Benchmark methodology', href: 'https://github.com/rhoella/rhoella-rs/blob/main/docs/benchmarks.md' },
     ],
   },

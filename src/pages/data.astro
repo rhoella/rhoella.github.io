@@ -43,7 +43,7 @@ const families = [
   },
   {
     title: 'Text and segmentation',
-    note: 'segmentation-rules.json (the CLDR 49.1 grapheme/word/sentence/line rule chains plus locale overrides), unicode-properties.json (UCD 18.0.0 property tables), segmentations.json, and transforms.json (all 380 CLDR transforms with verbatim rule text).',
+    note: 'segmentation-rules.json (the CLDR 49.1 grapheme/word/sentence/line rule chains plus locale overrides, with the Unicode 18.0.0 GB9c and LB12a rule overrides), unicode-properties.json (UCD 18.0.0 property tables), break-dfa.json (the UAX #14/#29 break-DFA tables), normalization.json (UCD 18.0.0 compatibility decompositions and composition exclusions), segmentations.json, and transforms.json (all 380 CLDR transforms with verbatim rule text).',
   },
   {
     title: 'Names and display',
@@ -106,7 +106,7 @@ const modes = [
 
 <Layout
   title="The data package — Rhoella"
-  description="rhoella-cldr: the sealed CLDR 49.1 locale data layer — 1,322 artifacts plus 727 sealed binary forms, checksum-verified on every read, optional and ICU-free, with a deterministic subset builder and verified on-demand HTTP loaders."
+  description="rhoella-cldr: the sealed CLDR 49.1 locale data layer — 1,325 artifacts plus 727 sealed binary forms, checksum-verified on every read, optional and ICU-free, with a deterministic subset builder and verified on-demand HTTP loaders."
   ogImage="/og/data.png"
 >
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
@@ -115,7 +115,7 @@ const modes = [
     <p class="mt-5 max-w-3xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
       The engine ships code; the locale data is the optional
       <a href="https://github.com/rhoella/rhoella-cldr" class="text-current dark:text-current-dark hover:underline">rhoella-cldr</a>
-      package — <strong>1,322 artifacts plus 727 sealed binary forms</strong>
+      package — <strong>1,325 artifacts plus 727 sealed binary forms</strong>
       baked from one pinned CLDR release (49.1.0) and the matching Unicode
       Character Database (18.0.0), for 96 locales. Every artifact is
       verified against the manifest’s SHA-256 seal on every read. Core
