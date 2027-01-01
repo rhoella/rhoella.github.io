@@ -40,7 +40,7 @@ export const CONFORMANCE = {
   oracleFamilies: 40,
   oracleCases: 78747,
   sweepCases: 3264,
-  surfaces: 179,
+  surfaces: 182,
 } as const
 
 export const EVIDENCE = {
