@@ -1,0 +1,302 @@
+---
+import Layout from '../../layouts/Layout.astro'
+
+/*
+ * The rhoella-mcp Model Context Protocol server — the canonical facts
+ * from rhoella-rs docs/mcp.md: the stdio transport, the two protocol
+ * revision families, the ten read-only tools, the error codes and the
+ * limits. Kept in sync with the rhoella-rs source document linked at the
+ * bottom of the page.
+ */
+
+const revisions = [
+  {
+    revision: '2026-07-28',
+    name: 'stateless',
+    shape:
+      'No initialize handshake. Every request carries its protocol version in params._meta["io.modelcontextprotocol/protocolVersion"] (and io.modelcontextprotocol/clientCapabilities; io.modelcontextprotocol/clientInfo is accepted). Results carry resultType: "complete" and _meta["io.modelcontextprotocol/serverInfo"] ({"name": "rhoella-mcp", "version": …}). tools/list and server/discover are cacheable: ttlMs: 3600000, cacheScope: "public". An unsupported version is JSON-RPC error -32022 with data: {"supported": [...], "requested": ...}. initialize and ping were removed and answer -32601.',
+  },
+  {
+    revision: '2025-11-25 and earlier (2025-06-18, 2025-03-26, 2024-11-05)',
+    name: 'classic handshake',
+    shape:
+      'initialize (request protocolVersion; a known version is echoed, an unknown one receives our latest classic version 2025-11-25) → notifications/initialized → requests. Classic result shapes (no resultType, no ttlMs). ping → {}. The tools answer without any handshake as well — the server holds no per-connection state.',
+  },
+]
+
+const tools = [
+  {
+    name: 'rhoella_lint',
+    args: 'source or path',
+    result:
+      '{clean, errorCount, diagnostics: [{file, type, message, line, column, span}]} — mirrors rhoella lint',
+  },
+  {
+    name: 'rhoella_validate',
+    args: 'source or path, or sources: [{source|path}]; optional locale, cldrPath',
+    result:
+      '{clean, files, messages, errorCount, errors: ["file: detail", …]} — mirrors rhoella validate: parser diagnostics, duplicate ids, undefined message/term/attribute references, NUMBER-select keys against the CLDR cardinal categories of locale (with the sealed package at cldrPath, which also becomes the server’s data directory)',
+  },
+  {
+    name: 'rhoella_format',
+    args: 'source or path',
+    result:
+      '{ok: true, changed, formatted} or, on parse errors, ok: false, diagnostics: […] with isError: true — mirrors rhoella fmt (never writes)',
+  },
+  {
+    name: 'rhoella_extract',
+    args: 'source or path, or sources: [{source|path}]',
+    result:
+      '{files: [{path, messages: [{id, attributes, variables, references}]}], messageCount, errorCount, diagnostics} — the rhoella extract catalog plus diagnostics',
+  },
+  {
+    name: 'rhoella_segment',
+    args: 'text (required); kind: grapheme (default) / word / sentence / line (aliases graphemes, grapheme_cluster(s), words, sentences, lines accepted); optional locale',
+    result:
+      '{kind, locale, offsetUnit: "code_point", boundaries: [offsets], segments: [strings]} — UAX #29 boundaries over the sealed CLDR rules and UCD 18.0.0 property tables; UAX #14 line-break opportunities (no 0, ends with the text length); locale selects a baked locale override (el, en-US-POSIX, ja, zh, zh-Hant) through the subtag ladder',
+  },
+  {
+    name: 'rhoella_collate',
+    args: 'locale?, options?, and one of: a + b (compare) · strings (sort) · key (sort key)',
+    result:
+      '{compare: "less"|"equal"|"greater", a, b, locale} · {sorted: […], count, locale} · {sortKey: "<hex>", key, locale}. options: {strength: primary|secondary|tertiary|quaternary|identical, case_first: upper|lower, case_level, numeric, ignore_punctuation} (the shared CollationOptions shape)',
+  },
+  {
+    name: 'rhoella_transliterate',
+    args: 'text, transform (CLDR transform id or alias, e.g. Cyrillic-Latin, Hiragana-Latin, Han-Latin, Fullwidth-Halfwidth)',
+    result:
+      '{result, transform}; unknown ids raise UnknownTransformError, ids outside the compiled scope UnsupportedTransformError',
+  },
+  {
+    name: 'rhoella_convert_unit',
+    args: 'one of: value + from + to (single unit id) · value + from + to: [unit ids] (mixed-unit chain) · value + from + locale (+ usage; or preferred: true) (the locale’s preferred unit) · unit alone (its quantity). value is decimal text or a JSON number',
+    result:
+      '{value, from, to} · {parts: [{unit, value}], from, to} · {unit, parts: [{unit, value}]} (preferred) · {unit, quantity} — exact decimal arithmetic over the sealed unit-conversion factors',
+  },
+  {
+    name: 'rhoella_cldr_verify',
+    args: 'path?',
+    result:
+      '{verified: true, path, release, locales: […], localeCount} — verifies every artifact seal and every baked binary of the sealed package at path (which becomes the server’s data directory) or of the loaded one; mirrors rhoella cldr verify',
+  },
+  {
+    name: 'rhoella_conformance',
+    args: 'none',
+    result:
+      '{server: {name, version}, engine: {name, language, core, platform}, formats: ["fluent", "messageformat2"], protocolVersions: {modern: […], classic: […]}, tools: […], cldr: {loaded, release?, localeCount?} | {loaded: false, error}}',
+  },
+]
+
+const errors = [
+  { code: '-32700', when: 'a line that is not JSON (id: null; the session continues)' },
+  { code: '-32600', when: 'a message that is not an object, or a request without method' },
+  { code: '-32601', when: 'an unknown method (also initialize/ping with an inline 2026-07-28 version)' },
+  { code: '-32602', when: 'invalid params: initialize without protocolVersion, tools/call without name, or an unknown tool name (Unknown tool: …)' },
+  { code: '-32022', when: 'an inline protocol version the server does not support (data.supported, data.requested)' },
+]
+
+const exampleRequest = `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"rhoella_segment","arguments":{"text":"Hello, world!","kind":"word"}}}`
+
+const exampleResponse = `{"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"{\\n  \\"kind\\": \\"word\\",\\n  \\"locale\\": null,\\n  \\"offsetUnit\\": \\"code_point\\",\\n  \\"boundaries\\": [\\n    0,\\n    5,\\n    6,\\n    7,\\n    12,\\n    13\\n  ],\\n  \\"segments\\": [\\n    \\"Hello\\",\\n    \\",\\",\\n    \\" \\",\\n    \\"world\\",\\n    \\"!\\"\\n  ]\\n}"}],"isError":false}}`
+---
+
+<Layout
+  title="MCP server (rhoella-mcp) — Rhoella"
+  description="rhoella-mcp: the Model Context Protocol server over the Rhoella Rust core — stdio newline-delimited JSON-RPC, protocol revision 2026-07-28 and the classic handshake revisions, and ten read-only tools for lint, validate, format, extract, segment, collate, transliterate, convert units, verify the sealed CLDR package and report conformance."
+  ogImage="/og/spec-cli.png"
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-graphite dark:text-graphite-dark">Docs · Agent tooling</p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">The MCP server for agents: <span class="font-mono text-3xl sm:text-4xl">rhoella-mcp</span></h1>
+    <p class="mt-5 max-w-3xl text-lg text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      <code class="font-mono text-xs">rhoella-mcp</code> is the Rhoella Model Context Protocol
+      (MCP) server over the Rust core (<a href="https://github.com/rhoella/rhoella-rs/issues/144" class="text-current dark:text-current-dark hover:underline">rhoella-rs#144</a>).
+      It exposes the engine’s localization tools to agents and MCP-capable
+      editors — lint, validate, format and extract Fluent (FTL) resources;
+      segment text (UAX #29 / UAX #14); collate strings (UCA with CLDR
+      tailorings); transliterate (CLDR transforms); convert units; verify and
+      describe the sealed CLDR data package — over JSON-RPC 2.0 on
+      stdin/stdout, with only <code class="font-mono text-xs">std</code> and
+      <code class="font-mono text-xs">serde_json</code>: no runtime, no TLS, no
+      network.
+    </p>
+
+    <div class="mt-10 grid gap-5 lg:grid-cols-2">
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+        <h2 class="display text-xl">Install and run</h2>
+        <pre class="mt-3 rounded-gauge bg-chalk dark:bg-chalk-dark p-4 text-xs overflow-x-auto"><code>{`cargo install rhoella          # installs rhoella, rhoella-lsp and rhoella-mcp
+rhoella-mcp --help
+rhoella-mcp --version`}</code></pre>
+        <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          Release archives (<code class="font-mono text-xs">rhoella-&lt;version&gt;-&lt;target&gt;.tar.gz</code>
+          from the <a href="https://github.com/rhoella/rhoella-rs/releases" class="text-current dark:text-current-dark hover:underline">rhoella-rs releases</a>)
+          carry all three binaries; put the directory on
+          <code class="font-mono text-xs">PATH</code>.
+        </p>
+      </section>
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+        <h2 class="display text-xl">Client configuration</h2>
+        <pre class="mt-3 rounded-gauge bg-chalk dark:bg-chalk-dark p-4 text-xs overflow-x-auto"><code>{`claude mcp add rhoella -- rhoella-mcp --cldr /path/to/rhoella-cldr`}</code></pre>
+        <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          Any MCP client that spawns stdio servers (Claude Desktop, editors,
+          agent frameworks):
+        </p>
+        <pre class="mt-2 rounded-gauge bg-chalk dark:bg-chalk-dark p-4 text-xs overflow-x-auto"><code>{`{
+  "mcpServers": {
+    "rhoella": {
+      "command": "rhoella-mcp",
+      "args": ["--cldr", "/path/to/rhoella-cldr"]
+    }
+  }
+}`}</code></pre>
+      </section>
+    </div>
+
+    <p class="mt-5 max-w-3xl text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      <code class="font-mono text-xs">--cldr PATH</code> points the CLDR loader
+      at a sealed rhoella-cldr package at startup (otherwise
+      <code class="font-mono text-xs">RHOELLA_CLDR_DATA</code> or the installed
+      package resolves it). The tools that read CLDR data
+      (<code class="font-mono text-xs">rhoella_segment</code>,
+      <code class="font-mono text-xs">rhoella_collate</code>,
+      <code class="font-mono text-xs">rhoella_transliterate</code>,
+      <code class="font-mono text-xs">rhoella_convert_unit</code>,
+      <code class="font-mono text-xs">rhoella_validate</code> with
+      <code class="font-mono text-xs">locale</code>,
+      <code class="font-mono text-xs">rhoella_conformance</code>) fail loudly
+      with the <code class="font-mono text-xs">CldrError</code> message when no
+      package is available. The <a href="/data/" class="text-current dark:text-current-dark hover:underline">data package</a>
+      page describes the sealed package and the verified loaders.
+    </p>
+
+    <h2 class="display text-2xl sm:text-3xl mt-14">Transport and protocol revisions</h2>
+    <p class="mt-3 max-w-3xl text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      MCP’s <strong>stdio transport</strong>: newline-delimited JSON-RPC 2.0 —
+      one JSON message per line in each direction, no embedded newlines. The
+      server answers each request whole and keeps no session state; it
+      implements <strong>tools only</strong>
+      (<code class="font-mono text-xs">tools/list</code>,
+      <code class="font-mono text-xs">tools/call</code>, and
+      <code class="font-mono text-xs">server/discover</code>). Both protocol
+      revisions in circulation are served:
+    </p>
+    <div class="mt-6 overflow-x-auto rounded-gauge border border-rule dark:border-rule-dark">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark bg-paper dark:bg-paper-dark">
+            <th class="py-2 px-4 font-medium">revision</th>
+            <th class="py-2 px-4 font-medium">shape</th>
+          </tr>
+        </thead>
+        <tbody class="text-ink-soft dark:text-ink-soft-dark">
+          {revisions.map((r) => (
+            <tr class="border-t border-rule dark:border-rule-dark align-top">
+              <td class="py-3 px-4 whitespace-nowrap">
+                <span class="font-mono text-xs">{r.revision}</span>
+                <span class="block font-mono text-[11px] text-graphite dark:text-graphite-dark">{r.name}</span>
+              </td>
+              <td class="py-3 px-4 leading-relaxed">{r.shape}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-4 max-w-3xl text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      <code class="font-mono text-xs">server/discover</code> is answered in the
+      modern result shape in every case (clients may call it before any other
+      request, including as a backward-compatibility probe on stdio). Its
+      <code class="font-mono text-xs">supportedVersions</code> is
+      <code class="font-mono text-xs">["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]</code>;
+      a request that carries one of the classic versions inline in
+      <code class="font-mono text-xs">_meta</code> receives the classic result
+      shape. A 2026-07-28 client starts with
+      <code class="font-mono text-xs">server/discover</code> and sends the
+      protocol version inline with every request; a 2025-11-25 client starts
+      with <code class="font-mono text-xs">initialize</code> and
+      <code class="font-mono text-xs">notifications/initialized</code>. The same
+      binary answers both.
+    </p>
+
+    <h2 class="display text-2xl sm:text-3xl mt-14">The ten tools</h2>
+    <p class="mt-3 max-w-3xl text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      Every tool returns one <code class="font-mono text-xs">content</code> item
+      of type <code class="font-mono text-xs">text</code> holding
+      pretty-printed JSON. No tool modifies the filesystem:
+      <code class="font-mono text-xs">rhoella_format</code> returns the
+      formatted text, it does not write it.
+    </p>
+    <div class="mt-6 overflow-x-auto rounded-gauge border border-rule dark:border-rule-dark">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark bg-paper dark:bg-paper-dark">
+            <th class="py-2 px-4 font-medium">tool</th>
+            <th class="py-2 px-4 font-medium">arguments</th>
+            <th class="py-2 px-4 font-medium">result (JSON text)</th>
+          </tr>
+        </thead>
+        <tbody class="text-ink-soft dark:text-ink-soft-dark">
+          {tools.map((t) => (
+            <tr class="border-t border-rule dark:border-rule-dark align-top">
+              <td class="py-3 px-4 font-mono text-xs whitespace-nowrap">{t.name}</td>
+              <td class="py-3 px-4 font-mono text-xs leading-relaxed">{t.args}</td>
+              <td class="py-3 px-4 leading-relaxed">{t.result}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="display text-2xl sm:text-3xl mt-14">Example</h2>
+    <p class="mt-3 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      One line in, one line out — a word segmentation over the sealed CLDR rules:
+    </p>
+    <pre class="mt-3 rounded-gauge bg-chalk dark:bg-chalk-dark p-4 text-xs overflow-x-auto"><code>{exampleRequest}</code></pre>
+    <pre class="mt-2 rounded-gauge bg-chalk dark:bg-chalk-dark p-4 text-xs overflow-x-auto"><code>{exampleResponse}</code></pre>
+
+    <h2 class="display text-2xl sm:text-3xl mt-14">JSON-RPC error codes</h2>
+    <div class="mt-6 overflow-x-auto rounded-gauge border border-rule dark:border-rule-dark">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark bg-paper dark:bg-paper-dark">
+            <th class="py-2 px-4 font-medium">code</th>
+            <th class="py-2 px-4 font-medium">when</th>
+          </tr>
+        </thead>
+        <tbody class="text-ink-soft dark:text-ink-soft-dark">
+          {errors.map((e) => (
+            <tr class="border-t border-rule dark:border-rule-dark align-top">
+              <td class="py-3 px-4 font-mono text-xs whitespace-nowrap">{e.code}</td>
+              <td class="py-3 px-4 leading-relaxed">{e.when}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-4 max-w-3xl text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      Errors <strong>inside</strong> a tool call are not protocol errors: per the
+      MCP specification a <code class="font-mono text-xs">tools/call</code>
+      result carries <code class="font-mono text-xs">isError: true</code> with
+      the message in its <code class="font-mono text-xs">content</code> text —
+      invalid arguments (<code class="font-mono text-xs">Invalid arguments for tool &lt;name&gt;: Missing required property '…'</code>)
+      and execution errors (unreadable file, <code class="font-mono text-xs">CldrError</code>,
+      <code class="font-mono text-xs">UnknownTransformError</code>,
+      <code class="font-mono text-xs">IncompatibleUnitsError</code>, …). The
+      message text of the latter is the engine error’s
+      <code class="font-mono text-xs">Display</code> form.
+    </p>
+
+    <h2 class="display text-2xl sm:text-3xl mt-14">Limits</h2>
+    <ul class="mt-4 max-w-3xl space-y-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+      <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>Tools only: no resources, prompts, subscriptions, tasks or multi-round-trip requests; no server-initiated requests. No pagination (<code class="font-mono text-xs">tools/list</code> is one page, in a deterministic order). Not implemented: <code class="font-mono text-xs">subscriptions/listen</code>, the tasks extension, sampling and log notifications.</li>
+      <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>Read-only: nothing writes files or talks to the network.</li>
+      <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><code class="font-mono text-xs">rhoella_cldr_verify</code> and <code class="font-mono text-xs">rhoella_validate</code> with <code class="font-mono text-xs">cldrPath</code> switch the process’s CLDR data directory (a <code class="font-mono text-xs">set_data_dir</code> call), which affects later calls in the same session.</li>
+      <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>Source arguments are UTF-8 text; file reads are unbounded (like the CLI).</li>
+      <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>The protocol surface, the tool schemas and the error shapes are pinned by <code class="font-mono text-xs">tests/mcp.rs</code>, which drives the real binary over pipes and the server in-process against a sealed CLDR package.</li>
+    </ul>
+
+    <p class="mt-10 text-sm">
+      <a href="https://github.com/rhoella/rhoella-rs/blob/main/docs/mcp.md" class="text-current dark:text-current-dark hover:underline">The rhoella-mcp source documentation on GitHub →</a>
+      <span class="block mt-2 text-ink-soft dark:text-ink-soft-dark">See also <a href="/start/cli/" class="text-current dark:text-current-dark hover:underline">CLI and editor quickstart</a> and <a href="/use-cases/editors-agents/" class="text-current dark:text-current-dark hover:underline">Editors, tooling and agents</a>.</span>
+    </p>
+  </section>
+</Layout>
