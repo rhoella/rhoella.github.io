@@ -15,11 +15,20 @@ const commands = [
   { cmd: 'rhoella-lsp', note: 'The language server over stdio JSON-RPC: diagnostics, hover, definition, references, rename, document symbols, workspace symbols, completion, signature help, semantic tokens (FTL and MF2), MF2 outline and variable rename, quick fixes and formatting through rhoella fmt. Ships beside rhoella in the release archives.' },
   { cmd: 'rhoella-mcp [--cldr PATH]', note: 'The Model Context Protocol server over the same core (stdio, newline-delimited JSON-RPC 2.0; protocol revision 2026-07-28 and the classic revisions): ten tools — rhoella_lint, rhoella_validate, rhoella_format, rhoella_extract, rhoella_segment, rhoella_collate, rhoella_transliterate, rhoella_convert_unit, rhoella_cldr_verify, rhoella_conformance. Ships beside rhoella and rhoella-lsp.' },
 ]
+
+const actionInputs = [
+  { name: 'command', def: 'lint', note: 'lint, validate, fmt, fmt-check (rhoella fmt --check: lists the files that would change and exits 1), extract.' },
+  { name: 'files', def: '**/*.ftl', note: 'Space-separated paths or glob patterns (**/ is recursive), expanded from the workspace root.' },
+  { name: 'locale', def: '—', note: 'BCP 47 locale for validate: the plural categories of the sealed CLDR package the NUMBER(...) select keys are checked against.' },
+  { name: 'cldr-path', def: '—', note: 'Sealed rhoella-cldr package directory for validate (passed as --cldr PATH).' },
+  { name: 'version', def: 'the action’s ref tag, else latest', note: 'Release version to download (rhoella/rhoella-rs@v0.3.81 → 0.3.81).' },
+  { name: 'binary', def: '—', note: 'Path to an existing rhoella (or rhoella.exe) binary; skips the download.' },
+]
 ---
 
 <Layout
   title="CLI and editor quickstart — Rhoella"
-  description="Get started with the rhoella CLI (lint, validate, fmt, extract, migrate icu-mf1, xliff), the rhoella-lsp language server, the rhoella-mcp MCP server, the tree-sitter grammars and the VS Code extension: install, run, verify."
+  description="Get started with the rhoella CLI (lint, validate, fmt, extract, migrate icu-mf1, xliff), the rhoella-lsp language server, the rhoella-mcp MCP server, the GitHub Action, the container image, the tree-sitter grammars and the VS Code extension: install, run, verify."
   ogImage="/og/start.png"
 >
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
@@ -36,7 +45,11 @@ const commands = [
       <code class="font-mono text-xs">rhoella</code> executable with the same
       commands (lint, validate, migrate icu-mf1, xliff export/import, cldr
       verify/locales, doctor); the two distributions agree on output lines and
-      exit codes, and the standalone binary adds fmt and extract.
+      exit codes, and the standalone binary adds fmt and extract. The same
+      binary runs in CI through the composite GitHub Action
+      (<code class="font-mono text-xs">rhoella/rhoella-rs@v0.3.81</code>) or
+      the <code class="font-mono text-xs">ghcr.io/rhoella/rhoella</code>
+      container image.
     </p>
 
     <div class="mt-10 grid gap-5 lg:grid-cols-2">
@@ -135,6 +148,74 @@ rhoella doctor                            # engine, extension, CLDR seal state`}
         <p class="display text-lg group-hover:text-current dark:group-hover:text-current-dark transition-colors">tree-sitter grammars</p>
         <p class="mt-2 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">Fluent and MessageFormat 2 grammars with highlight queries and corpus tests.</p>
       </a>
+    </div>
+
+    <h2 class="display text-2xl sm:text-3xl mt-14">In CI: the GitHub Action</h2>
+    <div class="mt-4 grid gap-5 lg:grid-cols-2">
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+        <pre class="rounded-gauge bg-chalk dark:bg-chalk-dark p-4 text-xs overflow-x-auto"><code>{`- uses: rhoella/rhoella-rs@v0.3.81
+  with:
+    command: lint
+    files: 'locales/**/*.ftl'
+- uses: rhoella/rhoella-rs@v0.3.81
+  with:
+    command: fmt-check
+    files: 'locales/**/*.ftl'
+- uses: rhoella/rhoella-rs@v0.3.81
+  with:
+    command: validate
+    locale: en
+    cldr-path: vendor/rhoella-cldr
+    files: 'locales/**/*.ftl'`}</code></pre>
+      </section>
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+        <p class="text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          <code class="font-mono text-xs">action.yml</code> at the root of <a href="https://github.com/rhoella/rhoella-rs" class="text-current dark:text-current-dark hover:underline">rhoella/rhoella-rs</a> is a composite action that runs the CLI in a workflow on Linux, macOS and Windows runners. It resolves the release archive for the runner’s OS and architecture (<code class="font-mono text-xs">rhoella-&lt;version&gt;-&lt;target&gt;.tar.gz</code> from the GitHub Release), verifies its <code class="font-mono text-xs">.sha256</code> against the published checksum, unpacks <code class="font-mono text-xs">rhoella</code> to <code class="font-mono text-xs">$RUNNER_TEMP/rhoella-bin</code> and runs the command.
+        </p>
+        <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          The <code class="font-mono text-xs">action-smoke</code> job in <code class="font-mono text-xs">ci.yml</code> exercises the action through <code class="font-mono text-xs">uses: ./</code> against the published <code class="font-mono text-xs">v0.3.81</code> archive: lint, fmt-check (a canonical pass and an unformatted fail with its exit code propagated), fmt in place, and validate against the sealed CLDR fixture.
+        </p>
+      </section>
+    </div>
+    <div class="mt-6 overflow-x-auto rounded-gauge border border-rule dark:border-rule-dark">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark bg-paper dark:bg-paper-dark">
+            <th class="py-2 px-4 font-medium">input</th>
+            <th class="py-2 px-4 font-medium">default</th>
+            <th class="py-2 px-4 font-medium">meaning</th>
+          </tr>
+        </thead>
+        <tbody class="text-ink-soft dark:text-ink-soft-dark">
+          {actionInputs.map((i) => (
+            <tr class="border-t border-rule dark:border-rule-dark align-top">
+              <td class="py-3 px-4 font-mono text-xs whitespace-nowrap">{i.name}</td>
+              <td class="py-3 px-4 font-mono text-xs">{i.def}</td>
+              <td class="py-3 px-4 leading-relaxed">{i.note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="display text-2xl sm:text-3xl mt-14">In a container: <span class="font-mono text-2xl">ghcr.io/rhoella/rhoella</span></h2>
+    <div class="mt-4 grid gap-5 lg:grid-cols-2">
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+        <pre class="rounded-gauge bg-chalk dark:bg-chalk-dark p-4 text-xs overflow-x-auto"><code>{`docker run --rm -v "$PWD:/work" ghcr.io/rhoella/rhoella:0.3.81 lint /work/catalog.ftl
+docker run --rm -v "$PWD:/work" ghcr.io/rhoella/rhoella:0.3.81 validate /work/catalog.ftl --locale en --cldr /work/rhoella-cldr
+docker run --rm ghcr.io/rhoella/rhoella:0.3.81 version`}</code></pre>
+      </section>
+      <section class="rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+        <p class="text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          The linux/amd64 release binaries (<code class="font-mono text-xs">rhoella</code>, <code class="font-mono text-xs">rhoella-lsp</code>, <code class="font-mono text-xs">rhoella-mcp</code>) are published on <code class="font-mono text-xs">debian:bookworm-slim</code> with <code class="font-mono text-xs">ca-certificates</code> and <code class="font-mono text-xs">ENTRYPOINT ["rhoella"]</code>. <code class="font-mono text-xs">rhoella-lsp</code> and <code class="font-mono text-xs">rhoella-mcp</code> sit beside <code class="font-mono text-xs">rhoella</code> in <code class="font-mono text-xs">/usr/local/bin</code>: run them with <code class="font-mono text-xs">docker run --rm --entrypoint rhoella-lsp …</code> or <code class="font-mono text-xs">--entrypoint rhoella-mcp</code>.
+        </p>
+        <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          The image is built and pushed by <code class="font-mono text-xs">container.yml</code> when a Release is published — tagged <code class="font-mono text-xs">:&lt;version&gt;</code> and <code class="font-mono text-xs">:latest</code> — and can be re-dispatched for an existing tag (<code class="font-mono text-xs">gh workflow run container.yml -f tag=v0.3.81</code>); the workflow pulls and smokes the published image. The image is <code class="font-mono text-xs">linux/amd64</code> only.
+        </p>
+        <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
+          The package is published at <code class="font-mono text-xs">ghcr.io/rhoella/rhoella</code> (the 0.3.81 image digest is <code class="font-mono text-xs">sha256:a3aef9cc5781fa3be674aafbdcd41af2a68ba76d0bb3a074cc6cac57eb5d9b08</code>). GitHub creates new container packages private by default: if an anonymous <code class="font-mono text-xs">docker pull</code> returns 401, the package visibility needs to be set to public in the org’s package settings.
+        </p>
+      </section>
     </div>
 
     <p class="mt-8 text-sm text-ink-soft dark:text-ink-soft-dark max-w-3xl">

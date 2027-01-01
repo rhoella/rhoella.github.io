@@ -11,7 +11,7 @@ const tools = [
   {
     name: 'rhoella + rhoella fmt',
     kind: 'CLI · release binaries and cargo install',
-    note: 'lint, validate (references, duplicate ids, plural select keys against the CLDR categories), fmt (canonical formatting over the CST, --check, --stdin), extract (a JSON catalog: per message id, attributes, variables, references), migrate icu-mf1 (ICU MessageFormat 1 → MF2 or Fluent with a loss report), xliff export/import (XLIFF 2.2 Core + the Plural, Gender, and Select module pgs:1.0), cldr verify, cldr locales, doctor. The gem’s executable carries the same commands except fmt and extract. Per-platform release archives carry rhoella, rhoella-lsp and rhoella-mcp with SHA-256 checksums.',
+    note: 'lint, validate (references, duplicate ids, plural select keys against the CLDR categories), fmt (canonical formatting over the CST, --check, --stdin), extract (a JSON catalog: per message id, attributes, variables, references), migrate icu-mf1 (ICU MessageFormat 1 → MF2 or Fluent with a loss report), xliff export/import (XLIFF 2.2 Core + the Plural, Gender, and Select module pgs:1.0), cldr verify, cldr locales, doctor. The gem’s executable carries the same commands except fmt and extract. Per-platform release archives carry rhoella, rhoella-lsp and rhoella-mcp with SHA-256 checksums. Runs in CI through the composite GitHub Action (rhoella/rhoella-rs@v0.3.81) or the ghcr.io/rhoella/rhoella container image.',
     href: 'https://github.com/rhoella/rhoella/blob/main/docs/cli.md',
   },
   {
