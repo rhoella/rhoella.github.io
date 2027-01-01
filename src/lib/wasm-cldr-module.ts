@@ -33,3 +33,52 @@ export interface WasmCldrModule {
   canonical_locale(locale?: string | null): string
   week_data(locale?: string | null): Record<string, unknown> | null
 }
+
+/**
+ * The wasm core's newer surface exports (rhoella/rhoella-ts#133) —
+ * segmentation (UAX #29 / UAX #14, Unicode code-point offsets),
+ * transliteration (the CLDR transform catalogue and rule engine) and
+ * CLDR unit conversion. `WasmTools.vue` calls these; the boundary
+ * offsets are plain JS arrays and the structured results plain objects.
+ */
+export interface WasmToolTransform {
+  id: string
+  supported: boolean
+  [key: string]: unknown
+}
+
+export interface WasmToolLookup {
+  transform: string
+  direction: string
+  supported: boolean
+}
+
+export interface WasmToolUnitPart {
+  unit: string
+  value: string
+}
+
+export interface WasmToolPreferred {
+  unit: string
+  parts: WasmToolUnitPart[]
+}
+
+export interface WasmToolsModule {
+  grapheme_boundaries(text: string, locale?: string | null): number[]
+  word_boundaries(text: string, locale?: string | null): number[]
+  sentence_boundaries(text: string, locale?: string | null): number[]
+  line_break_opportunities(text: string, locale?: string | null): number[]
+  segment(text: string, kind: string, locale?: string | null): string[]
+  transforms(): WasmToolTransform[]
+  transform_lookup(id: string): WasmToolLookup | null
+  transliterate(text: string, id: string): string
+  convert_unit(value: string, from: string, to: string): string
+  convert_unit_to_parts(value: string, from: string, to: string | string[]): WasmToolUnitPart[]
+  convert_unit_to_preferred(
+    value: string,
+    from: string,
+    locale?: string | null,
+    usage?: string | null,
+  ): WasmToolPreferred
+  unit_quantity(unit: string): string | null
+}

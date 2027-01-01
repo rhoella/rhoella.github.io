@@ -1,23 +1,29 @@
 <script setup lang="ts">
-import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, shallowRef, watch } from 'vue'
 import FtlEditor from '../components/FtlEditor.vue'
 import { BENCH_PRESETS } from '../lib/bench-presets'
 import type { BenchPreset } from '../lib/bench-presets'
 import { MF2_PRESETS } from '../lib/mf2-presets'
 import type { Mf2Preset } from '../lib/mf2-presets'
 import { WasmCldrLoader } from 'rhoella/wasm-cldr'
-import type { WasmCldrModule } from '../lib/wasm-cldr-module'
+import type { WasmCldrModule, WasmToolsModule } from '../lib/wasm-cldr-module'
 import WasmCldrBench from './WasmCldrBench.vue'
 import { FALLBACK_RE } from '../lib/highlight'
 import { downloadText } from '../lib/editor'
 import { declaredEntries as scanDeclaredEntries } from '../lib/ftl-diagnostics'
 import { clearDraft, readDraft, readHashState, setHashState, writeDraft } from '../lib/share-state'
 
+// The text tools bench is its own lazy chunk: the 12 newer wasm exports
+// and their panels load only when the Text tools tab is first opened.
+const WasmTools = defineAsyncComponent(() => import('./WasmTools.vue'))
+
 /*
  * The wasm bench: the compiled Rust core (rhoella/wasm, rhoella/rhoella#266)
  * running in the page — Fluent bundles through WasmBundle, MessageFormat 2
- * (the full specification) through mf2_format and the CLDR locale surface
- * (rhoella/rhoella-ts#109) through the CLDR exports (WasmCldrBench). The
+ * (the full specification) through mf2_format, the CLDR locale surface
+ * (rhoella/rhoella-ts#109) through the CLDR exports (WasmCldrBench) and the
+ * newer core surfaces — segmentation, transliteration and unit conversion
+ * (rhoella/rhoella-ts#133) — through WasmTools. The
  * module is loaded lazily on mount; the source is the same engine the native
  * bindings call. The sealed CLDR demo subset is fetched, WebCrypto-verified
  * and registered by the rhoella/wasm-cldr loader (WasmCldrLoader — only the
@@ -38,13 +44,13 @@ interface WasmBundle {
   free(): void
 }
 
-interface WasmModule extends WasmCldrModule {
+interface WasmModule extends WasmCldrModule, WasmToolsModule {
   default: () => Promise<unknown>
   WasmBundle: new (locale?: string | null) => WasmBundle
   mf2_format(source: string, params?: Record<string, string> | null, locale?: string | null): string
 }
 
-type Format = 'fluent' | 'mf2' | 'cldr'
+type Format = 'fluent' | 'mf2' | 'cldr' | 'tools'
 
 const DEFAULT_FLUENT = [
   'hello = Hello, { $name }!',
@@ -64,6 +70,9 @@ const loading = ref(true)
 const loadError = ref<string | null>(null)
 const cldrAttached = ref(false)
 const cldrError = ref<string | null>(null)
+// The one loader drives the module's package state; WasmTools asks it for
+// the segmentation / transforms / unit-conversion families on demand.
+const cldrLoader = shallowRef<WasmCldrLoader | null>(null)
 
 onMounted(async () => {
   try {
@@ -71,6 +80,7 @@ onMounted(async () => {
     await mod.default()
     try {
       const loader = await WasmCldrLoader.create({ wasm: mod, baseUrl: '/cldr/' })
+      cldrLoader.value = loader
       await loader.load(DEMO_CLDR_LOCALES)
       cldrAttached.value = true
     } catch (e) {
@@ -326,7 +336,7 @@ function applyState(raw: unknown): boolean {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false
   const s = raw as Record<string, unknown>
   if (typeof s.fluentSource !== 'string' || typeof s.mf2Source !== 'string' || typeof s.varsText !== 'string') return false
-  format.value = s.format === 'mf2' ? 'mf2' : s.format === 'cldr' ? 'cldr' : 'fluent'
+  format.value = s.format === 'mf2' ? 'mf2' : s.format === 'cldr' ? 'cldr' : s.format === 'tools' ? 'tools' : 'fluent'
   locale.value = typeof s.locale === 'string' && s.locale !== '' ? s.locale : 'en-US'
   varsText.value = s.varsText
   fluentSource.value = s.fluentSource
@@ -395,7 +405,7 @@ async function copyLink(): Promise<void> {
 }
 
 const outputText = computed(() => {
-  if (format.value === 'cldr') return ''
+  if (format.value === 'cldr' || format.value === 'tools') return ''
   if (format.value === 'fluent') {
     const p = fluentState.value.probe
     if (p.error) return p.error
@@ -484,6 +494,17 @@ function newBlank(): void {
           : 'border-rule dark:border-rule-dark text-ink-soft dark:text-ink-soft-dark hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark'"
         @click="format = 'cldr'"
       >CLDR (wasm)</button>
+      <button
+        type="button"
+        role="tab"
+        :aria-selected="format === 'tools'"
+        data-testid="tab-tools"
+        class="px-3 py-1.5 rounded-gauge border font-mono text-xs transition-colors"
+        :class="format === 'tools'
+          ? 'border-current dark:border-current-dark text-current dark:text-current-dark bg-current/10 dark:bg-current-dark/10'
+          : 'border-rule dark:border-rule-dark text-ink-soft dark:text-ink-soft-dark hover:border-current dark:hover:border-current-dark hover:text-current dark:hover:text-current-dark'"
+        @click="format = 'tools'"
+      >Text tools (wasm)</button>
     </div>
 
     <p v-if="loading" class="mt-4 text-sm text-graphite dark:text-graphite-dark">Loading the wasm engine…</p>
@@ -491,6 +512,10 @@ function newBlank(): void {
 
     <div v-else-if="format === 'cldr'" class="mt-4">
       <WasmCldrBench :wasm="wasm" :ready="cldrAttached" :error="cldrError" />
+    </div>
+
+    <div v-else-if="format === 'tools'" class="mt-4">
+      <WasmTools :wasm="wasm" :loader="cldrLoader" :error="cldrError" />
     </div>
 
     <div v-else class="mt-4">
