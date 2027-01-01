@@ -20,7 +20,7 @@ const pieces = [
   },
   {
     title: 'Catalogs you can validate in CI',
-    note: 'rhoella lint reports parser errors with lines; rhoella validate checks references, duplicate ids and plural select keys against the sealed CLDR plural categories; rhoella fmt canonicalizes FTL; rhoella cldr verify checks the data package; rhoella xliff export/import round-trips catalogs as XLIFF 2.2 (Core + the Plural, Gender, and Select module pgs:1.0) for translation pipelines; rhoella migrate icu-mf1 converts legacy ICU MessageFormat 1 catalogs to MF2 or Fluent.',
+    note: 'rhoella lint reports parser errors with lines; rhoella validate checks references, duplicate ids and plural select keys against the sealed CLDR plural categories; rhoella fmt canonicalizes FTL; rhoella cldr verify checks the data package; rhoella xliff export/import round-trips catalogs as XLIFF 2.2 (Core + the Plural, Gender, and Select module pgs:1.0) for translation pipelines; rhoella migrate icu-mf1 converts legacy ICU MessageFormat 1 catalogs to MF2 or Fluent. The same commands run in CI through the composite GitHub Action (rhoella/rhoella-rs@v0.3.81) or the ghcr.io/rhoella/rhoella container image — see the CLI quickstart.',
   },
 ]
 ---
