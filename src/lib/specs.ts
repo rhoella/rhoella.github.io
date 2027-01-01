@@ -115,8 +115,8 @@ export const SPECS: SpecMeta[] = [
     slug: 'transforms',
     file: 'transforms.md',
     title: 'CLDR transforms (transliteration)',
-    words: '1,550',
-    covers: 'the CLDR 49 transforms.json artifact (380 transforms: verbatim tRule text, direction, visibility, variant, draft, the alias index) and the UnicodeSet/property resolver (including UnicodeSet string elements), the rule interpreter (filters, variables, > / < / <> / | rules, anchors, quantifiers, \\xHH escapes, quoted backslashes, Any-Title), the surfaces (transforms, transform_lookup, transliterate), the 285-of-380 supported scope and the deferred chains, the 137-case oracle (20 lookups, 285-id supported list), the ICU uconv differential gate (105 agree / 3 ruled) and the CLDR ICU testData cross-check, and the worker-Ractor NFKC deferral note.',
+    words: '1,711',
+    covers: 'the CLDR 49 transforms.json artifact (380 transforms: verbatim tRule text, direction, visibility, variant, draft, the alias index) and the UnicodeSet/property resolver (including UnicodeSet string elements), the rule interpreter (filters, variables, > / < / <> / | rules, anchors, quantifiers, \\xHH escapes, quoted backslashes, Any-Title), the surfaces (transforms, transform_lookup, transliterate), the 285-of-380 supported scope and the deferred chains, the 137-case oracle (20 lookups, 285-id supported list), the ICU uconv differential gate (105 agree / 3 ruled) and the CLDR ICU testData cross-check; UCD 18.0.0 normalization (NFC/NFD/NFKC/NFKD over the baked tables on every Ractor, the 1,259-case normalization oracle).',
     issue: 'rhoella#445',
   },
   {

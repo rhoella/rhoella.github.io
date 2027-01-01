@@ -119,11 +119,12 @@ import { BENCHMARKS, FOURWAY } from '../lib/benchmarks'
         recorded (all 11 rows agree across 8 engines); the JS engines run on
         Node 22 in the same CI job, the Rust engines compiled optimised. The
         ICU4X rows compare matched CLDR primitives (ICU4X 2.4 has no message
-        formatter and no Fluent equivalent). rhoella leads the Fluent rows;
-        FormatJS’s Rust ICU formatter is faster on the cold-start row
-        (972 ns vs 1.33 µs), and ICU4X’s purpose-built primitives remain
-        faster (plural 7 ns, number 56 ns, list 29 ns, collation 171 ns vs
-        rhoella’s 52 / 134 / 60 / 418 ns) — the honest picture. Reproduce with{' '}
+        formatter and no Fluent equivalent). rhoella leads every Fluent-class
+        row on the board — including cold start against FormatJS’s Rust ICU
+        formatter (1.56 µs vs 1.66 µs) — while ICU4X’s purpose-built
+        primitives remain faster (plural 10 ns, number 86 ns, list 49 ns,
+        collation 251 ns vs rhoella’s 59 / 221 / 92 / 639 ns) — the honest
+        picture. Reproduce with{' '}
         <code class="font-mono text-xs">{FOURWAY.command}</code> from
         rhoella-rs; the harness is <a href={FOURWAY.harness} class="text-current dark:text-current-dark hover:underline">benches/fourway</a>.
         The ICU4X differential results are on the <a href="/conformance/" class="text-current dark:text-current-dark hover:underline">conformance board</a>.

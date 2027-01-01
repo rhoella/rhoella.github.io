@@ -40,6 +40,14 @@
  * Raised 2027-01-01 for the normalization-wave docs (assurance 2,133
  * words, transforms 1,550, native-engine 1,922 — 8,706.6 KiB built):
  * total dist 8.5 → 8.75 MiB (8,960 KiB).
+ *
+ * Raised 2027-01-01 with rhoella 0.3.80 on npm (rhoella-ts#133): the
+ * WASM leg exports the 12 newer core surfaces (segmentation, transforms,
+ * unit conversion — 139 wasm exports), the wasm core went 608.7 → 967.5
+ * KiB (990,739 bytes), the wasm-bindgen glue pushed the largest JS chunk
+ * 196.6 → 218.0 KiB and all JS 370.3 → 397.5 KiB, and total dist
+ * 8,696 → 9,103.5 KiB — budgets: largest JS chunk 200 → 224 KiB, all JS
+ * 384 → 416 KiB, wasm core 616 → 1024 KiB, total dist 8.75 → 9.25 MiB.
  * Usage: node scripts/check-size-budget.mjs [--site-dir dist]
  */
 import { readdirSync, statSync } from 'node:fs'
@@ -77,13 +85,13 @@ const BUDGETS = [
     name: 'largest JS chunk',
     pick: (f) => f.rel.endsWith('.js'),
     agg: 'max',
-    limit: 200 * KiB,
+    limit: 224 * KiB,
   },
   {
     name: 'all JS',
     pick: (f) => f.rel.endsWith('.js'),
     agg: 'sum',
-    limit: 384 * KiB,
+    limit: 416 * KiB,
   },
   {
     name: 'CSS',
@@ -95,13 +103,13 @@ const BUDGETS = [
     name: 'wasm core',
     pick: (f) => f.rel.endsWith('.wasm'),
     agg: 'sum',
-    limit: 616 * KiB,
+    limit: 1024 * KiB,
   },
   {
     name: 'total dist',
     pick: () => true,
     agg: 'sum',
-    limit: 8960 * KiB,
+    limit: 9472 * KiB,
   },
 ]
 
