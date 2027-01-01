@@ -1,27 +1,17 @@
 ---
 author: "Rhoella Team"
 title: "The whole locale layer, sealed"
-description: "Twenty-seven data releases in four days: the optional rhoella-cldr package now carries the full CLDR surface — 1,307 checksum-sealed artifacts at CLDR 49 — and every one of them answers byte-identically in Ruby, Rust, TypeScript, and Python."
+description: "In four days the optional rhoella-cldr package grew to the full CLDR 49 layer: 1,307 checksum-sealed artifacts answering byte-identically in Ruby, Rust, TypeScript and Python."
 categories: ["locale-data", "recap"]
 ---
 
-Over four days (December 15–18), the sealed locale layer grew from a
-handful of families into the full CLDR surface. `rhoella-cldr` moved
-through **27 releases** (0.2.12 → 0.2.38), the engine followed in
-lockstep on all four legs (the last patch wave: gem 0.3.54, Rust core
-0.3.51, TypeScript 0.3.51, Python 0.3.50), and **30 extension issues**
-closed along the way.
+Over four days (December 15–18), the sealed locale layer grew from a handful of families into the full CLDR surface. If you last looked at it mid-December, it has changed completely since. `rhoella-cldr` moved through **27 releases** (0.2.12 → 0.2.38), the engine followed in lockstep on all four legs (the last patch wave: gem 0.3.54, Rust core 0.3.51, TypeScript 0.3.51, Python 0.3.50), and **30 extension issues** closed along the way.
 
-The package now seals **1,307 artifacts** at CLDR 49 — about 84 MB of
-JSON, every file digested in `manifest.json`, every change recorded in
-`delta.json`. The specification behind it (`docs/locale-data-package.md`)
-grew to **7,146 words**.
+The package now seals **1,307 artifacts** at CLDR 49 — about 84 MB of JSON, every file digested in `manifest.json`, every change recorded in `delta.json`. The specification behind it (`docs/locale-data-package.md`) grew to **7,146 words**.
 
-## What the layer answers now
+## What you can ask now
 
-The job of the layer is the same as on day one — the engine ships code,
-the data is an optional, checksum-verified package — but the vocabulary
-is now a working description of what a locale *is*:
+What can you ask a locale now? The job of the layer is the same as on day one: the engine ships code, the data is an optional, checksum-verified package. What changed is the vocabulary, which is now a working description of what a locale *is*:
 
 - **Dates and numbers** — date and time patterns and skeletons,
   relative dates, date-interval formats, day-period rules (the
@@ -53,7 +43,7 @@ is now a working description of what a locale *is*:
   their compounds, unit preferences and measurement data, currency
   names, symbols, and patterns.
 
-A few calls, straight from the reference:
+A few calls, straight from the reference — and the same answers come back in the Rust, TypeScript and Python runtimes:
 
 ```ruby
 Rhoella.canonical_locale("en-UK")                    # => "en-GB"
@@ -73,69 +63,28 @@ Rhoella.unit_grammatical_pattern("length-kilometer", count: "other",
 
 ## Four legs, one oracle
 
-Each family landed the same way. The Ruby reference and the Rust core
-gained the surface first, then the napi addon and the PyO3 binding, then
-the pure TypeScript and Python readers mirroring them. Every wave
-generated an oracle from the reference — a JSON file of hand-picked and
-swept cases (up to 5,464 of them) — and every leg's test suite answers
-to that same oracle, comparing byte-identical strings and JSON. The
-shared fixture is copied into each repository, so no runtime keeps
-private expectations and no runtime can drift quietly.
+Each family landed the same way. The Ruby reference and the Rust core gained the surface first, then the napi addon and the PyO3 binding, then the pure TypeScript and Python readers mirroring them. Every wave generated an oracle from the reference — a JSON file of hand-picked and swept cases (up to 5,464 of them). Every leg's test suite answers to that same oracle, comparing byte-identical strings and JSON. The shared fixture is copied into each repository, so no runtime keeps private expectations and no runtime can drift quietly.
 
-The order is the point: the reference decides, the core implements, and
-the bindings and pure readers prove they reproduce what the reference
-decided. A change that cannot reproduce the oracle is a change that does
-not land.
+We keep the order fixed: the reference decides, the core implements, and the bindings and pure readers prove they reproduce what the reference decided. A change that cannot reproduce the oracle does not land.
 
-The size of the layer is the reason it stays optional: 1,307 artifacts,
-about 84 MB of JSON. A host that only formats messages should not carry
-a locale database it never reads; a host that reads it pays once — the
-seal is verified as artifacts load, and a parsed artifact is cached for
-the life of the process.
+## Compatibility and limitations
 
-The error law held throughout: a miss through the subtag ladder is
-`nil` (or `None`/`null`), while a missing or corrupted data package is a
-named `CldrError`. No surface falls back to English.
+Two rules bound the layer, and they have not changed.
 
-## The boundary still holds
+The size is the reason it stays optional. 1,307 artifacts is about 84 MB of JSON; a host that only formats messages should not carry a locale database it never reads. A host that reads it pays once — the seal is verified as artifacts load, and a parsed artifact is cached for the life of the process. Core Fluent resolution never touches the layer.
 
-The number boundary did not move: numbers render in
-[plurimath](https://rubygems.org/gems/plurimath), and rhoella owns only
-the CLDR config and the localized vocabulary. Wherever a pattern carries
-`{0}` or `{1}`, the placeholder stays the host's to fill. The layer
-remains optional: core Fluent resolution never touches it, and the
-sealed package verifies every artifact against its digest on read.
+The error law held throughout the wave. A miss through the subtag ladder is `nil` (or `None`/`null`). A missing or corrupted data package is a named `CldrError`. No surface falls back to English, and no pattern silently borrows another locale's conventions.
 
-## How a consumer reads it
+The number boundary did not move either. Numbers render in [plurimath](https://rubygems.org/gems/plurimath), and rhoella owns only the CLDR config and the localized vocabulary. Wherever a pattern carries `{0}` or `{1}`, the placeholder stays yours to fill.
 
-The layer is a package a pipeline installs, not a service it calls. The
-loader resolves the data directory in one fixed order — an explicit path
-set with `Rhoella::Cldr.data_path=`, else the installed `rhoella-cldr`
-package, else the `RHOELLA_CLDR_DATA` environment variable — and the
-first candidate that exists wins. A path that exists but carries no
-`manifest.json` is refused loudly rather than quietly replaced; a path
-that does not exist falls through to the next source.
+## How you read it
 
-Every artifact read verifies the seal: the file's bytes are hashed with
-SHA-256 and compared against the manifest's digest before the JSON is
-parsed, and parsed artifacts are memoized and deep-frozen, so a consumer
-cannot mutate the shared cache into a lie. A tampered byte fails the
-first read of that artifact — there is no trust on first use.
+The layer is a package a pipeline installs, not a service it calls. The loader resolves the data directory in one fixed order: an explicit path set with `Rhoella::Cldr.data_path=`, else the installed `rhoella-cldr` package, else the `RHOELLA_CLDR_DATA` environment variable. The first candidate that exists wins. A path that exists but carries no `manifest.json` is refused loudly rather than quietly replaced; a path that does not exist falls through to the next source.
 
-Two laws complete the contract. A locale the package lacks — through
-the subtag ladder, `en-AU` → `en`, `zh-Hant-TW` → `zh-Hant` → `zh` —
-resolves to `nil`: locateness is quiet. A vocabulary the package does
-not define — an unknown calendar, form, width or variant — raises a
-named `CldrError` that names the input and the valid set: vocabulary is
-loud. Nothing falls back to another locale's conventions.
+Every artifact read verifies the seal. The file's bytes are hashed with SHA-256 and compared against the manifest's digest before the JSON is parsed. Parsed artifacts are memoized and deep-frozen, so a consumer cannot mutate the shared cache into a lie. A tampered byte fails the first read of that artifact: there is no trust on first use.
 
-Installing it is one line beside the engine: `gem "rhoella-cldr"`,
-`npm install rhoella-cldr`, `pip install rhoella-cldr`, or
-`cargo add rhoella-cldr`. Without it the Fluent engine is unaffected;
-with it the locale surfaces answer.
+Two laws complete the contract. A locale the package lacks — through the subtag ladder, `en-AU` → `en`, `zh-Hant-TW` → `zh-Hant` → `zh` — resolves to `nil`: locateness is quiet. A vocabulary the package does not define — an unknown calendar, form, width or variant — raises a named `CldrError` that names the input and the valid set: vocabulary is loud. Nothing falls back to another locale's conventions.
 
-The full contracts live in the
-[specifications](/specs/) (`locale-data-package.md`, `number-format.md`,
-`dates.md`, `units-and-currencies.md`, `locale-surfaces.md`), and the
-current versions of every package are on the
-[versions page](/versions/).
+Installing it is one line beside the engine: `gem "rhoella-cldr"`, `npm install rhoella-cldr`, `pip install rhoella-cldr`, or `cargo add rhoella-cldr`. Without it the Fluent engine is unaffected; with it the locale surfaces answer.
+
+The full contracts live in the [specifications](/specs/): the [locale data package](/specs/locale-data-package/), [number format](/specs/number-format/), [dates](/specs/dates/), [units and currencies](/specs/units-and-currencies/) and [locale surfaces](/specs/locale-surfaces/) documents. The current versions of every package are on the [versions page](/versions/).

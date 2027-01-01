@@ -1,17 +1,11 @@
 ---
 author: "Rhoella Team"
-title: "Every surface: the CLI, fuzzing, schemas, MessageFormat 2, the CST, rhoella/wasm and the grammars"
-description: "The 2027 wave landed across the fleet — a CLI, differential fuzzing, JSON Schemas, a performance gate, MessageFormat 2, collation options and a streaming CST; then the Ruby API objects (Rhoella::Record), the WebAssembly core inside the rhoella package, and the Fluent and MessageFormat 2 grammars contributed to parsanol/grammars and semalume."
+title: "Every surface: CLI, fuzzing, schemas, MessageFormat 2, the CST and wasm"
+description: "The engine's last edges: the CLI, differential fuzzing, JSON Schemas, MessageFormat 2, collation options, a streaming CST, Ruby API objects, rhoella/wasm and the grammars."
 categories: ["release", "recap"]
 ---
 
-Two long days closed the 2027 backlog and finished the edges
-around it (December 19–20). Issues #254–#271 shipped the engine's
-remaining surfaces, #293 reshaped the Ruby API around objects, and
-#266 — after moving the WebAssembly crate to its runtime's repo — folded
-the wasm core into the `rhoella` package itself. The current versions:
-**rhoella gem 0.3.64**, **Rust core 0.3.61**, **TypeScript 0.3.59**,
-**Python 0.3.57**, and `rhoella-cldr` **0.2.43**.
+What was left to build after the Fluent engine and the sealed locale layer? Two long days closed the remaining backlog and the edges around it (December 19–20). Issues #254–#271 shipped the engine's remaining surfaces, #293 reshaped the Ruby API around objects, and #266 folded the WebAssembly core into the `rhoella` package itself. The versions that carry it: **rhoella gem 0.3.64**, **Rust core 0.3.61**, **TypeScript 0.3.59**, **Python 0.3.57**, and `rhoella-cldr` **0.2.43**.
 
 ## The CLI
 
@@ -22,19 +16,9 @@ The gem now ships a `rhoella` executable (gem 0.3.59):
     $ rhoella cldr verify
     $ rhoella cldr locales
 
-`lint` parses FTL and reports the parser's error records; `validate`
-cross-checks undefined references, duplicate ids and `NUMBER(...)` select
-keys against the sealed CLDR plural categories; `cldr verify` checks the
-sealed package's seals. Lesson 7 of [the guide](/guide#lesson-7) walks
-through it.
+`lint` parses FTL and reports the parser's error records. `validate` cross-checks undefined references, duplicate ids and `NUMBER(...)` select keys against the sealed CLDR plural categories. `cldr verify` checks the sealed package's seals. Lesson 7 of [the guide](/guide#lesson-7) walks through it.
 
-The command line exists because a catalog author needs the engine's
-answers without writing a script. `--locale` turns the plural-category
-check for `NUMBER(...)` selectors on; `--cldr PATH` (or
-`RHOELLA_CLDR_DATA`) points it at a sealed package outside the install.
-`lint` and `validate` never render — the same engine boundary: a
-formatter is a CST concern — and the exit code is the signal a script
-reads: 1 when a resource has parser errors.
+The command line exists because a catalog author needs the engine's answers without writing a script. `--locale` turns the plural-category check for `NUMBER(...)` selectors on. `--cldr PATH` (or `RHOELLA_CLDR_DATA`) points it at a sealed package outside the install. `lint` and `validate` never render — the same engine boundary: a formatter is a CST concern. The exit code is the signal a script reads: 1 when a resource has parser errors.
 
 ## Fuzzing, schemas, the gate
 
@@ -53,15 +37,7 @@ reads: 1 when a resource has parser errors.
   and borrow-based lookup caches — plural-category ~577 → ~19 µs,
   unit-name 1.85 ms → 37 µs, number-format 232 → 25 µs.
 
-The fuzzer's shape is the point: it does not assert what the reference
-should answer — it records what the reference did answer and makes the
-other three legs replay it, so a disagreement is a leg bug rather than a
-debated expectation. When a replay differs, the harness delta-shrinks
-the input to a minimal case and prints it with the seed that produced
-it, so a finding is a one-line reproduction. The schemas close the other
-direction: the sealed package's own shape is checked before anything
-reads it. The PR CI runs a small seed budget; a weekly workflow runs the
-wide range.
+We built the fuzzer so it does not assert what the reference should answer. It records what the reference did answer and makes the other three legs replay it, so a disagreement is a leg bug rather than a debated expectation. When a replay differs, the harness delta-shrinks the input to a minimal case and prints it with the seed that produced it. A finding is then a one-line reproduction you can paste into an issue. The schemas close the other direction: the sealed package's own shape is checked before anything reads it. The PR CI runs a small seed budget; a weekly workflow runs the wide range.
 
 ## MessageFormat 2, collation options, the CST
 
@@ -80,33 +56,13 @@ wide range.
   round-trips and `CST::Stream` (feed / finish) parses chunk by chunk —
   the prerequisites for a formatter and an editor LSP.
 
-MessageFormat 2 is a second parser and evaluator — its own default
-function registry over the sealed CLDR number, currency and date data —
-so `Rhoella.mf2_format` does not route through the Fluent engine; the
-[formats page](/formats/) sets the two side by side. Collation's new
-options — strength levels, case level, case-first, numeric digit
-ordering and punctuation-ignoring sorting — run over the sealed
-tailorings, with an ICU-gated oracle pinning the option sets. The CST is
-the other half of the parser: a tree that keeps spans and comments, so a
-formatter can print what it parsed and a language server can answer
-about a file while it is being typed.
+MessageFormat 2 is a second parser and evaluator. It has its own default function registry over the sealed CLDR number, currency and date data, so `Rhoella.mf2_format` does not route through the Fluent engine. The [formats page](/formats/) sets the two side by side, so you can compare them. Collation's new options — strength levels, case level, case-first, numeric digit ordering and punctuation-ignoring sorting — run over the sealed tailorings, with an ICU-gated oracle pinning the option sets. The CST is the other half of the parser: a tree that keeps spans and comments, so a formatter can print what it parsed and a language server can answer about a file while it is being typed.
 
 ## Ruby API objects (#293)
 
-Every locale-data surface now returns a `Rhoella::Record`: a `Hash`
-subclass readable as attributes (`Rhoella.week_data("en").first_day`,
-`Rhoella.number_format("hi").symbols.decimal`), nested records and
-arrays of records included, with `[]`, `dig`, `keys`, `to_h` and
-`to_json` still working and a sealed record still frozen. The CST returns
-`Document` / `Entry` / `Attribute` / `Diagnostic` structs. Gem
-**0.3.64**.
+Every locale-data surface now returns a `Rhoella::Record`: a `Hash` subclass readable as attributes (`Rhoella.week_data("en").first_day`, `Rhoella.number_format("hi").symbols.decimal`), nested records and arrays of records included, with `[]`, `dig`, `keys`, `to_h` and `to_json` still working and a sealed record still frozen. The CST returns `Document` / `Entry` / `Attribute` / `Diagnostic` structs. Gem **0.3.64**.
 
-`Rhoella::Record` is a `Hash` subclass rather than a new type, so the
-whole existing API keeps working: `record["first_day"]`, `dig`, `keys`,
-`to_h` and `to_json` are still there, a key that collides with a Hash
-method name stays reachable through `[]`, and a sealed record stays
-frozen. Code that already indexed the data now reads through an
-attribute; code that did not care is unchanged.
+We made `Rhoella::Record` a `Hash` subclass rather than a new type, so the whole existing API keeps working. `record["first_day"]`, `dig`, `keys`, `to_h` and `to_json` are still there. A key that collides with a Hash method name stays reachable through `[]`, and a sealed record stays frozen. Code that already indexed the data now reads through an attribute; code that did not care is unchanged.
 
 ## rhoella/wasm — the WebAssembly core inside the package (#266)
 
@@ -122,17 +78,11 @@ attribute; code that did not care is unchanged.
   builds it; the release workflow smokes it before publishing.
 - The bench on [the playground](/playground/#wasm) runs the same build.
 
-The wasm core is the same Rust core, compiled for a runtime with no
-filesystem: the sealed package travels as strings through the seam —
-`set_cldr_manifest` / `add_cldr_artifact` — and every artifact is
-seal-verified the same way. The package's `prepack` builds it and the
-release workflow smokes it before a publish, so the browser build cannot
-lag the native one.
+The wasm core is the same Rust core, compiled for a runtime with no filesystem. The sealed package travels as strings through the seam — `set_cldr_manifest` / `add_cldr_artifact` — and every artifact is seal-verified the same way. The package's `prepack` builds it and the release workflow smokes it before a publish, so the browser build cannot lag the native one.
 
 ## The grammars (#292)
 
-Both message languages are carried by the shared grammar registries,
-contributed from rhoella:
+Both message languages are carried by the shared grammar registries, contributed from rhoella:
 
 - [parsanol/grammars](https://github.com/parsanol/grammars) — a deep
   PARG grammar for each language (`grammars/fluent.parg`,
@@ -145,17 +95,12 @@ contributed from rhoella:
   token-stream corpus drawn from rhoella's MF2 oracle) and the Fluent
   formatting model (`formatting/fluent.smlf`).
 
-## What the wave means for a toolchain
+## Compatibility and limitations
 
-Read together, these are the edges an engine needs to be built on: a
-command line for catalog authors, a fuzzer and a schema gate so the
-semantics are held by machinery rather than by hand-run cases, a second
-message language, a syntax tree with spans and a streaming parser, the
-same core in WebAssembly for the browser, and grammars that carry both
-languages into the shared registries. The next layer — a formatter built
-on the CST, an editor that reads it — no longer needs new engine
-internals to start.
+This wave ships the v1 core subset of MessageFormat 2: 67 oracle cases cover simple and complex messages, `.input` / `.local`, placeholders, quoted literals and the mapped function registry. It is not the full specification yet. The CST is a tree, not a formatter: `CST.print` round-trips what it parsed, but this wave adds no canonical formatter. The wasm core exposes the Fluent bundle, MF2 and the CLDR text seam; it does not read a filesystem. The CLI's `lint` and `validate` never render. Older legs without the versions above lack the new surfaces.
 
-Everything is on the [versions page](/versions/), the contracts are in
-the [specifications](/specs/), and the comparison is on the
-[formats page](/formats/).
+## What the wave means for your toolchain
+
+Read together, these are the edges an engine needs to be built on: a command line for catalog authors, a fuzzer and a schema gate so the semantics are held by machinery rather than by hand-run cases, a second message language, a syntax tree with spans and a streaming parser, the same core in WebAssembly for the browser, and grammars that carry both languages into the shared registries. The next layer — a formatter built on the CST, an editor that reads it — no longer needs new engine internals to start.
+
+You will find everything on the [versions page](/versions/), the contracts in the [specifications](/specs/), and the comparison on the [formats page](/formats/).
