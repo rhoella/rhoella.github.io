@@ -36,6 +36,10 @@
  * Raised again 2027-01-01 for the eighteenth spec (ecma402-alignment)
  * and the site news archive (the 2027-01-01 year in review pages —
  * 8,501.2 KiB built): total dist 8.25 → 8.5 MiB (8,704 KiB).
+ *
+ * Raised 2027-01-01 for the normalization-wave docs (assurance 2,133
+ * words, transforms 1,550, native-engine 1,922 — 8,706.6 KiB built):
+ * total dist 8.5 → 8.75 MiB (8,960 KiB).
  * Usage: node scripts/check-size-budget.mjs [--site-dir dist]
  */
 import { readdirSync, statSync } from 'node:fs'
@@ -97,7 +101,7 @@ const BUDGETS = [
     name: 'total dist',
     pick: () => true,
     agg: 'sum',
-    limit: 8704 * KiB,
+    limit: 8960 * KiB,
   },
 ]
 
