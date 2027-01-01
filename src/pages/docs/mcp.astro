@@ -4,7 +4,7 @@ import Layout from '../../layouts/Layout.astro'
 /*
  * The rhoella-mcp Model Context Protocol server — the canonical facts
  * from rhoella-rs docs/mcp.md: the stdio transport, the two protocol
- * revision families, the ten read-only tools, the error codes and the
+ * revision families, the twelve read-only tools, the error codes and the
  * limits. Kept in sync with the rhoella-rs source document linked at the
  * bottom of the page.
  */
@@ -74,6 +74,18 @@ const tools = [
       '{value, from, to} · {parts: [{unit, value}], from, to} · {unit, parts: [{unit, value}]} (preferred) · {unit, quantity} — exact decimal arithmetic over the sealed unit-conversion factors',
   },
   {
+    name: 'rhoella_qa',
+    args: 'source, target (FTL text); optional sourceLocale, targetLocale',
+    result:
+      '{source, target, findings: [{code, entry, attribute, detail, side}], summary: {findings}} — mirrors rhoella qa: parser diagnostics; missing/extra messages and attributes; variable and term drift; identical-to-source (skipped for - terms); missing-plural-arm against the CLDR cardinal categories of targetLocale (no package: the plural check is skipped). Finding codes: parse-error, missing-message, extra-message, missing-attribute, extra-attribute, identical-to-source, missing-variable, extra-variable, missing-term, extra-term, missing-plural-arm',
+  },
+  {
+    name: 'rhoella_diff',
+    args: 'old, new (FTL text)',
+    result:
+      '{old, new, changes: [{code, entry, attribute, detail}], summary: {changes}} — mirrors rhoella diff: added, removed, changed-value, added-attribute, removed-attribute, changed-attribute, variable-added, variable-removed, term-added, term-removed, arm-added, arm-removed',
+  },
+  {
     name: 'rhoella_cldr_verify',
     args: 'path?',
     result:
@@ -102,7 +114,7 @@ const exampleResponse = `{"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"t
 
 <Layout
   title="MCP server (rhoella-mcp) — Rhoella"
-  description="rhoella-mcp: the Model Context Protocol server over the Rhoella Rust core — stdio newline-delimited JSON-RPC, protocol revision 2026-07-28 and the classic handshake revisions, and ten read-only tools for lint, validate, format, extract, segment, collate, transliterate, convert units, verify the sealed CLDR package and report conformance."
+  description="rhoella-mcp: the Model Context Protocol server over the Rhoella Rust core — stdio newline-delimited JSON-RPC, protocol revision 2026-07-28 and the classic handshake revisions, and twelve read-only tools for lint, validate, format, extract, segment, collate, transliterate, convert units, catalog QA and diff, verify the sealed CLDR package and report conformance."
   ogImage="/og/spec-cli.png"
 >
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
@@ -163,6 +175,8 @@ rhoella-mcp --version`}</code></pre>
       <code class="font-mono text-xs">rhoella_convert_unit</code>,
       <code class="font-mono text-xs">rhoella_validate</code> with
       <code class="font-mono text-xs">locale</code>,
+      <code class="font-mono text-xs">rhoella_qa</code> with
+      <code class="font-mono text-xs">targetLocale</code>,
       <code class="font-mono text-xs">rhoella_conformance</code>) fail loudly
       with the <code class="font-mono text-xs">CldrError</code> message when no
       package is available. The <a href="/data/" class="text-current dark:text-current-dark hover:underline">data package</a>
@@ -217,7 +231,7 @@ rhoella-mcp --version`}</code></pre>
       binary answers both.
     </p>
 
-    <h2 class="display text-2xl sm:text-3xl mt-14">The ten tools</h2>
+    <h2 class="display text-2xl sm:text-3xl mt-14">The twelve tools</h2>
     <p class="mt-3 max-w-3xl text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
       Every tool returns one <code class="font-mono text-xs">content</code> item
       of type <code class="font-mono text-xs">text</code> holding

@@ -57,6 +57,18 @@
  * never eagerly) and the lazy WasmTools chunk added ~17.8 KiB (largest
  * chunk 219.4 KiB, all JS 417.2 KiB; total dist 12,103.9 KiB built) —
  * budgets: all JS 416 → 432 KiB, total dist 9.25 → 12.25 MiB.
+ *
+ * Raised 2027-01-02 with rhoella 0.3.82 on npm (rhoella-ts#136): the
+ * WASM leg exports the 11 adjacent-use-case surfaces (case_map,
+ * qa_catalog, diff_catalog, pseudo_localize, the seven supplementary
+ * register lookups — 150 wasm exports), the wasm core went 967.5 →
+ * 1036.1 KiB (1,061,006 bytes); the /cldr/ demo subset grew 56 → 63
+ * artifacts (4.2 → 4.7 MB: casing.json and the six register artifacts)
+ * and the site gained three spec pages (case-mapping, catalog-qa,
+ * supplementary-register) and five recipes — total dist 12,166.3 →
+ * 12,813 KiB built; largest JS chunk 221.1 KiB and all JS 423.0 KiB
+ * still fit their budgets. Budgets: wasm core 1024 → 1152 KiB,
+ * total dist 12.25 → 13 MiB.
  * Usage: node scripts/check-size-budget.mjs [--site-dir dist]
  */
 import { readdirSync, statSync } from 'node:fs'
@@ -112,13 +124,13 @@ const BUDGETS = [
     name: 'wasm core',
     pick: (f) => f.rel.endsWith('.wasm'),
     agg: 'sum',
-    limit: 1024 * KiB,
+    limit: 1152 * KiB,
   },
   {
     name: 'total dist',
     pick: () => true,
     agg: 'sum',
-    limit: 12544 * KiB,
+    limit: 13312 * KiB,
   },
 ]
 

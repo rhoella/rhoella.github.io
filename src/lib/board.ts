@@ -102,7 +102,7 @@ export const BOARD_SECTIONS: BoardSection[] = [
     rows: [
       {
         measure: 'CLDR family oracles',
-        result: '40 families, 78,747 cases (the generator output per family is tabulated in the comparison board)',
+        result: '43 oracle families, 89,005 cases — the 40-family CLDR table in the comparison board (78,747 cases) plus the 2027-01 case-mapping (8,737), catalog-workflow (25) and supplementary-register (1,496) oracles',
         evidence: [link('docs/comparison-board.md', `${REPO}/docs/comparison-board.md`)],
       },
       {
@@ -112,12 +112,12 @@ export const BOARD_SECTIONS: BoardSection[] = [
       },
       {
         measure: 'Cross-leg surface parity matrix',
-        result: '182 surfaces (rhoella-testsuite v0.1.30)',
+        result: '193 surfaces (rhoella-testsuite v0.1.33)',
         evidence: [link('tools/surface_manifest.rb', `${REPO}/tools/surface_manifest.rb`)],
       },
       {
         measure: 'Sealed package verification',
-        result: '1,325 artifacts + 727 baked binaries, manifest SHA-256 seals, 60 family schemas',
+        result: '1,332 artifacts + 727 baked binaries, manifest SHA-256 seals, 67 family schemas',
         evidence: [link('tools/verify_cldr.rb', 'https://github.com/rhoella/rhoella-cldr/blob/main/tools/verify_cldr.rb')],
       },
     ],

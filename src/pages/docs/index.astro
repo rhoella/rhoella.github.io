@@ -34,8 +34,11 @@ const groups = [
     links: [
       { label: 'FAQ', href: '/faq/', note: 'The Fluent subset, the sealed CLDR package, the number boundary, the four runtimes.' },
       { label: 'Versions', href: '/versions/', note: 'Every leg’s current version, what it carries, and the release process.' },
-      { label: 'CLI and editor tooling', href: '/specs/cli/', note: 'lint, validate, fmt, extract, cldr verify, doctor, rhoella-lsp and the VS Code extension.' },
-      { label: 'MCP server (rhoella-mcp)', href: '/docs/mcp/', note: 'The Model Context Protocol server: transport, protocol revisions, the ten tools and the error shapes.' },
+      { label: 'CLI and editor tooling', href: '/specs/cli/', note: 'lint, validate, fmt, extract, qa, diff, xliff, migrate, cldr verify, doctor, rhoella-lsp and the VS Code extension.' },
+      { label: 'MCP server (rhoella-mcp)', href: '/docs/mcp/', note: 'The Model Context Protocol server: transport, protocol revisions, the twelve tools and the error shapes.' },
+      { label: 'Catalog QA, diff and pseudo-localization', href: '/specs/catalog-qa/', note: 'qa_catalog (missing messages, variable drift, plural-arm coverage), diff_catalog and pseudo_localize, plus the CLI qa / diff commands.' },
+      { label: 'Locale-aware case mapping', href: '/specs/case-mapping/', note: 'Unicode 18.0.0 upper / lower / title / fold over the sealed tables — Turkish, Greek and Lithuanian rules included.' },
+      { label: 'CLDR supplementary register', href: '/specs/supplementary-register/', note: 'script metadata, territory info, primary zones, calendar data, code mappings and language groups.' },
       { label: 'Data package', href: '/data/', note: 'The sealed CLDR layer: what is inside, the subset builder, the verified loaders.' },
     ],
   },
@@ -44,7 +47,7 @@ const groups = [
 
 <Layout
   title="Docs — Rhoella"
-  description="The rhoella reference layer: the fourteen normative specifications, the Fluent subset syntax, the formats comparison, the MessageFormat 2 lesson, the guide, recipes, the FAQ and the versions."
+  description="The rhoella reference layer: the twenty-three normative specifications, the Fluent subset syntax, the formats comparison, the MessageFormat 2 lesson, the guide, recipes, the FAQ and the versions."
   ogImage="/og/specs.png"
 >
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">

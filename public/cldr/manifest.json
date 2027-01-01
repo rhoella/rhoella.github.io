@@ -12,6 +12,10 @@
       "sha256": "1ee9d08c8bd36ee625b3bce2b34b022dba60854184ae37a4cbca23223eaca505",
       "bytes": 364223
     },
+    "calendar-data.json": {
+      "sha256": "0af489599c2600566fad68f71fef7b7eef9e3923569f24e5f6c4ab8ad06d44d4",
+      "bytes": 1885
+    },
     "calendars/de.json": {
       "sha256": "aa43a64d65a0907edfa1f40234c045d9e8148efaad640cdcc064302b87e69b58",
       "bytes": 18596
@@ -31,6 +35,14 @@
     "calendars/ja.json": {
       "sha256": "7f2d3ade5425716e789c6d74323dbbafb89ec6242c2c23dd091dc0c621afe60c",
       "bytes": 21184
+    },
+    "casing.json": {
+      "sha256": "b44ec66e7922008c1f5413d7cbe999397a960cfcdf384e25bddf1eefbd9c4d5e",
+      "bytes": 129932
+    },
+    "code-mappings.json": {
+      "sha256": "6a2731ec5fe192d6f65cddeb933b7768da9063999e3a2c3138184405dfe27a78",
+      "bytes": 18118
     },
     "currencies/de.json": {
       "sha256": "aefee24805804cfe0ed98e20bdae78a9e86fd4c8eeadb6d8c713fe457bf6a290",
@@ -132,6 +144,10 @@
       "sha256": "576641f339bde1d7f17eeaefaa823859a3a25b005e360d300147469bad5f7131",
       "bytes": 36471
     },
+    "language-groups.json": {
+      "sha256": "0da829400dd3de61a4c285ce3d1d73121d2dac2bd14c3e4b214484688d90ff30",
+      "bytes": 126343
+    },
     "language-matching.json": {
       "sha256": "5475270eb5b85c15f46406a3c3122b2fcc5562b1961b68f08c5b2c55d293d886",
       "bytes": 24884
@@ -168,6 +184,10 @@
       "sha256": "46f0b60534aeca1777fc04ba377298f772f87616a87f72014998677594e75d16",
       "bytes": 15906
     },
+    "primary-zones.json": {
+      "sha256": "e8c3fab799f8bff5eab2c548e9960094ad927053ca5eb397de690b0b78099146",
+      "bytes": 280
+    },
     "rbnf/de.json": {
       "sha256": "1bd9efbf5656510e0d66f09d0b095033f027b411d64ba48153122132bbad5a9d",
       "bytes": 9224
@@ -188,9 +208,17 @@
       "sha256": "fea64bb6cb511eff9dc3a97e3b65d69164cfe48477b0c39573e37eb22d148014",
       "bytes": 1543
     },
+    "script-metadata.json": {
+      "sha256": "9d7d0971178d5721c3cd5fd68f584bb73e1bdb67eabdcd407c73ee31ceba1023",
+      "bytes": 38607
+    },
     "segmentation-rules.json": {
       "sha256": "7d978616074ec05508684f3b634438013971cb65c9f99fe99f4dc4756a1e498d",
       "bytes": 15457
+    },
+    "territory-info.json": {
+      "sha256": "84b2a29c315d331354b34011d5957906d0d6bd4d80e1c42d4e93a0434cd3c772",
+      "bytes": 95739
     },
     "transforms.json": {
       "sha256": "a1806fcec97be294ae8eab8d26917d9e6009e37bc6daf4d2806e0a55cadcd6c0",
