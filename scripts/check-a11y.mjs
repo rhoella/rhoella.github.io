@@ -38,6 +38,7 @@ const PAGES = [
   { path: '/data/', ready: 'main' },
   { path: '/start/ruby/', ready: 'main' },
   { path: '/docs/', ready: 'main' },
+  { path: '/docs/mcp/', ready: 'main' },
   { path: '/attribution/', ready: 'main' },
   { path: '/about/', ready: 'main' },
   { path: '/blog/', ready: 'main' },
