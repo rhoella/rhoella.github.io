@@ -47,12 +47,15 @@ import { BENCHMARKS, FOURWAY } from '../lib/benchmarks'
           </tbody>
         </table>
         <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
-          Median estimates; lower is better. Rhoella is ahead on every row:
-          the plural select resolves about 1.7× faster — the CLDR rules
+          Median estimates; lower is better. Rhoella leads or ties on these
+          rows: the plural select resolves about 2.4× faster — the CLDR rules
           compile once into a condition tree in the context layer
           (<a href="https://github.com/rhoella/rhoella-rs/issues/101" class="text-current dark:text-current-dark hover:underline">rhoella-rs#101</a>) —
-          the 200-message parse 1.4× faster, and the small-file parse,
-          variables, terms and cold start all lead too (rhoella-rs#124).
+          the 200-message parse 2.5× faster, the small-file parse 1.3×,
+          cold start 1.4×, and term with an argument 1.1×; variables is a tie
+          and the term-reference row reads 54 vs 48 ns on this criterion run
+          (runner noise on the nanosecond rows). The paired CI gate is the
+          authoritative bar and holds all seven rows ≤ fluent-rs (rhoella-rs#124).
           The bench gate also enforces the cross-engine bar with a paired,
           interleaved measurement on thread CPU time
           (<code class="font-mono text-xs">examples/paired.rs</code>); the full
@@ -119,12 +122,13 @@ import { BENCHMARKS, FOURWAY } from '../lib/benchmarks'
         recorded (all 11 rows agree across 8 engines); the JS engines run on
         Node 22 in the same CI job, the Rust engines compiled optimised. The
         ICU4X rows compare matched CLDR primitives (ICU4X 2.4 has no message
-        formatter and no Fluent equivalent). rhoella leads every Fluent-class
-        row on the board — including cold start against FormatJS’s Rust ICU
-        formatter (1.56 µs vs 1.66 µs) — while ICU4X’s purpose-built
-        primitives remain faster (plural 10 ns, number 86 ns, list 49 ns,
-        collation 251 ns vs rhoella’s 59 / 221 / 92 / 639 ns) — the honest
-        picture. Reproduce with{' '}
+        formatter and no Fluent equivalent). rhoella leads or ties every
+        Fluent-class row on the board — cold start 1.12 µs vs FormatJS’s Rust
+        ICU formatter 1.28 µs and fluent-rs 1.78 µs — and on the ICU4X
+        primitive rows it is now faster at number formatting (36 ns vs 66 ns),
+        within ~1.3–1.4× at list (56 vs 40 ns) and collation (244 vs 185 ns),
+        and ~5.75× at plural category (46 vs 8 ns) — the honest picture.
+        Reproduce with{' '}
         <code class="font-mono text-xs">{FOURWAY.command}</code> from
         rhoella-rs; the harness is <a href={FOURWAY.harness} class="text-current dark:text-current-dark hover:underline">benches/fourway</a>.
         The ICU4X differential results are on the <a href="/conformance/" class="text-current dark:text-current-dark hover:underline">conformance board</a>.
