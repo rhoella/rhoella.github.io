@@ -7,6 +7,7 @@
 import {
   Bundle,
   canonicalLocale,
+  caseMap,
   convertUnit,
   convertUnitToPreferred,
   currencyName,
@@ -15,8 +16,10 @@ import {
   dateIntervalPattern,
   datePattern,
   dateSkeleton,
+  diffCatalog,
   displayName,
   graphemeBoundaries,
+  languageGroups,
   languageMatchDistance,
   lineBreakOpportunities,
   list,
@@ -27,12 +30,17 @@ import {
   ordinal,
   pluralCategory,
   pluralRange,
+  primaryZone,
+  pseudoLocalize,
   punctuation,
+  qaCatalog,
   relativeDate,
   relativeTimePattern,
+  scriptMetadata,
   segment,
   sentenceBoundaries,
   spellout,
+  territoryInfo,
   transforms,
   transliterate,
   unitName,
@@ -445,6 +453,99 @@ unitQuantity("mile-per-hour")`,
             unitQuantity('mile-per-hour'),
           ),
         playground: 'wasm',
+      },
+    ],
+  },
+  {
+    id: 'case-qa',
+    title: 'Case mapping, catalog QA and the register',
+    blurb: 'Unicode 18.0.0 full case mapping with the locale rules, pseudo-localization, the catalog QA and diff surfaces over the engine’s own parser, and the CLDR supplementary register.',
+    recipes: [
+      {
+        id: 'case-map',
+        title: 'Locale-aware case mapping',
+        description:
+          'Unicode 18.0.0 full case mapping over the sealed tables: the dotted İ title in Turkish, the final sigma in Greek, the ß expansion in German.',
+        code: `caseMap("istanbul", "tr", "title")
+caseMap("İZMİR", "tr", "lower")
+caseMap("straße", "de", "upper")
+caseMap("ὈΔΥΣΣΕΎΣ", "el", "lower")`,
+        run: () =>
+          lines(
+            caseMap('istanbul', 'tr', 'title'),
+            caseMap('İZMİR', 'tr', 'lower'),
+            caseMap('straße', 'de', 'upper'),
+            caseMap('ὈΔΥΣΣΕΎΣ', 'el', 'lower'),
+          ),
+        playground: 'locale',
+      },
+      {
+        id: 'pseudo-localize',
+        title: 'Pseudo-localization',
+        description:
+          'The pseudo-localization map: ASCII letters become accented variants (the fixed 52-letter table) and everything else stays — for testing layouts before translations exist.',
+        code: `pseudoLocalize("Hello, world!")`,
+        run: () => pseudoLocalize('Hello, world!'),
+        playground: 'locale',
+      },
+      {
+        id: 'catalog-qa',
+        title: 'Catalog QA against the source',
+        description:
+          'Compare a translation with its source: missing messages and attributes, variable and term drift, untranslated values, and the plural arms the target locale needs — Polish requires [few] and [many] beside [one] and [other].',
+        code: `qaCatalog(
+  "items = { NUMBER($count) ->\\n    [one] One item\\n   *[other] { $count } items\\n}\\n",
+  "items = { NUMBER($count) ->\\n    [one] Jeden element\\n   *[other] { $count } elementów\\n}\\n",
+  "en",
+  "pl",
+)`,
+        run: () =>
+          lines(
+            ...qaCatalog(
+              'items = { NUMBER($count) ->\n    [one] One item\n   *[other] { $count } items\n}\n',
+              'items = { NUMBER($count) ->\n    [one] Jeden element\n   *[other] { $count } elementów\n}\n',
+              'en',
+              'pl',
+            ).map((f) => `${f.code}: ${f.entry} (${f.detail})`),
+          ),
+        playground: 'locale',
+      },
+      {
+        id: 'catalog-diff',
+        title: 'Catalog diff between versions',
+        description:
+          'What changed between two catalog versions: added and removed entries, changed values and attributes, and variable, term and plural-arm changes — the signal for a re-translation queue.',
+        code: `diffCatalog(
+  "hello = One\\nbye = Bye\\n",
+  "hello = One\\nbye = Au revoir\\nlater = Later\\n",
+)`,
+        run: () =>
+          lines(
+            ...diffCatalog('hello = One\nbye = Bye\n', 'hello = One\nbye = Au revoir\nlater = Later\n').map(
+              (c) => `${c.code}: ${c.entry}`,
+            ),
+          ),
+        playground: 'locale',
+      },
+      {
+        id: 'script-register',
+        title: 'Script metadata and the supplementary register',
+        description:
+          'The CLDR 49.1 supplemental register: a script’s direction and casing, a territory’s primary zone and population, a language’s group — plain lookups over the sealed artifacts.',
+        code: `scriptMetadata("Arab").rtl
+scriptMetadata("Latn").has_case
+primaryZone("DE")
+territoryInfo("DE").population
+languageGroups("en")`,
+        run: () =>
+          lines(
+            scriptMetadata('Arab')?.rtl,
+            scriptMetadata('Latn')?.has_case,
+            primaryZone('DE'),
+            territoryInfo('DE')?.population,
+            JSON.stringify(languageGroups('en')),
+          ),
+        playground: 'locale',
       },
     ],
   },

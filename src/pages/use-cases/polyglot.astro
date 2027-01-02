@@ -36,6 +36,7 @@ const stack = [
           <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>The official MessageFormat 2 suite at {CONFORMANCE.mf2CasesPass}/{CONFORMANCE.mf2SuiteCases} in each runtime.</li>
           <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>One sealed CLDR data package — all {CONFORMANCE.runtimes} wrappers read the same checksum-verified artifacts, so a plural or a unit renders the same everywhere.</li>
           <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>Precompiled platform gems (Ruby 3.2–4.1), a Rust crate, an npm package with a WebAssembly core, and PyO3 wheels including free-threaded builds.</li>
+          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>Locale-aware case mapping (Unicode 18.0.0 full mapping — Turkish, Greek and Lithuanian rules included), catalog QA and diff, and the CLDR supplementary register: the same answers in all four runtimes.</li>
         </ul>
         <p class="mt-4 text-sm">
           <a href="/conformance/" class="text-current dark:text-current-dark hover:underline">The conformance board →</a>
@@ -56,6 +57,7 @@ const stack = [
           <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><a href="/specs/fluent-engine/" class="text-current dark:text-current-dark hover:underline">The Fluent engine specification</a> — the subset, the parser, the resolution rules.</li>
           <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><a href="/specs/messageformat2/" class="text-current dark:text-current-dark hover:underline">MessageFormat 2 — the full specification</a> — the grammar, the functions, the error lists.</li>
           <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><a href="/specs/native-engine/" class="text-current dark:text-current-dark hover:underline">The native engine</a> — how the Rust core is bound and the Context architecture behind Ractor and thread safety.</li>
+          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span><a href="/specs/case-mapping/" class="text-current dark:text-current-dark hover:underline">Locale-aware case mapping</a>, <a href="/specs/catalog-qa/" class="text-current dark:text-current-dark hover:underline">catalog QA and diff</a> and the <a href="/specs/supplementary-register/" class="text-current dark:text-current-dark hover:underline">CLDR supplementary register</a> — the 2027-01 surfaces.</li>
         </ul>
       </section>
     </div>

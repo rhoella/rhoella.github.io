@@ -11,13 +11,13 @@ const tools = [
   {
     name: 'rhoella + rhoella fmt',
     kind: 'CLI · release binaries and cargo install',
-    note: 'lint, validate (references, duplicate ids, plural select keys against the CLDR categories), fmt (canonical formatting over the CST, --check, --stdin), extract (a JSON catalog: per message id, attributes, variables, references), migrate icu-mf1 (ICU MessageFormat 1 → MF2 or Fluent with a loss report), xliff export/import (XLIFF 2.2 Core + the Plural, Gender, and Select module pgs:1.0), cldr verify, cldr locales, doctor. The gem’s executable carries the same commands except fmt and extract. Per-platform release archives carry rhoella, rhoella-lsp and rhoella-mcp with SHA-256 checksums. Runs in CI through the composite GitHub Action (rhoella/rhoella-rs@v0.3.81) or the ghcr.io/rhoella/rhoella container image.',
+    note: 'lint, validate (references, duplicate ids, plural select keys against the CLDR categories), fmt (canonical formatting over the CST, --check, --stdin), extract (a JSON catalog: per message id, attributes, variables, references), qa and diff (compare a translation catalog with its source — missing messages, variable and term drift, plural-arm coverage — and list what changed between versions), migrate icu-mf1 (ICU MessageFormat 1 → MF2 or Fluent with a loss report), xliff export/import (XLIFF 2.2 Core + the Plural, Gender, and Select module pgs:1.0), cldr verify, cldr locales, doctor. The gem’s executable carries the same commands except fmt and extract. Per-platform release archives carry rhoella, rhoella-lsp and rhoella-mcp with SHA-256 checksums. Runs in CI through the composite GitHub Action (rhoella/rhoella-rs@v0.3.83) or the ghcr.io/rhoella/rhoella container image.',
     href: 'https://github.com/rhoella/rhoella/blob/main/docs/cli.md',
   },
   {
     name: 'rhoella-mcp',
     kind: 'Model Context Protocol server · stdio',
-    note: 'An MCP server over the same Rust core (newline-delimited JSON-RPC 2.0 on stdin/stdout, the MCP stdio transport; protocol revision 2026-07-28 plus the classic handshake revisions): ten tools — rhoella_lint, rhoella_validate, rhoella_format, rhoella_extract, rhoella_segment, rhoella_collate, rhoella_transliterate, rhoella_convert_unit, rhoella_cldr_verify and rhoella_conformance. Installed by cargo install rhoella and carried in the release archives with rhoella and rhoella-lsp; no runtime, no TLS, no network.',
+    note: 'An MCP server over the same Rust core (newline-delimited JSON-RPC 2.0 on stdin/stdout, the MCP stdio transport; protocol revision 2026-07-28 plus the classic handshake revisions): twelve tools — rhoella_lint, rhoella_validate, rhoella_format, rhoella_extract, rhoella_segment, rhoella_collate, rhoella_transliterate, rhoella_convert_unit, rhoella_qa, rhoella_diff, rhoella_cldr_verify and rhoella_conformance. Installed by cargo install rhoella and carried in the release archives with rhoella and rhoella-lsp; no runtime, no TLS, no network.',
     href: '/docs/mcp/',
   },
   {
@@ -72,7 +72,7 @@ const tools = [
         semantic tokens and workspace symbols sit beside diagnostics,
         navigation, rename, outline, quick fixes and formatting in the
         language server, and <code class="font-mono text-xs">rhoella-mcp</code>
-        serves the ten tools over MCP stdio. The release archives are built
+        serves the twelve tools over MCP stdio. The release archives are built
         reproducibly (fixed SOURCE_DATE_EPOCH, path remapping, deterministic
         tarballs), carry SLSA build provenance and a SHA-256 checksum list,
         and the repository runs ClusterFuzzLite fuzzing, a cargo-vet

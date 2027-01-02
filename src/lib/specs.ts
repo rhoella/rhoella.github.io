@@ -1,5 +1,5 @@
 /*
- * The specification suite: the metadata for the twenty normative
+ * The specification suite: the metadata for the twenty-three normative
  * contracts rendered under /specs/<slug>/ (synced from the rhoella
  * gem's docs/). Titles, word counts, the covers summary and the issue
  * that landed each contract live here; the markdown lives in
@@ -20,16 +20,24 @@ export const SPECS: SpecMeta[] = [
     file: 'native-engine.md',
     title: 'The native engine',
     words: '1,922',
-    covers: 'the magnus extension: load order and the Native.available?/active?/engine fallback, the platform gems (lib/rhoella/<major.minor>/rhoella_native.*, RUBY_CC_VERSION and the cross image built from docker/ — the official rake-compiler-dock 1.13.0 image (Ruby 4.1.0 final) plus the rb-sys Rust layer — the released-Ruby ABI-check note, the -linux-gnu / -linux-musl platform tagging, the built-gem assertion, the platform smoke gate on a runner that executes every gem, the pinned Rust toolchain and Rhoella::Native.build_info), the stable-API compiled fallback, the data-directory seeding seam, the Context architecture (Rhoella::Data shares the read-only artifacts by identity; Rhoella::Context owns the per-Ractor state; the no-setup worker contract, the eager-loaded worker constants (Ruby < 3.4), the main-only configuration guard, the explicit context: seam and the fresh-process 156-probe Ractor conformance spec) and the Ractor contract.',
+    covers: 'the magnus extension: load order and the Native.available?/active?/engine fallback, the platform gems (lib/rhoella/<major.minor>/rhoella_native.*, RUBY_CC_VERSION and the cross image built from docker/ — the official rake-compiler-dock 1.13.0 image (Ruby 4.1.0 final) plus the rb-sys Rust layer — the released-Ruby ABI-check note, the -linux-gnu / -linux-musl platform tagging, the built-gem assertion, the platform smoke gate on a runner that executes every gem, the pinned Rust toolchain and Rhoella::Native.build_info), the stable-API compiled fallback, the data-directory seeding seam, the Context architecture (Rhoella::Data shares the read-only artifacts by identity; Rhoella::Context owns the per-Ractor state; the no-setup worker contract, the eager-loaded worker constants (Ruby < 3.4), the main-only configuration guard, the explicit context: seam and the fresh-process 169-probe Ractor conformance spec) and the Ractor contract.',
     issue: null,
   },
   {
     slug: 'cli',
     file: 'cli.md',
     title: 'The rhoella command line',
-    words: '1,122',
-    covers: 'the rhoella executable (gem and standalone Rust binary): lint, validate (--locale, --cldr), cldr verify and cldr locales, doctor, fmt (--check, --stdin), extract, migrate icu-mf1 (ICU MessageFormat 1 → MF2/Fluent with the loss report); exit codes; package resolution.',
+    words: '1,293',
+    covers: 'the rhoella executable (gem and standalone Rust binary): lint, validate (--locale, --cldr), fmt (--check, --stdin), extract, qa (--source, --target, --source-locale, --target-locale, --json), diff (OLD NEW, --json), migrate icu-mf1 (ICU MessageFormat 1 → MF2/Fluent with the loss report), xliff export / xliff import, cldr verify and cldr locales, doctor; exit codes; package resolution.',
     issue: 'rhoella#267',
+  },
+  {
+    slug: 'catalog-qa',
+    file: 'catalog-qa.md',
+    title: 'Catalog QA, diff and pseudo-localization',
+    words: '1,463',
+    covers: 'the localization workflow toolkit over the engine’s own Fluent parser and the target locale’s CLDR plural rules: qa_catalog(source, target, source_locale:, target_locale:) with its eleven finding codes — parse-error, missing-message, extra-message, missing-attribute, extra-attribute, identical-to-source, missing-variable, extra-variable, missing-term, extra-term, missing-plural-arm — and their deterministic three-phase order, diff_catalog(old, new) change records (added, removed, changed-value, added/removed/changed-attribute, variable/term/arm added/removed), pseudo_localize(text) (the 52-letter accent map), and the gem CLI rhoella qa / rhoella diff line and JSON output shapes and exit codes.',
+    issue: 'rhoella#497',
   },
   {
     slug: 'fluent-engine',
@@ -43,8 +51,8 @@ export const SPECS: SpecMeta[] = [
     slug: 'locale-data-package',
     file: 'locale-data-package.md',
     title: 'The sealed CLDR data package',
-    words: '8,781',
-    covers: 'the code/data boundary, manifest.json and delta.json schemas, the 1,325-artifact inventory at CLDR 49.1 (plus 727 sealed binary forms), the three-tier resolution order, SHA-256 verification on every read, the subtag ladder, the CLDR parent-locale overrides (parent_locale / collation_parent), the likely-subtags maximization/minimization (maximize_locale / minimize_locale), the measurement vocabulary (measurement_data), the locale-alias canonicalization (canonical_locale), the territory containment (territory_containment / territory_contains / territory_containers) and the subdivision containment (subdivision_contains / subdivision_container / subdivision_containment) and the character fallbacks (character_fallback / character_fallbacks) and the language matching (language_match_distance / language_matching) and the grammatical features (grammatical_features / grammatical_derivations / person_list_gender) and the emoji annotations (emoji_annotation / emoji_annotations) and the BCP 47 keyword registry and the subdivision/zone aliases (bcp47_keyword / bcp47_keywords / subdivision_alias / zone_alias) the person names (person_names / person_name_order / person_name_pattern) and the last extension surfaces (locale_keywords, segmentations, sentence_suppressions, unit_gender, unit_grammatical_pattern, emoji_derived_annotation, emoji_derived_annotations) and the cldr-misc families (locale_layout, context_transforms / context_transform, character_labels / character_label / character_label_pattern, typographic_names / typographic_name, exemplar_characters) and the numbers.json families (compact_decimal_formats / compact_decimal_pattern, currency_spacing, number_symbols_for) and the regional-grouping scope (rg_scope), the JSON Schemas (schemas/ — one draft 2020-12 schema per artifact family, tools/schema_check.rb, and the schema gate embedded in verify_cldr.rb), the two-tier error law, the one-command bake_all re-bake driver and the CLDR 50 migration checklist, and the offline bake / all-from-tag embed pipeline.',
+    words: '8,826',
+    covers: 'the code/data boundary, manifest.json and delta.json schemas, the 1,332-artifact inventory at CLDR 49.1 (plus 727 sealed binary forms), the three-tier resolution order, SHA-256 verification on every read, the subtag ladder, the CLDR parent-locale overrides (parent_locale / collation_parent), the likely-subtags maximization/minimization (maximize_locale / minimize_locale), the measurement vocabulary (measurement_data), the locale-alias canonicalization (canonical_locale), the territory containment (territory_containment / territory_contains / territory_containers) and the subdivision containment (subdivision_contains / subdivision_container / subdivision_containment) and the character fallbacks (character_fallback / character_fallbacks) and the language matching (language_match_distance / language_matching) and the grammatical features (grammatical_features / grammatical_derivations / person_list_gender) and the emoji annotations (emoji_annotation / emoji_annotations) and the BCP 47 keyword registry and the subdivision/zone aliases (bcp47_keyword / bcp47_keywords / subdivision_alias / zone_alias) the person names (person_names / person_name_order / person_name_pattern) and the last extension surfaces (locale_keywords, segmentations, sentence_suppressions, unit_gender, unit_grammatical_pattern, emoji_derived_annotation, emoji_derived_annotations) and the cldr-misc families (locale_layout, context_transforms / context_transform, character_labels / character_label / character_label_pattern, typographic_names / typographic_name, exemplar_characters) and the numbers.json families (compact_decimal_formats / compact_decimal_pattern, currency_spacing, number_symbols_for) and the regional-grouping scope (rg_scope), the JSON Schemas (schemas/ — one draft 2020-12 schema per artifact family, tools/schema_check.rb, and the schema gate embedded in verify_cldr.rb), the two-tier error law, the one-command bake_all re-bake driver and the CLDR 50 migration checklist, the Unicode 18.0.0 case-mapping artifact (casing.json) and the supplementary register (script-metadata, territory-info, primary-zones, calendar-data, code-mappings, language-groups), and the offline bake / all-from-tag embed pipeline.',
     issue: 'rhoella#24',
   },
   {
@@ -120,6 +128,14 @@ export const SPECS: SpecMeta[] = [
     issue: 'rhoella#445',
   },
   {
+    slug: 'case-mapping',
+    file: 'case-mapping.md',
+    title: 'Locale-aware case mapping',
+    words: '1,056',
+    covers: 'Unicode 18.0.0 full case mapping over the sealed rhoella-cldr casing.json and unicode-properties.json (rhoella-cldr 0.2.58): the simple mappings from UnicodeData, the 120 SpecialCasing entries with the conditional rules (Final_Sigma, After_Soft_Dotted, More_Above, Before_Dot, After_I) and the tr/az/lt language entries, the titlecase algorithm over the engine’s UAX #29 word boundaries, and full case folding (C+F, Turkic entries); the case_map(text, type, locale:) surface, the upper/lower/title/fold kinds and the unknown-type error, the 8,737-case oracle and the Node Intl differential gate (31,680 comparisons, 229 ruled).',
+    issue: 'rhoella#496',
+  },
+  {
     slug: 'unit-conversion',
     file: 'unit-conversion.md',
     title: 'Unit conversion',
@@ -158,6 +174,14 @@ export const SPECS: SpecMeta[] = [
     words: '2,393',
     covers: 'the display-name kinds — language/script/territory plus the setting vocabulary (keys, compound key@value types, code_pattern templates) — the 688-case + 306-case oracles, the recursive list-pair composition across the standard/short/narrow width variants with the ", " miss fallback, the CLDR delimiters family, and the boundary between delimiters and the authored punctuation profiles.',
     issue: 'rhoella#39',
+  },
+  {
+    slug: 'supplementary-register',
+    file: 'supplementary-register.md',
+    title: 'CLDR supplementary register',
+    words: '612',
+    covers: 'the seven lookups over the six CLDR 49.1 supplemental artifacts (rhoella-cldr 0.2.58): script_metadata (184 scripts: rtl, has_case, shaping_req, id_usage, sample_char, rank, …), territory_info (258 territories, 1,630 language records), primary_zone (11 territories), calendar_data (18 calendars, 29 eras), code_mappings (492 codes: alpha3, fips10, numeric), language_group and language_groups (116 groups, 6,278 codes plus the by_language index); plain case-sensitive code lookups with no ladder and nil for unknown codes; the 1,496-case oracle.',
+    issue: 'rhoella#498',
   },
   {
     slug: 'punctuation-profile',
