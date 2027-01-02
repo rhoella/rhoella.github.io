@@ -1,11 +1,11 @@
 ---
 import Layout from '../layouts/Layout.astro'
-import { BENCHMARKS, FOURWAY } from '../lib/benchmarks'
+import { BENCHMARKS, BENCHMARKS_ARM64, ALLOC, SCALING, FOURWAY, WASM_BOARD, TREND } from '../lib/benchmarks'
 ---
 
 <Layout
   title="Benchmarks — Rhoella"
-  description="Head-to-head benchmarks of the rhoella Rust core against fluent-rs, the reference Fluent implementation, plus the eight-engine board against ICU4X, fluent.js, intl-messageformat, the FormatJS Rust formatters and messageformat 4: parse into a bundle, format variables, plurals and terms, and cold start — the measured numbers, the method and the command to reproduce them."
+  description="Head-to-head benchmarks of the rhoella Rust core against fluent-rs, the eight-engine board against ICU4X, fluent.js, intl-messageformat, the FormatJS Rust formatters and messageformat 4, plus the allocation, scaling, arm64 and WebAssembly boards: the measured numbers, the method and the command to reproduce them."
   ogImage="/og/benchmarks.png"
 >
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
@@ -16,8 +16,9 @@ import { BENCHMARKS, FOURWAY } from '../lib/benchmarks'
       <a href="https://github.com/projectfluent/fluent-rs" class="text-current dark:text-current-dark hover:underline">fluent-rs</a>,
       the reference implementation, and through the other engines in the space —
       the numbers below are what the harnesses printed, including the rows
-      where another engine is faster. The harnesses are in the repository and
-      the commands are on this page; the conformance evidence is on the
+      where another engine is faster. Every block comes from the bench gate's
+      main-push artifact; the harnesses are in the repository and the commands
+      are on this page. The conformance evidence is on the
       <a href="/conformance/" class="text-current dark:text-current-dark hover:underline">conformance board</a>.
     </p>
 
@@ -47,17 +48,18 @@ import { BENCHMARKS, FOURWAY } from '../lib/benchmarks'
           </tbody>
         </table>
         <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed">
-          Median estimates; lower is better. Rhoella leads or ties on these
-          rows: the plural select resolves about 2.4× faster — the CLDR rules
-          compile once into a condition tree in the context layer
+          Median estimates; lower is better. Rhoella leads on these rows: the
+          plural select resolves about 2.5× faster — the CLDR rules compile
+          once into a condition tree in the context layer
           (<a href="https://github.com/rhoella/rhoella-rs/issues/101" class="text-current dark:text-current-dark hover:underline">rhoella-rs#101</a>) —
-          the 200-message parse 2.5× faster, the small-file parse 1.3×,
-          cold start 1.4×, and term with an argument 1.1×; variables is a tie
-          and the term-reference row reads 54 vs 48 ns on this criterion run
-          (runner noise on the nanosecond rows). The paired CI gate is the
-          authoritative bar and holds all seven rows ≤ fluent-rs (rhoella-rs#124).
-          The bench gate also enforces the cross-engine bar with a paired,
-          interleaved measurement on thread CPU time
+          the 200-message parse 2.3× faster, the small-file parse 1.3× faster,
+          cold start 1.6× faster, and term with an argument 1.1× faster;
+          variables is at parity (60 vs 62 ns) and the term-reference row reads
+          62 vs 59 ns on this criterion run (runner noise on the nanosecond
+          rows). The paired CI gate is the authoritative bar and holds all
+          seven rows ≤ fluent-rs on both the x86_64 and arm64 runners
+          (rhoella-rs#124, #177). The bench gate also enforces the cross-engine
+          bar with a paired, interleaved measurement on thread CPU time
           (<code class="font-mono text-xs">examples/paired.rs</code>); the full
           methodology is in
           <a href="https://github.com/rhoella/rhoella-rs/blob/main/docs/benchmarks.md" class="text-current dark:text-current-dark hover:underline">docs/benchmarks.md</a>.
@@ -72,6 +74,7 @@ import { BENCHMARKS, FOURWAY } from '../lib/benchmarks'
           <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>Corpus: the bench message file (variables, a plural select, an attribute and a term) and the same shape at 200 messages (15.9 KB); the plural select reads the repository’s sealed CLDR fixture.</li>
           <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>criterion defaults (100 samples × 5 s after a 3 s warm-up), the bench gate’s run; {BENCHMARKS.host}, rustc {BENCHMARKS.rustc}. The cold-start breakdown bench is <code class="font-mono text-xs">benches/cold.rs</code>.</li>
           <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>Cross-engine gate: paired, interleaved batches in one process on thread CPU time (fastest of 15 batches; a row beyond its tie band is re-measured with 3× batches); 1.02× on the nanosecond rows, 1.05× on the two microsecond rows.</li>
+          <li class="pl-4 relative"><span class="absolute left-0 text-current dark:text-current-dark">·</span>Every block on this page is a CI artifact of the same main-push bench gate at rhoella {BENCHMARKS.rhoella} (run 53284582923, 2027-01-02): the x86_64 and arm64 criterion blocks, the allocation report, the scaling block and the four-way board; the WebAssembly board is the rhoella-ts wasm-bench artifact of the same day.</li>
         </ul>
         <p class="mt-4 font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">Reproduce</p>
         <pre class="mt-2 rounded-gauge bg-chalk dark:bg-chalk-dark p-3 text-xs overflow-x-auto"><code>{BENCHMARKS.command}</code></pre>
@@ -81,6 +84,132 @@ import { BENCHMARKS, FOURWAY } from '../lib/benchmarks'
         </p>
       </section>
     </div>
+
+    <section class="mt-14 rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+      <h2 class="display text-xl">Memory and allocations</h2>
+      <p class="mt-1 font-mono text-xs text-graphite dark:text-graphite-dark">rhoella {BENCHMARKS.rhoella} vs fluent-rs {BENCHMARKS.fluentRs} · {ALLOC.measured} · {ALLOC.host}</p>
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">
+              <th class="py-2 pr-4 font-medium">operation</th>
+              <th class="py-2 pr-4 font-medium text-current dark:text-current-dark">rhoella allocs</th>
+              <th class="py-2 pr-4 font-medium">fluent-rs allocs</th>
+              <th class="py-2 pr-4 font-medium text-current dark:text-current-dark">rhoella reallocs</th>
+              <th class="py-2 pr-4 font-medium">fluent-rs reallocs</th>
+              <th class="py-2 pr-4 font-medium text-current dark:text-current-dark">rhoella bytes</th>
+              <th class="py-2 font-medium">fluent-rs bytes</th>
+            </tr>
+          </thead>
+          <tbody class="text-ink-soft dark:text-ink-soft-dark">
+            {ALLOC.rows.map((row) => (
+              <tr class="border-t border-rule dark:border-rule-dark">
+                <td class="py-2 pr-4 leading-relaxed">{row.label}</td>
+                <td class="py-2 pr-4 font-mono text-ink dark:text-ink-dark whitespace-nowrap">{row.rhoella.allocs}</td>
+                <td class="py-2 pr-4 font-mono whitespace-nowrap">{row.fluent.allocs}</td>
+                <td class="py-2 pr-4 font-mono text-ink dark:text-ink-dark whitespace-nowrap">{row.rhoella.reallocs}</td>
+                <td class="py-2 pr-4 font-mono whitespace-nowrap">{row.fluent.reallocs}</td>
+                <td class="py-2 pr-4 font-mono text-ink dark:text-ink-dark whitespace-nowrap">{row.rhoella.bytes.toLocaleString('en-US')}</td>
+                <td class="py-2 font-mono whitespace-nowrap">{row.fluent.bytes.toLocaleString('en-US')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed max-w-3xl">
+        Mean allocations, reallocations and bytes per operation over{' '}
+        {ALLOC.iterations} iterations with a counting global allocator; lower is
+        better. Building the 200-message bundle allocates 3 times against
+        fluent-rs’s 813 (90.8 KB against 548 KB); the 8-message bundle is 8
+        allocations against 28; cold start 9 against 31. Formatting one message
+        is at parity (1.1 vs 1.0 allocation; 39 vs 24 bytes). Reproduce with{' '}
+        <code class="font-mono text-xs">{ALLOC.command}</code> from rhoella-rs;
+        the harness is <a href={ALLOC.harness} class="text-current dark:text-current-dark hover:underline">examples/alloc_report.rs</a>.
+      </p>
+    </section>
+
+    <section class="mt-14 rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+      <h2 class="display text-xl">Scaling and throughput</h2>
+      <p class="mt-1 font-mono text-xs text-graphite dark:text-graphite-dark">rhoella {SCALING.rhoella} vs fluent-rs {SCALING.fluentRs} · {SCALING.measured} · {SCALING.host} · rustc {SCALING.rustc}</p>
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">
+              <th class="py-2 pr-4 font-medium">parse → bundle</th>
+              <th class="py-2 pr-4 font-medium">messages</th>
+              <th class="py-2 pr-4 font-medium text-current dark:text-current-dark">rhoella</th>
+              <th class="py-2 pr-4 font-medium">fluent-rs</th>
+              <th class="py-2 pr-4 font-medium">ratio</th>
+              <th class="py-2 pr-4 font-medium text-current dark:text-current-dark">rhoella MB/s</th>
+              <th class="py-2 font-medium">fluent-rs MB/s</th>
+            </tr>
+          </thead>
+          <tbody class="text-ink-soft dark:text-ink-soft-dark">
+            {SCALING.rows.map((row) => (
+              <tr class="border-t border-rule dark:border-rule-dark">
+                <td class="py-2 pr-4 leading-relaxed">{row.bench}</td>
+                <td class="py-2 pr-4 font-mono whitespace-nowrap">{row.messages.toLocaleString('en-US')}</td>
+                <td class="py-2 pr-4 font-mono text-ink dark:text-ink-dark whitespace-nowrap">{row.rhoella}</td>
+                <td class="py-2 pr-4 font-mono whitespace-nowrap">{row.fluent}</td>
+                <td class="py-2 pr-4 font-mono whitespace-nowrap">{row.ratio}</td>
+                <td class="py-2 pr-4 font-mono text-ink dark:text-ink-dark whitespace-nowrap">{row.rhoellaMBps}</td>
+                <td class="py-2 font-mono whitespace-nowrap">{row.fluentMBps}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed max-w-3xl">
+        Parse → bundle scales at 0.42–0.67× fluent-rs’s time (235–406 MB/s
+        against 146–177 MB/s): the single-pass line machine keeps its lead to
+        1.83 MB of source. Formatting every message of the 200-message corpus
+        per iteration — {SCALING.formatAll.messages} message definitions — reads{' '}
+        {SCALING.formatAll.rhoella} against {SCALING.formatAll.fluent} (
+        {SCALING.formatAll.ratio}; {SCALING.formatAll.rhoellaPerMessage} vs{' '}
+        {SCALING.formatAll.fluentPerMessage} per message): fluent-rs is slightly
+        faster on the format-all row of this criterion run. Reproduce with{' '}
+        <code class="font-mono text-xs">{SCALING.command}</code>; the harness is{' '}
+        <a href={SCALING.harness} class="text-current dark:text-current-dark hover:underline">benches/scaling.rs</a>.
+      </p>
+    </section>
+
+    <section class="mt-14 rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+      <h2 class="display text-xl">The same head-to-head on arm64</h2>
+      <p class="mt-1 font-mono text-xs text-graphite dark:text-graphite-dark">rhoella {BENCHMARKS_ARM64.rhoella} vs fluent-rs {BENCHMARKS_ARM64.fluentRs} · {BENCHMARKS_ARM64.measured} · {BENCHMARKS_ARM64.host} · rustc {BENCHMARKS_ARM64.rustc}</p>
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">
+              <th class="py-2 pr-4 font-medium">bench</th>
+              <th class="py-2 pr-4 font-medium text-current dark:text-current-dark">rhoella</th>
+              <th class="py-2 font-medium">fluent-rs</th>
+            </tr>
+          </thead>
+          <tbody class="text-ink-soft dark:text-ink-soft-dark">
+            {BENCHMARKS_ARM64.rows.map((row) => (
+              <tr class="border-t border-rule dark:border-rule-dark">
+                <td class="py-2 pr-4 leading-relaxed">
+                  <span class="font-mono text-xs text-graphite dark:text-graphite-dark">{row.group} · </span>{row.bench}
+                  {row.note && <span class="block font-mono text-xs text-graphite dark:text-graphite-dark">{row.note}</span>}
+                </td>
+                <td class="py-2 pr-4 font-mono text-ink dark:text-ink-dark whitespace-nowrap">{row.rhoella}</td>
+                <td class="py-2 font-mono whitespace-nowrap">{row.fluent}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed max-w-3xl">
+        The same seven criterion rows on GitHub’s hosted arm64 runner
+        (bench-arm64 on ubuntu-24.04-arm, rhoella-rs#177; the release ships
+        linux aarch64 builds). Ratios are comparable across hosts, absolute
+        times are not: the criterion rows read 0.40×–0.88× of fluent-rs’s time
+        and the paired cross-engine gate passes all seven rows on this host as
+        well (0.43×–0.90×). Reproduce with{' '}
+        <code class="font-mono text-xs">{BENCHMARKS_ARM64.command}</code> on an
+        aarch64 Linux host.
+      </p>
+    </section>
 
     <section class="mt-14 rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
       <h2 class="display text-xl">Eight-engine board — rhoella, fluent-rs, ICU4X, fluent.js, intl-messageformat, FormatJS, messageformat 4</h2>
@@ -118,20 +247,98 @@ import { BENCHMARKS, FOURWAY } from '../lib/benchmarks'
         </table>
       </div>
       <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed max-w-3xl">
-        Same sources, identical-output precheck before any number is
-        recorded (all 11 rows agree across 8 engines); the JS engines run on
-        Node 22 in the same CI job, the Rust engines compiled optimised. The
-        ICU4X rows compare matched CLDR primitives (ICU4X 2.4 has no message
-        formatter and no Fluent equivalent). rhoella leads or ties every
-        Fluent-class row on the board — cold start 1.12 µs vs FormatJS’s Rust
-        ICU formatter 1.28 µs and fluent-rs 1.78 µs — and on the ICU4X
-        primitive rows it is now faster at number formatting (36 ns vs 66 ns),
-        within ~1.3–1.4× at list (56 vs 40 ns) and collation (244 vs 185 ns),
-        and ~5.75× at plural category (46 vs 8 ns) — the honest picture.
+        Same sources, identical-output precheck before any number is recorded
+        (all {FOURWAY.rows.length} rows agree across 8 engines); the JS engines
+        run on Node 22 in the same CI job, the Rust engines compiled optimised.
+        The ICU4X rows compare matched CLDR primitives (ICU4X 2.4 has no
+        message formatter and no Fluent equivalent); the seven new primitive
+        rows (case upper / lower / Turkic upper / fold, grapheme / word /
+        sentence boundaries) arrived with rhoella 0.3.84. rhoella leads or ties every
+        Fluent-class row on the board — cold start 1.52 µs vs FormatJS’s Rust
+        ICU formatter 1.53 µs and fluent-rs 2.16 µs, term reference at parity
+        (73 vs 72 ns) — and on the ICU4X primitive rows it is faster at number
+        formatting (49 vs 82 ns), collation compare (97 vs 254 ns), case
+        upper/lower (~26× on the ASCII sentence), case fold (188 vs 488 ns),
+        word boundaries (1.22 vs 3.59 µs) and sentence boundaries (964 vs
+        1,500 ns), at parity on grapheme boundaries (2.54 vs 2.55 µs); ICU4X
+        remains faster at plural category (12 vs 56 ns), list format (48 vs
+        60 ns) and Turkic upper (160 vs 192 ns) — the honest picture.
         Reproduce with{' '}
         <code class="font-mono text-xs">{FOURWAY.command}</code> from
         rhoella-rs; the harness is <a href={FOURWAY.harness} class="text-current dark:text-current-dark hover:underline">benches/fourway</a>.
         The ICU4X differential results are on the <a href="/conformance/" class="text-current dark:text-current-dark hover:underline">conformance board</a>.
+      </p>
+    </section>
+
+    <section class="mt-14 rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+      <h2 class="display text-xl">WebAssembly — rhoella/wasm vs fluent.js and intl-messageformat</h2>
+      <p class="mt-1 font-mono text-xs text-graphite dark:text-graphite-dark">{WASM_BOARD.core} · {WASM_BOARD.engines} · {WASM_BOARD.measured}</p>
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">
+              <th class="py-2 pr-4 font-medium">bench</th>
+              <th class="py-2 pr-4 font-medium text-current dark:text-current-dark">rhoella/wasm</th>
+              <th class="py-2 pr-4 font-medium">fluent.js (@fluent/bundle)</th>
+              <th class="py-2 font-medium">intl-messageformat</th>
+            </tr>
+          </thead>
+          <tbody class="text-ink-soft dark:text-ink-soft-dark">
+            {WASM_BOARD.rows.map((row) => (
+              <tr class="border-t border-rule dark:border-rule-dark">
+                <td class="py-2 pr-4 leading-relaxed">{row.label}</td>
+                <td class="py-2 pr-4 font-mono text-ink dark:text-ink-dark whitespace-nowrap">{row.rhoella}</td>
+                <td class="py-2 pr-4 font-mono whitespace-nowrap">{row.fluentjs || '—'}</td>
+                <td class="py-2 font-mono whitespace-nowrap">{row.intlMessageformat || '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed max-w-3xl">
+        Min-of-rounds wall time per operation over rotating batches in Node
+        (<code class="font-mono text-xs">process.hrtime.bigint</code>); the
+        harness checks identical output across all three engines before timing
+        (all 4 rows). The wasm core leads parse → bundle (4.18 µs vs 7.72 µs for
+        fluent.js) and cold start (5.75 µs vs 7.25 / 7.38 µs); on warm
+        single-message formatting the JS↔wasm boundary costs the wasm leg
+        (2.01 µs vs 192 / 151 ns for variables; 2.21 µs vs 1.73 / 1.61 µs for
+        the plural select) — the board prints it. Host: {WASM_BOARD.host}.
+        Reproduce with{' '}
+        <code class="font-mono text-xs">{WASM_BOARD.command}</code> from
+        rhoella-ts after <code class="font-mono text-xs">wasm-pack build crates/wasm --target nodejs</code>;
+        the harness is <a href={WASM_BOARD.harness} class="text-current dark:text-current-dark hover:underline">bench/wasm-board.mjs</a>.
+      </p>
+    </section>
+
+    <section class="mt-14 rounded-gauge border border-rule dark:border-rule-dark bg-paper dark:bg-paper-dark p-6">
+      <h2 class="display text-xl">Ratio vs fluent-rs by release</h2>
+      <p class="mt-1 font-mono text-xs text-graphite dark:text-graphite-dark">rhoella / fluent-rs time · below 1.00 means rhoella is faster · main-push bench artifact of each release</p>
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left font-mono text-xs uppercase tracking-widest text-graphite dark:text-graphite-dark">
+              <th class="py-2 pr-4 font-medium">release</th>
+              {TREND.columns.map((col) => <th class="py-2 pr-4 font-medium whitespace-nowrap">{col}</th>)}
+            </tr>
+          </thead>
+          <tbody class="text-ink-soft dark:text-ink-soft-dark">
+            {TREND.rows.map((row) => (
+              <tr class="border-t border-rule dark:border-rule-dark">
+                <td class="py-2 pr-4 font-mono text-ink dark:text-ink-dark whitespace-nowrap">{row.release}</td>
+                {row.ratios.map((ratio) => <td class="py-2 pr-4 font-mono whitespace-nowrap">{ratio}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 text-sm text-ink-soft dark:text-ink-soft-dark leading-relaxed max-w-3xl">
+        Ratios are comparable across runner generations; absolute times are
+        not. Where the work went, the ratio moved: cold start 0.97× → 0.62×,
+        plural select 0.56× → 0.41× and the 200-message parse 0.67× → 0.44×
+        between 0.3.78 and 0.3.84; the variables, term and term-with-argument
+        rows swing around parity (0.85×–1.11×) on runner noise — the paired
+        gate, not the single criterion run, is what holds the seven-row bar.
       </p>
     </section>
 
